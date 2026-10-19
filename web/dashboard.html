@@ -371,7 +371,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
     </div>
     <div class="card">
       <div class="band"><span id="pu-title">Pick-up GBV · últimos 7 días · 40 semanas</span><small>Clic en una tipología para ver sus unidades</small></div>
-      <div class="body" style="display:flex;flex-direction:column;gap:10px"><div class="hrow"><div class="fg"><span class="fl">Mostrar</span><div class="seg hview"><button data-h="typ">Tipología</button><button data-h="tb">Tipología › Edificio</button><button data-h="tbu">Tipología › Edificio › Unidad</button><button data-h="bar">Barrio › Tipología</button></div></div></div><p class="expl" id="pu-expl"></p><div class="legend" id="pu-legend"></div></div>
+      <div class="body" style="display:flex;flex-direction:column;gap:10px"><div class="hrow"><div class="fg"><span class="fl">Mostrar</span><div class="seg hview"><button data-h="tb">Tipología › Edificio</button><button data-h="tbu">Tipología › Edificio › Unidad</button><button data-h="bar">Barrio › Tipología</button></div></div></div><p class="expl" id="pu-expl"></p><div class="legend" id="pu-legend"></div></div>
       <div class="tscroll"><table class="heat" id="puheat"></table></div>
     </div>
   </section>
@@ -381,7 +381,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
     <div class="kpis" id="okpis"></div>
     <div class="card">
       <div class="band"><span>Ocupación semanal · domingo a sábado · 40 semanas</span><small>Clic en una tipología para ver sus unidades</small></div>
-      <div class="body" style="display:flex;flex-direction:column;gap:10px"><div class="hrow"><div class="fg"><span class="fl">Mostrar</span><div class="seg hview"><button data-h="typ">Tipología</button><button data-h="tb">Tipología › Edificio</button><button data-h="tbu">Tipología › Edificio › Unidad</button><button data-h="bar">Barrio › Tipología</button></div></div></div><div class="legend" id="occ-legend"></div></div>
+      <div class="body" style="display:flex;flex-direction:column;gap:10px"><div class="hrow"><div class="fg"><span class="fl">Mostrar</span><div class="seg hview"><button data-h="tb">Tipología › Edificio</button><button data-h="tbu">Tipología › Edificio › Unidad</button><button data-h="bar">Barrio › Tipología</button></div></div></div><div class="legend" id="occ-legend"></div></div>
       <div class="tscroll"><table class="heat" id="occheat"></table></div>
     </div>
   </section>
@@ -479,7 +479,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
     <div class="kpis" id="akpis"></div>
     <div class="card" id="c-almx">
       <div class="band"><span id="almx-title">Código de acción por semana</span><small>Clic en una tipología para ver sus unidades</small></div>
-      <div class="body"><div class="hrow"><div class="fg"><span class="fl">Mostrar</span><div class="seg hview"><button data-h="typ">Tipología</button><button data-h="tb">Tipología › Edificio</button><button data-h="tbu">Tipología › Edificio › Unidad</button><button data-h="bar">Barrio › Tipología</button></div></div><div class="fg"><span class="fl">Noches</span><div class="seg" id="f-aday"><button data-d="all">Todas</button><button data-d="wd">Entre semana (dom–jue)</button><button data-d="we">Fin de semana (vie–sáb)</button></div></div></div></div>
+      <div class="body"><div class="hrow"><div class="fg"><span class="fl">Mostrar</span><div class="seg hview"><button data-h="tb">Tipología › Edificio</button><button data-h="tbu">Tipología › Edificio › Unidad</button><button data-h="bar">Barrio › Tipología</button></div></div><div class="fg"><span class="fl">Noches</span><div class="seg" id="f-aday"><button data-d="all">Todas</button><button data-d="wd">Entre semana (dom–jue)</button><button data-d="we">Fin de semana (vie–sáb)</button></div></div></div></div>
       <div class="tscroll"><table class="heat" id="alheat"></table></div>
     </div>
       <div class="card">
@@ -651,7 +651,7 @@ const arrOk=(v,ok)=>Array.isArray(v)?v.filter(ok):[];
 const cityById=id=>DIST.find(d=>d.id===id);
 S.pais=arrOk(S.pais,x=>PAISES.some(p=>p.id===x));S.reg=arrOk(S.reg,x=>REGS.some(r=>r.id===x));S.dist=arrOk(S.dist,x=>!!cityById(x));
 S.bar=arrOk(S.bar,x=>{const i=x.indexOf('|'),d=cityById(x.slice(0,i));return !!(d&&d.barrios&&d.barrios.includes(x.slice(i+1)))});
-S.ov=arrOk(S.ov,x=>['ly','lyf','proj','meta'].includes(x));if(typeof S.metaPct!=='number')S.metaPct=5;if(![1,3,7].includes(S.win))S.win=7;if(S.hview==='units')S.hview='tbu';if(!['typ','tb','tbu','bar'].includes(S.hview))S.hview='tb';if(typeof S.metaOcc!=='number')S.metaOcc=85;if(typeof S.metaAdr!=='number')S.metaAdr=3;
+S.ov=arrOk(S.ov,x=>['ly','lyf','proj','meta'].includes(x));if(typeof S.metaPct!=='number')S.metaPct=5;if(![1,3,7].includes(S.win))S.win=7;if(S.hview==='units')S.hview='tbu';if(!['tb','tbu','bar'].includes(S.hview))S.hview='tb';if(typeof S.metaOcc!=='number')S.metaOcc=85;if(typeof S.metaAdr!=='number')S.metaAdr=3;
 const regOk=r=>!S.pais.length||S.pais.includes(r.pais);
 const cityOk=d=>(!S.pais.length||S.pais.includes(d.pais))&&(!S.reg.length||S.reg.includes(d.reg));
 const inLoc=d=>cityOk(d)&&(!S.dist.length||S.dist.includes(d.id));
