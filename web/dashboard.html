@@ -6,7 +6,7 @@
 :root{
   --bg:#F6EFE1; --surface:#ffffff; --surface-2:#faf6ee; --ink:#1A1A1A; --ink-2:#5A5A5A; --muted:#8c8a84; --line:#E8E8E4;
   --navy:#2D6B5A; --navy-ink:#ffffff; --alert:#c4323a;
-  --s1:#2a78d6; --s1-fill:rgba(42,120,214,.10); --s2:#eb6834; --s3:#4a3aa7;
+  --s1:#2a78d6; --s1-fill:rgba(42,120,214,.10); --s2:#eb6834; --s3:#4a3aa7; --ch1:#e87ba4; --ch2:#2a78d6; --ch3:#1baf7a; --ch4:#eda100; --ch5:#4a3aa7; --ch-ink:#0f1a14;
   --good:#0a8f0a; --good-bg:#e3f4e3; --bad:#c43333; --bad-bg:#fbe4e4;
   --h0:#f1f3f1; --h1:#e1f2e5; --h2:#c4e7cb; --h3:#9dd6a9; --h4:#6dbf82; --h5:#3ea25d; --h6:#218249; --h7:#105f38;
   --ht-lo:#16301f; --ht-hi:#ffffff;
@@ -17,7 +17,7 @@
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#111513; --surface:#18201d; --surface-2:#1d2622; --ink:#ecefe9; --ink-2:#b0b8b2; --muted:#79847d; --line:#2a3530;
   --navy:#2D6B5A; --navy-ink:#ffffff; --alert:#b8343b;
-  --s1:#3987e5; --s1-fill:rgba(57,135,229,.16); --s2:#d95926; --s3:#9085e9;
+  --s1:#3987e5; --s1-fill:rgba(57,135,229,.16); --s2:#d95926; --s3:#9085e9; --ch1:#d55181; --ch2:#3987e5; --ch3:#199e70; --ch4:#c98500; --ch5:#9085e9; --ch-ink:#ffffff;
   --good:#4cc34c; --good-bg:#173320; --bad:#ef6b6b; --bad-bg:#3a1d20;
   --h0:#1b222c; --h1:#1b3226; --h2:#1e432f; --h3:#245739; --h4:#2b6f46; --h5:#368f59; --h6:#4dae70; --h7:#7fd39b;
   --ht-lo:#e7ecf4; --ht-hi:#08180e;
@@ -26,7 +26,7 @@
 :root[data-theme="dark"]{
   --bg:#111513; --surface:#18201d; --surface-2:#1d2622; --ink:#ecefe9; --ink-2:#b0b8b2; --muted:#79847d; --line:#2a3530;
   --navy:#2D6B5A; --navy-ink:#ffffff; --alert:#b8343b;
-  --s1:#3987e5; --s1-fill:rgba(57,135,229,.16); --s2:#d95926; --s3:#9085e9;
+  --s1:#3987e5; --s1-fill:rgba(57,135,229,.16); --s2:#d95926; --s3:#9085e9; --ch1:#d55181; --ch2:#3987e5; --ch3:#199e70; --ch4:#c98500; --ch5:#9085e9; --ch-ink:#ffffff;
   --good:#4cc34c; --good-bg:#173320; --bad:#ef6b6b; --bad-bg:#3a1d20;
   --h0:#1b222c; --h1:#1b3226; --h2:#1e432f; --h3:#245739; --h4:#2b6f46; --h5:#368f59; --h6:#4dae70; --h7:#7fd39b;
   --ht-lo:#e7ecf4; --ht-hi:#08180e;
@@ -123,6 +123,24 @@ td.gp{box-shadow:inset 0 -3px 0 var(--s3)}
 #rchart{position:relative;width:100%;min-height:300px}
 #rchart svg{display:block;width:100%;height:auto}
 #rchart text{font-family:var(--body);font-size:11.5px;fill:var(--ink-2)}
+.stack{display:flex;height:30px;width:100%;overflow:hidden;border-radius:3px;background:var(--surface-2)}
+.stack>span{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.55);border-right:2px solid var(--surface);min-width:0;overflow:hidden;white-space:nowrap}
+.stack>span:last-child{border-right:0}
+.mixrows{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:8px 12px;align-items:center;font-size:13px}
+.mixrows .lab{font-weight:600}
+.mixrows .tot{text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums;font-size:12.5px}
+@media (max-width:640px){.mixrows{grid-template-columns:90px minmax(0,1fr)}.mixrows .tot{display:none}}
+.chdot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.pubars{display:grid;grid-template-columns:130px minmax(0,1fr) 110px 120px;gap:8px 12px;align-items:center;font-size:13px}
+.pubars .h{font-family:var(--display);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.pubars .bar{position:relative;height:16px;background:var(--surface-2)}
+.pubars .bar i{position:absolute;top:0;bottom:0;border-radius:2px}
+.pubars .bar b{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.pubars .n{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:640px){.pubars{grid-template-columns:90px minmax(0,1fr) 80px}.pubars .ly{display:none}}
+.comm{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.comm label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);font-family:var(--display);font-weight:600}
+.comm input{width:76px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .hrow{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
 .expl{font-size:12.5px;color:var(--ink-2);margin:0;max-width:95ch}
 .sq{display:inline-block;width:14px;height:12px;vertical-align:middle;margin-right:5px;border:1px solid var(--line)}
@@ -287,7 +305,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
       <h2>Índice</h2>
       <button class="cv-item" data-go="home"><span class="n">01</span><span class="t">Home</span><span class="st">Borrador</span><span class="d">Resumen del portafolio y accesos rápidos a cada sección.</span></button>
       <button class="cv-item" data-go="gbv"><span class="n">02</span><span class="t">GBV Tracker</span><span class="st on">Disponible</span><span class="d">Curva de pick-up, pick-up por mes de estancia y ocupación semanal a 40 semanas.</span></button>
-      <button class="cv-item" data-go="channels"><span class="n">03</span><span class="t">Channel Distribution</span><span class="st">Próximamente</span><span class="d">Mix de GBV, ADR y comisión por canal de venta.</span></button>
+      <button class="cv-item" data-go="channels"><span class="n">03</span><span class="t">Channel Distribution</span><span class="st">Modelo</span><span class="d">Mix de GBV por canal, ADR bruto y neto de comisión, antelación, cancelación y pick-up por canal.</span></button>
       <button class="cv-item" data-go="alerts"><span class="n">04</span><span class="t">Action Alerts</span><span class="st on">Disponible</span><span class="d">Ocupación vs meta por semana y Rate Monitoring: tarifas de noches libres vs año pasado, con acciones de subida o bajada.</span></button>
     </nav>
   </div>
@@ -300,7 +318,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
   <nav class="nav" aria-label="Secciones">
     <button data-go="home">Home</button>
     <button data-go="gbv">GBV Tracker</button>
-    <button data-go="channels">Channel Distribution <span class="soon">Pronto</span></button>
+    <button data-go="channels">Channel Distribution</button>
     <button data-go="alerts">Action Alerts</button>
   </nav>
   <p class="side-foot" id="cutlbl"></p>
@@ -319,7 +337,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
     <div class="shortcuts">
       <button class="sc" data-go="gbv"><b>GBV Tracker</b><span>Curva de pick-up por mes de estancia y ocupación semanal.</span></button>
       <button class="sc" data-go="alerts"><b>Action Alerts</b><span>Semanas sobre o bajo la meta y qué acción tomar.</span></button>
-      <button class="sc" data-go="channels"><b>Channel Distribution</b><span>Próximamente: mix y rentabilidad por canal.</span></button>
+      <button class="sc" data-go="channels"><b>Channel Distribution</b><span>Mix y rentabilidad neta por canal de venta.</span></button>
     </div>
     <div class="wip"><h3>Por construir en Home</h3><p>Resumen por mercado, semanas críticas de las próximas 8 semanas y cambios más grandes del pick-up.</p></div>
   </section>
@@ -391,15 +409,29 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
 
   <!-- CHANNEL DISTRIBUTION -->
   <section class="panel" id="pg-channels" hidden>
-    <p class="lead">Esta sección mostrará cómo se reparte el GBV entre los canales de venta y cuánto deja cada uno después de comisión. Todavía no tiene datos.</p>
-    <div class="chips-plan"><span>Airbnb</span><span>Booking.com</span><span>Directo / web</span><span>Expedia</span><span>Vrbo</span><span>Otros</span></div>
-    <div class="wip-grid">
-      <div class="wip"><h3>Mix de GBV por canal</h3><p>Participación de cada canal en el GBV en cartera, por mes de estancia y vs año pasado.</p></div>
-      <div class="wip"><h3>ADR y comisión por canal</h3><p>ADR bruto, comisión y ADR neto para comparar la rentabilidad real de cada canal.</p></div>
-      <div class="wip"><h3>Lead time y cancelación</h3><p>Anticipación media de reserva y tasa de cancelación por canal.</p></div>
-      <div class="wip"><h3>Pick-up por canal</h3><p>Qué canal está trayendo el pick-up de la ventana elegida.</p></div>
+    <div class="row-ctl"><div class="fg" id="ch-per"><span class="fl">Periodo de estancia</span></div></div>
+    <div class="kpis" id="chkpis"></div>
+    <div class="card" id="c-chmix">
+      <div class="band"><span id="chmix-title">Mix de GBV por canal</span><small>GBV en cartera hoy vs año pasado al mismo día</small></div>
+      <div class="body" style="display:flex;flex-direction:column;gap:12px"><div class="legend" id="chleg"></div><div class="mixrows" id="chmix"></div></div>
     </div>
-    <p class="note">Para construirla hace falta el canal de cada reserva en el export de reservas.</p>
+    <div class="card" id="c-chtab">
+      <div class="band"><span>Rendimiento por canal</span><small>ADR neto = ADR después de la comisión del canal</small></div>
+      <div class="tscroll"><table class="grid" id="chtable"></table></div>
+      <div class="body"><p class="note" id="chnote"></p></div>
+    </div>
+    <div class="card" id="c-chpu">
+      <div class="band"><span id="chpu-title">Pick-up por canal</span><small>GBV que entró en la ventana elegida, neto de cancelaciones</small></div>
+      <div class="body"><div class="pubars" id="chpu"></div></div>
+    </div>
+    <div class="card" id="c-chmon">
+      <div class="band"><span>Mix por mes de estancia</span><small>Participación de cada canal en el GBV en cartera</small></div>
+      <div class="body"><div class="mixrows" id="chmon"></div></div>
+    </div>
+    <div class="card" id="c-chcom">
+      <div class="band"><span>Comisiones por canal (%)</span><small>Supuestos editables; con datos reales vendrán de la PMS</small></div>
+      <div class="body"><div class="comm" id="chcomm"></div></div>
+    </div>
   </section>
 
   <!-- RATE MONITORING -->
@@ -745,7 +777,7 @@ document.querySelectorAll('#f-metric button').forEach(b=>b.onclick=()=>{S.metric
 function setTab(t,quiet){S.tab=t;store.set('tab',t);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['pickup','ocupacion'].forEach(p=>$('#p-'+p).hidden=p!==t);if(!quiet)render()}
 const TITLES={home:'Home',gbv:'GBV Tracker',channels:'Channel Distribution',alerts:'Action Alerts'};
 S.atab=store.get('atab','occ');if(!['occ','rates'].includes(S.atab))S.atab='occ';
-function syncAtabs(){const on=S.page==='alerts',fb=$('#fbar');if(on&&S.atab==='occ')$('#pg-alerts').prepend(fb);else $('#pg-gbv').prepend(fb);$('#atabs').hidden=!on;$('#pg-alerts').hidden=!(on&&S.atab==='occ');$('#pg-rates').hidden=!(on&&S.atab==='rates');document.querySelectorAll('.atab').forEach(b=>b.setAttribute('aria-selected',b.dataset.atab===S.atab))}
+function syncAtabs(){const on=S.page==='alerts',fb=$('#fbar');if(on&&S.atab==='occ')$('#pg-alerts').prepend(fb);else if(S.page==='channels')$('#pg-channels').prepend(fb);else $('#pg-gbv').prepend(fb);$('#atabs').hidden=!on;$('#pg-alerts').hidden=!(on&&S.atab==='occ');$('#pg-rates').hidden=!(on&&S.atab==='rates');document.querySelectorAll('.atab').forEach(b=>b.setAttribute('aria-selected',b.dataset.atab===S.atab))}
 document.querySelectorAll('.atab').forEach(b=>b.onclick=()=>{S.atab=b.dataset.atab;store.set('atab',S.atab);syncAtabs();render()});
 function go(page){if(!(page in TITLES))page='cover';S.page=page;
   $('#cover').hidden=page!=='cover';$('#app').hidden=page==='cover';
@@ -1318,6 +1350,64 @@ function drawRChart(us,H){
 }
 new ResizeObserver(()=>{if(rLastChart&&S.page==='alerts'&&S.atab==='rates')drawRChart(...rLastChart)}).observe($('#rchart'));
 
+// ================= CHANNEL DISTRIBUTION =================
+// Modelo: el canal de cada reserva y las comisiones son simulados. Con datos reales: canal y comisión desde la PMS.
+const CH_NAMES=CHN.map(c=>c[0]);
+const COMM_DEF={'Airbnb':15.5,'Booking.com':17,'Directo':2,'Expedia':18,'Vrbo':8};
+S.comm=Object.assign({},COMM_DEF,store.get('comm',{}));S.chper=store.get('chper','n90');
+const chColor=c=>'var(--ch'+(CH_NAMES.indexOf(c)+1)+')';
+const bChan=new Array(bCi.length);for(let i=0;i<bCi.length;i++)bChan[i]=chanOf(i);
+function chPeriod(){const k=S.chper;if(k==='n30'||k==='n90'){const n=k==='n30'?30:90;return{a:CUT,b:CUT+n,la:CUT-LYS,lb:CUT+n-LYS,lab:'próximos '+n+' días'}}
+  const M=MONTHS[+k]||MONTHS[1];return{a:M.a,b:M.b,la:M.la,lb:M.lb,lab:MESL[M.m].toLowerCase()+' '+M.y}}
+// agrega por canal: noches, GBV, reservas, antelación, estancia, cancelación, al corte c
+function chAgg(us,a,b,c){const o={};CH_NAMES.forEach(n=>o[n]={n:0,g:0,bk:0,lead:0,los:0,mk:0,can:0});
+  for(const u of us)for(let i=uS[u];i<uE[u];i++){const s0=Math.max(bCi[i],a),e0=Math.min(bCi[i]+bN[i],b);if(e0<=s0||bCr[i]>c)continue;const x=o[bChan[i]];
+    x.mk++;if(bCa[i]<=c){x.can++;continue}const k=e0-s0;x.n+=k;x.g+=k*bAdr[i];x.bk++;x.lead+=bCi[i]-bCr[i];x.los+=bN[i]}
+  return o}
+function renderChannels(){
+  // periodo
+  const pe=$('#ch-per');pe.querySelectorAll('.chip').forEach(n=>n.remove());
+  [['n30','Próximos 30 días'],['n90','Próximos 90 días']].concat(MONTHS.map((m,k)=>[String(k),MES[m.m].charAt(0)+MES[m.m].slice(1).toLowerCase()+' '+String(m.y).slice(2)])).forEach(([k,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',S.chper===k);b.onclick=()=>{S.chper=k;store.set('chper',k);render()};pe.appendChild(b)});
+  const us=selUnits(), P=chPeriod(), ty=chAgg(us,P.a,P.b,CUT), ly=chAgg(us,P.la,P.lb,CUT-LYS), tyW=chAgg(us,P.a,P.b,CUT-S.win), lyW=chAgg(us,P.la,P.lb,CUT-LYS-S.win);
+  const sum=(o,f)=>CH_NAMES.reduce((t,n)=>t+f(o[n],n),0), cm=n=>(+S.comm[n]||0)/100;
+  const G=sum(ty,x=>x.g), GL=sum(ly,x=>x.g), N=sum(ty,x=>x.n), NL=sum(ly,x=>x.n);
+  const NET=sum(ty,(x,n)=>x.g*(1-cm(n))), NETL=sum(ly,(x,n)=>x.g*(1-cm(n))), COM=G-NET;
+  const top=CH_NAMES.slice().sort((a,b)=>ty[b].g-ty[a].g)[0], sh=n=>G?ty[n].g/G*100:0, shL=n=>GL?ly[n].g/GL*100:0;
+  const k=(t,v,d)=>'<div class="kpi"><div class="k">'+t+'</div><div class="v">'+v+'</div><div class="d">'+d+'</div></div>';
+  const adrN=N?NET/N:0, adrNL=NL?NETL/NL:0;
+  $('#chkpis').innerHTML=k('GBV en cartera · '+P.lab,kmoney(G),'<span class="'+cl(G-GL)+'">'+pct(GL?(G/GL-1)*100:0)+'</span> vs año pasado ('+kmoney(GL)+')')+
+    k('Canal principal',esc(top),nf0.format(sh(top))+'% del GBV · año pasado '+nf0.format(shL(top))+'%')+
+    k('Comisión media',nf1.format(G?COM/G*100:0)+'%',kmoney(COM)+' en comisiones sobre el GBV en cartera')+
+    k('ADR neto de comisión',nf0.format(adrN)+' €','<span class="'+cl(adrN-adrNL)+'">'+pct(adrNL?(adrN/adrNL-1)*100:0)+'</span> vs año pasado ('+nf0.format(adrNL)+' €) · bruto '+nf0.format(N?G/N:0)+' €');
+  // leyenda + mix
+  $('#chleg').innerHTML=CH_NAMES.map(n=>'<span><span class="chdot" style="background:'+chColor(n)+'"></span>'+n+'</span>').join('');
+  $('#chmix-title').textContent='Mix de GBV por canal · '+P.lab;
+  const stack=(o,tot)=>'<div class="stack">'+CH_NAMES.map(n=>{const v=tot?o[n].g/tot*100:0;if(v<=0)return'';return '<span style="width:'+v.toFixed(2)+'%;background:'+chColor(n)+'" data-tip="<b>'+n+'</b><br>'+nf1.format(v)+'% del GBV · '+money(o[n].g)+'<br>'+o[n].n+' noches · ADR '+(o[n].n?nf0.format(o[n].g/o[n].n):'—')+' €">'+(v>=8?nf0.format(v)+'%':'')+'</span>'}).join('')+'</div>';
+  $('#chmix').innerHTML='<span class="lab">Hoy</span>'+stack(ty,G)+'<span class="tot">'+kmoney(G)+'</span><span class="lab">Año pasado, mismo día</span>'+stack(ly,GL)+'<span class="tot">'+kmoney(GL)+'</span>';
+  // tabla
+  const row=n=>{const x=ty[n],y=ly[n],adr=x.n?x.g/x.n:null,adrl=y.n?y.g/y.n:null,net=adr==null?null:adr*(1-cm(n)),netl=adrl==null?null:adrl*(1-cm(n)),d=sh(n)-shL(n),cr=x.mk?x.can/x.mk*100:0,crl=y.mk?y.can/y.mk*100:0;
+    return '<tr><td><span class="chdot" style="background:'+chColor(n)+'"></span>'+n+'</td><td>'+nf0.format(x.bk)+'</td><td>'+nf0.format(x.n)+'</td><td>'+money(x.g)+'</td><td>'+nf1.format(sh(n))+'%</td>'+
+      '<td class="vc '+pn(d)+'">'+(d>=0?'+':'−')+nf1.format(Math.abs(d))+' pts</td><td>'+(adr==null?'—':nf0.format(adr)+' €')+'</td><td>'+nf1.format(+S.comm[n]||0)+'%</td><td>'+(net==null?'—':nf0.format(net)+' €')+'</td>'+
+      '<td class="vc '+pn(net==null||netl==null?null:net-netl)+'">'+(net==null||netl==null?'—':pct((net/netl-1)*100))+'</td><td>'+(x.bk?nf0.format(x.lead/x.bk)+' d':'—')+'</td><td>'+(x.bk?nf1.format(x.los/x.bk)+' n':'—')+'</td>'+
+      '<td class="vc '+pn(crl-cr)+'">'+nf1.format(cr)+'%</td></tr>'};
+  const tot='<tr class="sel"><td><b>Total</b></td><td>'+nf0.format(sum(ty,x=>x.bk))+'</td><td>'+nf0.format(N)+'</td><td>'+money(G)+'</td><td>100%</td><td class="sm">—</td><td>'+(N?nf0.format(G/N)+' €':'—')+'</td><td>'+nf1.format(G?COM/G*100:0)+'%</td><td>'+nf0.format(adrN)+' €</td><td class="vc '+pn(adrN-adrNL)+'">'+pct(adrNL?(adrN/adrNL-1)*100:0)+'</td><td>'+(sum(ty,x=>x.bk)?nf0.format(sum(ty,x=>x.lead)/sum(ty,x=>x.bk))+' d':'—')+'</td><td>'+(sum(ty,x=>x.bk)?nf1.format(sum(ty,x=>x.los)/sum(ty,x=>x.bk))+' n':'—')+'</td><td>'+nf1.format(sum(ty,x=>x.mk)?sum(ty,x=>x.can)/sum(ty,x=>x.mk)*100:0)+'%</td></tr>';
+  $('#chtable').innerHTML='<thead><tr><th>Canal</th><th>Reservas</th><th>Noches</th><th>GBV en cartera</th><th>% del GBV</th><th>Var. % vs AP</th><th>ADR bruto</th><th>Comisión</th><th>ADR neto</th><th>ADR neto vs AP</th><th>Antelación media</th><th>Estancia media</th><th>Cancelación</th></tr></thead><tbody>'+
+    CH_NAMES.slice().sort((a,b)=>ty[b].g-ty[a].g).map(row).join('')+tot+'</tbody>';
+  $('#chnote').textContent='Cancelación = reservas canceladas antes de hoy sobre todas las creadas para el periodo (en verde si es menor que el año pasado). Var. % vs AP = cambio de la participación en puntos frente al año pasado al mismo día.';
+  // pick-up por canal
+  $('#chpu-title').textContent='Pick-up por canal · '+WL()+' · '+P.lab;
+  const pu=CH_NAMES.map(n=>({n,v:ty[n].g-tyW[n].g,l:ly[n].g-lyW[n].g})).sort((a,b)=>b.v-a.v), mx=Math.max(1,...pu.map(x=>Math.abs(x.v)),...pu.map(x=>Math.abs(x.l)));
+  const hasNeg=pu.some(x=>x.v<0), zero=hasNeg?50:0, sc=hasNeg?50:100;
+  $('#chpu').innerHTML='<span class="h">Canal</span><span class="h">Pick-up '+WS()+'</span><span class="h n">Hoy</span><span class="h n ly">Año pasado</span>'+
+    pu.map(x=>{const w=Math.abs(x.v)/mx*sc,left=x.v>=0?zero:zero-w;return '<span><span class="chdot" style="background:'+chColor(x.n)+'"></span>'+x.n+'</span><span class="bar" data-tip="<b>'+x.n+'</b><br>Pick-up '+WS()+': '+ck(x.v)+' €<br>Año pasado en la misma ventana: '+ck(x.l)+' €"><i style="left:'+left+'%;width:'+w.toFixed(2)+'%;background:'+chColor(x.n)+'"></i>'+(hasNeg?'<b style="left:50%"></b>':'')+'</span><span class="n '+(x.v-x.l>=0?'up':'dn')+'">'+ck(x.v)+' €</span><span class="n ly">'+ck(x.l)+' €</span>'}).join('');
+  // mix por mes
+  $('#chmon').innerHTML=MONTHS.map(M=>{const o=chAgg(us,M.a,M.b,CUT),t=sum(o,x=>x.g);return '<span class="lab">'+MESL[M.m]+' '+M.y+'</span>'+stack(o,t)+'<span class="tot">'+kmoney(t)+'</span>'}).join('');
+  // comisiones
+  const cc=$('#chcomm');if(!cc.dataset.built){cc.dataset.built='1';cc.innerHTML=CH_NAMES.map(n=>'<label for="cm-'+CH_NAMES.indexOf(n)+'">'+n+'<input id="cm-'+CH_NAMES.indexOf(n)+'" type="number" min="0" max="40" step="0.5" data-ch="'+n+'" value="'+S.comm[n]+'"></label>').join('')+'<button class="chip" id="cm-reset" type="button">Restaurar</button>';
+    cc.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;S.comm[inp.dataset.ch]=v;store.set('comm',S.comm);render()});
+    $('#cm-reset').onclick=()=>{S.comm=Object.assign({},COMM_DEF);store.set('comm',S.comm);cc.querySelectorAll('input').forEach(i=>i.value=S.comm[i.dataset.ch]);render()}}
+}
+
 function renderHome(){
   const us=selUnits(), a=CUT, b=CUT+90, cap=us.length*90;
   const [g0,gw]=otbMulti(us,a,b,[CUT,CUT-S.win],'g'), [gl]=otbMulti(us,a-LYS,b-LYS,[CUT-LYS],'g');
@@ -1336,6 +1426,7 @@ const NOF={pais:[],reg:[],dist:[],bar:[],typ:[0,1,2,3,4],win:7,hview:'bar'};
 function render(){
   if(S.page==='gbv'){if(S.tab==='pickup')renderPickup();else renderOcc();return}
   if(S.page==='alerts'&&S.atab==='occ'){renderAlerts();return}
+  if(S.page==='channels'){renderChannels();return}
   const keep={};for(const k in NOF){keep[k]=S[k];S[k]=NOF[k]}
   try{if(S.page==='home')renderHome();else if(S.page==='alerts'){if(S.atab==='rates')renderRates();else renderAlerts()}}
   finally{Object.assign(S,keep)}
