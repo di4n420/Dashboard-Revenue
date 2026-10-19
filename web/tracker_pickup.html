@@ -1,0 +1,625 @@
+<title>Tracker Pick-up Stay U-nique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: navy band header + filter row + numbered tabs; each tab stacks KPI strip, chart card, then wide scrollable heat tables with a sticky first column. */
+:root{
+  --bg:#F6EFE1; --surface:#ffffff; --surface-2:#faf6ee; --ink:#1A1A1A; --ink-2:#5A5A5A; --muted:#8c8a84; --line:#E8E8E4;
+  --navy:#2D6B5A; --navy-ink:#ffffff; --alert:#c4323a;
+  --s1:#2a78d6; --s1-fill:rgba(42,120,214,.10); --s2:#eb6834; --s3:#4a3aa7;
+  --good:#0a8f0a; --good-bg:#e3f4e3; --bad:#c43333; --bad-bg:#fbe4e4;
+  --h0:#f1f3f1; --h1:#e1f2e5; --h2:#c4e7cb; --h3:#9dd6a9; --h4:#6dbf82; --h5:#3ea25d; --h6:#218249; --h7:#105f38;
+  --ht-lo:#16301f; --ht-hi:#ffffff;
+  --p1:#dbe8fb; --p2:#b7d3f6; --p3:#86b6ef; --p4:#3987e5; --p5:#1c5cab; --pt-hi:#ffffff;
+  --n1:#fbe1df; --n2:#f2b3ae; --n3:#e07c78; --n4:#c43333;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif; --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111513; --surface:#18201d; --surface-2:#1d2622; --ink:#ecefe9; --ink-2:#b0b8b2; --muted:#79847d; --line:#2a3530;
+  --navy:#2D6B5A; --navy-ink:#ffffff; --alert:#b8343b;
+  --s1:#3987e5; --s1-fill:rgba(57,135,229,.16); --s2:#d95926; --s3:#9085e9;
+  --good:#4cc34c; --good-bg:#173320; --bad:#ef6b6b; --bad-bg:#3a1d20;
+  --h0:#1b222c; --h1:#1b3226; --h2:#1e432f; --h3:#245739; --h4:#2b6f46; --h5:#368f59; --h6:#4dae70; --h7:#7fd39b;
+  --ht-lo:#e7ecf4; --ht-hi:#08180e;
+  --p1:#1b2b44; --p2:#1f3d66; --p3:#245393; --p4:#3987e5; --p5:#86b6ef; --pt-hi:#08142a;
+  --n1:#3a1f22; --n2:#5c2a2d; --n3:#8a3436; --n4:#c84a4a; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#111513; --surface:#18201d; --surface-2:#1d2622; --ink:#ecefe9; --ink-2:#b0b8b2; --muted:#79847d; --line:#2a3530;
+  --navy:#2D6B5A; --navy-ink:#ffffff; --alert:#b8343b;
+  --s1:#3987e5; --s1-fill:rgba(57,135,229,.16); --s2:#d95926; --s3:#9085e9;
+  --good:#4cc34c; --good-bg:#173320; --bad:#ef6b6b; --bad-bg:#3a1d20;
+  --h0:#1b222c; --h1:#1b3226; --h2:#1e432f; --h3:#245739; --h4:#2b6f46; --h5:#368f59; --h6:#4dae70; --h7:#7fd39b;
+  --ht-lo:#e7ecf4; --ht-hi:#08180e;
+  --p1:#1b2b44; --p2:#1f3d66; --p3:#245393; --p4:#3987e5; --p5:#86b6ef; --pt-hi:#08142a;
+  --n1:#3a1f22; --n2:#5c2a2d; --n3:#8a3436; --n4:#c84a4a; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:16px;padding-block:0 48px}
+header.top{background:var(--navy);color:var(--navy-ink);padding:18px 16px}
+header.top .in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+header.top h1{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.04em;margin:0;text-transform:uppercase}
+header.top .meta{font-size:12.5px;opacity:.85;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:2px 10px;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:12px 28px;padding-block:16px;border-bottom:1px solid var(--line)}
+.fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fl{font-family:var(--display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin-right:6px;font-weight:600}
+.chip{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 13px;border-radius:4px;cursor:pointer}
+.chip:hover{border-color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
+.chip:focus-visible,.tab:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.tabs{display:flex;gap:0;overflow-x:auto;border-bottom:2px solid var(--navy);margin-top:18px}
+.tab{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;background:none;border:0;color:var(--ink-2);padding:12px 20px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--navy);color:var(--navy-ink)}
+.panel{display:flex;flex-direction:column;gap:22px;padding-top:22px}
+.band{background:var(--navy);color:var(--navy-ink);font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13.5px;padding:10px 14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.band small{font-family:var(--body);font-weight:400;letter-spacing:0;text-transform:none;font-size:12.5px;opacity:.85}
+.band.alert{background:var(--alert)}
+.card{background:var(--surface);border:1px solid var(--line)}
+.card .body{padding:14px 16px}
+.sub{color:var(--ink-2);font-size:13px;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--line);padding:12px 14px;min-width:0}
+.kpi .k{font-family:var(--display);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+.kpi .v{font-family:var(--display);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi .d{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.up{color:var(--good);font-weight:600}.dn{color:var(--bad);font-weight:600}
+.row-ctl{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--ink-2);align-items:center}
+.sw{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.sw.dash{height:0;border-top:2px dashed var(--muted);background:none}
+.sw.dash.s1{border-top-color:var(--s1)}
+.sw.dot{height:0;border-top:3px dotted var(--s3);background:none}
+.ovl label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.ovl input[type=checkbox]{accent-color:var(--navy);width:15px;height:15px;margin:0}
+.ovl input[type=number]{width:58px;font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.fixed{font-weight:600;color:var(--ink)}
+.sq{display:inline-block;width:14px;height:12px;vertical-align:middle;margin-right:5px;border:1px solid var(--line)}
+#chart{position:relative;width:100%;min-height:340px}
+#chart svg{display:block;width:100%;height:auto}
+#chart text{font-family:var(--body);font-size:11.5px;fill:var(--ink-2)}
+#chart .lab{font-family:var(--display);font-weight:700;font-size:12px}
+.tip{position:fixed;z-index:30;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.14);padding:8px 10px;font-size:12.5px;line-height:1.5;max-width:min(440px,92vw);font-variant-numeric:tabular-nums}
+.tip b{font-family:var(--display)}
+.tscroll{overflow-x:auto;max-width:100%}
+table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+table.grid{width:100%;font-size:13px}
+table.grid th,table.grid td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.grid th{font-family:var(--display);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);font-weight:700;background:var(--surface-2)}
+table.grid th:first-child,table.grid td:first-child{text-align:left}
+table.grid tbody tr{cursor:pointer}
+table.grid tbody tr:hover td{background:var(--surface-2)}
+table.grid tr.sel td{background:var(--s1-fill)}
+table.grid tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--s1);font-weight:600}
+table.heat{font-size:12.5px}
+table.heat th,table.heat td{border-right:1px solid var(--surface);border-bottom:1px solid var(--surface)}
+table.heat thead th{background:var(--navy);color:var(--navy-ink);font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.04em;line-height:1.25;padding:6px 4px;min-width:58px;text-align:center}
+table.heat thead th.rh{text-align:left;padding-left:10px;min-width:220px;letter-spacing:.08em}
+table.heat th.rh,table.heat td.rh{position:sticky;left:0;z-index:2}
+table.heat td.rh{background:var(--surface);color:var(--ink);text-align:left;padding:5px 10px;white-space:nowrap;border-right:1px solid var(--line)}
+table.heat tr.l0 td.rh{background:var(--navy);color:var(--navy-ink);font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+table.heat tr.l1 td.rh{font-weight:700}
+table.heat tr.lb td.rh{font-weight:700;background:var(--surface-2)}
+table.heat tr.l2 td.rh{padding-left:34px;color:var(--ink-2);font-size:12px}
+table.heat td.c{text-align:center;padding:5px 2px;font-weight:600;min-width:58px}
+table.heat tr.l2 td.c{font-weight:500;font-size:11.5px}
+.xbtn{font:inherit;background:none;border:0;color:inherit;cursor:pointer;padding:0;display:inline-flex;gap:6px;align-items:center}
+.xbtn .pm{display:inline-block;width:12px;font-family:var(--display);font-weight:800}
+.xbtn .ct{color:var(--muted);font-weight:500}
+.b0{background:var(--h0);color:var(--ink-2)}.b1{background:var(--h1);color:var(--ht-lo)}.b2{background:var(--h2);color:var(--ht-lo)}.b3{background:var(--h3);color:var(--ht-lo)}.b4{background:var(--h4);color:var(--ht-lo)}.b5{background:var(--h5);color:var(--ht-hi)}.b6{background:var(--h6);color:var(--ht-hi)}.b7{background:var(--h7);color:var(--ht-hi)}
+.q0{background:var(--h0);color:var(--muted)}.qp1{background:var(--p1);color:var(--ink)}.qp2{background:var(--p2);color:var(--ink)}.qp3{background:var(--p3);color:var(--ink)}.qp4{background:var(--p4);color:var(--pt-hi)}.qp5{background:var(--p5);color:var(--pt-hi)}
+.qn1{background:var(--n1);color:var(--ink)}.qn2{background:var(--n2);color:var(--ink)}.qn3{background:var(--n3);color:#fff}.qn4{background:var(--n4);color:#fff}
+.ac{background:var(--surface);color:var(--ink)}
+.cp2,.cp1{color:var(--good)} .cn1,.cn2{color:var(--bad)}
+.cp2,.cn2{font-weight:800}
+.weak{opacity:.38}
+.meta-grid{display:flex;flex-wrap:wrap;gap:14px 10px;align-items:flex-end}
+.meta-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);font-family:var(--display);font-weight:600;letter-spacing:.04em}
+.meta-grid input{width:66px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-variant-numeric:tabular-nums}
+.meta-sec{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-start}
+.meta-sec>.t{font-family:var(--display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);font-weight:700;min-width:180px;padding-top:22px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+table.list{width:100%;font-size:12.5px}
+table.list th,table.list td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.list th{font-family:var(--display);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);background:var(--surface-2)}
+table.list td.n{text-align:right}
+.code{display:inline-block;min-width:30px;text-align:center;font-family:var(--display);font-weight:800;padding:2px 6px;border-radius:3px}
+.code.p{background:var(--good-bg);color:var(--good)}.code.n{background:var(--bad-bg);color:var(--bad)}.code.z{background:var(--surface-2);color:var(--ink-2)}
+.note{font-size:12.5px;color:var(--ink-2);margin:0}
+.seg{display:inline-flex;border:1px solid var(--line)}
+.seg button{font:inherit;font-size:13px;border:0;background:var(--surface);color:var(--ink-2);padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top"><div class="in">
+  <h1>Tracker de Pick-up · Stay U-nique</h1>
+  <div class="meta"><span class="pill">Datos de ejemplo</span><span id="cutlbl"></span></div>
+</div></header>
+
+<div class="wrap">
+  <div class="filters">
+    <div class="fg" id="f-pais"><span class="fl">País</span></div>
+    <div class="fg" id="f-reg"><span class="fl">Comunidad / región</span></div>
+    <div class="fg" id="f-dist"><span class="fl">Ciudad</span></div>
+    <div class="fg" id="f-bar" hidden><span class="fl">Barrio</span></div>
+    <div class="fg" id="f-typ"><span class="fl">Tipología</span></div>
+    <div class="fg"><span class="fl">Pick-up de</span><div class="seg" id="f-win"><button data-w="1">Ayer</button><button data-w="3">Últimos 3 días</button><button data-w="7">Últimos 7 días</button></div></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-pickup" data-tab="pickup">1 · Pick-up GBV</button>
+    <button class="tab" role="tab" id="t-ocupacion" data-tab="ocupacion">2 · Ocupación semanal</button>
+    <button class="tab" role="tab" id="t-alertas" data-tab="alertas">3 · Alertas de acción</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <section class="panel" id="p-pickup" role="tabpanel">
+    <div class="row-ctl">
+      <div class="fg" id="f-month"><span class="fl">Mes de estancia</span></div>
+      <div class="fg"><span class="fl">Métrica</span><div class="seg" id="f-metric"><button data-m="g" aria-pressed="true">GBV (€)</button><button data-m="o" aria-pressed="false">Ocupación (%)</button></div></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div class="band"><span id="chart-title">Curva de pick-up</span><small>Valor en cartera (OTB) según la fecha de corte</small></div>
+      <div class="body" style="display:flex;flex-direction:column;gap:10px">
+        <div class="legend ovl">
+          <span class="fixed"><span class="sw" style="background:var(--s1)"></span>Temporada actual (OTB)</span>
+          <label for="ov-ly"><input type="checkbox" id="ov-ly" data-ov="ly"><span class="sw" style="background:var(--s2)"></span>Año pasado, mismo punto</label>
+          <label for="ov-lyf"><input type="checkbox" id="ov-lyf" data-ov="lyf"><span class="sw dash"></span>Cierre año pasado</label>
+          <label for="ov-proj"><input type="checkbox" id="ov-proj" data-ov="proj"><span class="sw dash s1"></span>Proyección de cierre</label>
+          <label for="ov-meta"><input type="checkbox" id="ov-meta" data-ov="meta"><span class="sw dot"></span>Avance de la meta</label>
+          <label for="meta-pct">Meta = cierre año pasado + <input id="meta-pct" type="number" step="1" min="-50" max="100"> %</label>
+        </div>
+        <div id="chart"></div>
+        <p class="note">Pick-up = OTB en el corte de hoy − OTB en el corte anterior, para el mismo mes de estancia. Neto de cancelaciones. El año pasado se alinea a −364 días para comparar el mismo día de la semana. La proyección aplica a la cartera de hoy el ritmo que tuvo el año pasado desde este punto hasta el cierre. El avance de la meta muestra cuánto debería haber en cartera en cada fecha para llegar a la meta, siguiendo la forma de la curva del año pasado.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="band"><span>Pick-up por mes de estancia</span><small>Clic en un mes para verlo en el gráfico</small></div>
+      <div class="tscroll"><table class="grid" id="mtable"></table></div>
+    </div>
+    <div class="card">
+      <div class="band"><span id="pu-title">Pick-up GBV · últimos 7 días · 40 semanas</span><small>Clic en una tipología para ver sus unidades</small></div>
+      <div class="body" style="display:flex;flex-direction:column;gap:10px"><div class="legend" id="pu-legend"></div></div>
+      <div class="tscroll"><table class="heat" id="puheat"></table></div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section class="panel" id="p-ocupacion" role="tabpanel" hidden>
+    <div class="kpis" id="okpis"></div>
+    <div class="card">
+      <div class="band"><span>Ocupación semanal · domingo a sábado · 40 semanas</span><small>Clic en una tipología para ver sus unidades</small></div>
+      <div class="body legend" id="occ-legend"></div>
+      <div class="tscroll"><table class="heat" id="occheat"></table></div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section class="panel" id="p-alertas" role="tabpanel" hidden>
+    <div class="card">
+      <div class="band alert"><span id="al-title">Alerta · código de acción</span><small id="al-sub">Ocupación vs meta + pick-up de los últimos 7 días</small></div>
+      <div class="body" style="display:flex;flex-direction:column;gap:16px">
+        <div class="meta-sec"><div class="t">Meta de ocupación por semana (%)</div><div class="meta-grid" id="meta-inputs"></div></div>
+        <div class="meta-sec"><div class="t">Umbrales</div><div class="meta-grid">
+          <label for="th-f">Fuerte (pts)<input id="th-f" type="number" min="1" max="50"></label>
+          <label for="th-m">Media (pts)<input id="th-m" type="number" min="1" max="50"></label>
+          <label for="th-b">Bajo meta desde (pts)<input id="th-b" type="number" min="1" max="50"></label>
+          <label for="th-w">Alertar desde semana<input id="th-w" type="number" min="1" max="40"></label>
+          <button class="chip" id="th-reset" type="button">Restaurar valores</button>
+        </div></div>
+      </div>
+    </div>
+    <div class="kpis" id="akpis"></div>
+    <div class="card">
+      <div class="tscroll"><table class="heat" id="alheat"></table></div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <div class="band"><span>Código · acción recomendada</span></div>
+        <div class="tscroll"><table class="list" id="codes"></table></div>
+        <div class="body"><p class="note">Código tenue: la señal existe pero el pick-up de la ventana elegida ya va en la dirección correcta (sube si estás bajo meta, o se frenó si estás sobre meta). Conviene observar una semana más antes de mover precio.</p></div>
+      </div>
+      <div class="card">
+        <div class="band"><span id="far-title">Reservas nuevas lejanas</span></div>
+        <div class="tscroll"><table class="list" id="far"></table></div>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+(()=>{
+// ---------- fechas ----------
+const E=Date.UTC(2025,0,1), DAY=864e5;
+const idx=(y,m,d)=>Math.round((Date.UTC(y,m,d)-E)/DAY);
+const dt=i=>new Date(E+i*DAY);
+const MES=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+const MESL=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const dd=i=>{const d=dt(i);return String(d.getUTCDate()).padStart(2,'0')+' '+MES[d.getUTCMonth()]};
+const ddy=i=>{const d=dt(i);return d.getUTCDate()+' '+MES[d.getUTCMonth()].toLowerCase()+' '+d.getUTCFullYear()};
+const CUT=idx(2026,9,12), LYS=364, NW=40;
+const W0=CUT-dt(CUT).getUTCDay();          // domingo de la semana del corte
+const SIM_END=idx(2027,9,1);
+
+// ---------- RNG ----------
+let seed=20261012;
+const rng=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+// ---------- inventario (Barcelona = unidades reales del mapeo R3; resto ilustrativo) ----------
+const BCN=[["Albigesos16_1-1 (STFM)",4],["Arago207-2-1-Barcelona (STFM)",1],["Arago207-41 (STBO)",1],["Aribau29_Ent1a (STFM)",2],["Aribau47_42 (STFM)",3],["Asturies 43_1-2 (STFM)",1],["Av.Eduard Maristany13_EscB_14-5 (MTFM)",2],["Balmes166_ 12/23/24/31/32/42/43/51/53/61/62 (STFM)",2],["Balmes166_ 12/23/24/31/32/42/43/51/53/61/62 (STFM)",2],["Balmes166_ 12/23/24/31/32/42/43/51/53/61/62 (STFM)",2],["Balmes166_ 12/23/24/31/32/42/43/51/53/61/62 (STFM)",2],["Balmes166_11/13/14/21/22/33/34/41/44/52/54/63/64/A",2],["Balmes166_11/13/14/21/22/33/34/41/44/52/54/63/64/A",2],["Balmes166_11/13/14/21/22/33/34/41/44/52/54/63/64/A",2],["Balmes166_11/13/14/21/22/33/34/41/44/52/54/63/64/A",2],["Balmes166_11/13/14/21/22/33/34/41/44/52/54/63/64/A",2],["Balmes166_ 12/23/24/31/32/42/43/51/53/61/62 (STFM)",2],["Balmes166_ 12/23/24/31/32/42/43/51/53/61/62 (STFM)",2],["Balmes166_ 12/23/24/31/32/42/43/51/53/61/62 (STFM)",2],["Balmes166_11/13/14/21/22/33/34/41/44/52/54/63/64/A",2],["Balmes166_11/13/14/21/22/33/34/41/44/52/54/63/64/A",2],["Balmes166_11/13/14/21/22/33/34/41/44/52/54/63/64/A",2],["Balmes166_ 12/23/24/31/32/42/43/51/53/61/62 (STFM)",2],["Balmes166_11/13/14/21/22/33/34/41/44/52/54/63/64/A",2],["Balmes166_ 12/23/24/31/32/42/43/51/53/61/62 (STFM)",2],["Balmes166_11/13/14/21/22/33/34/41/44/52/54/63/64/A",2],["Balmes166_11/13/14/21/22/33/34/41/44/52/54/63/64/A",2],["Balmes166_ 12/23/24/31/32/42/43/51/53/61/62 (STFM)",2],["Balmes166_ 12/23/24/31/32/42/43/51/53/61/62 (STFM)",2],["Balmes166_11/13/14/21/22/33/34/41/44/52/54/63/64/A",2],["Balmes166_11/13/14/21/22/33/34/41/44/52/54/63/64/A",2],["Balmes166_11/13/14/21/22/33/34/41/44/52/54/63/64/A",2],["Balmes166_11/13/14/21/22/33/34/41/44/52/54/63/64/A",2],["Balmes327_21(STFM)",4],["Balmes327_22A_Barcelona (STFM)",3],["Balmes327_31/61",4],["Balmes327_32_Barcelona (STFM)",4],["Balmes327_34_Barcelona (STFM)",4],["Balmes327_52_Barcelona (STFM)",4],["Balmes327_31/61",4],["Balmes327_61(STFM)",4],["Balmes327_63 (STFM)",3],["Balmes327_7_Atic-1",3],["Balmes327_Pral2_Barcelona (STFM)",3],["Balmes327_Pral3_Barcelona (STFM)",3],["Balmes8_Pr1 (STFM)",2],["Begur 58_Atico",1],["Begur58_11 (STFM)",1],["Begur58_22 (STFM)",2],["Begur58_Bajos (STFM)",2],["Begur58_Pral2 (STFM)",1],["BeltranRozpide7-901(STFM)",1],["Bonsoms21_31 (STFM)",2],["Boters3-Pral (STFM)",1],["Bruc25-21 (STFM)",2],["Calabria207_53 (STFM)",2],["Calvet15_PPAL2 (STFM)",3],["Cano1_1A",1],["Cano1_2B/2C",1],["Cano1_2B/2C",1],["Carretes1_21 (STFM)",1],["Casanova72_31 (STFM)",4],["Castanyer5_1-2/22 (STFM)",3],["Castanyer5_1-2/22 (STFM)",3],["Castanyer5_13 (STFM)",4],["Castanyer5_23 (STFM)",3],["Castanyer5_33(STFM)",4],["ComteGüell 30_21-Barcelona (STFM)",2],["ComteUrgell256_13 (STFM)",3],["ComteUrgell6_Ent (STFM)",4],["ConsellCent233 2-1 (STFM)",3],["ConselldeCent200_32(STFM)",2],["Corsega395_11 (STFM)",2],["Corsega68_1-1A (STFM)",3],["Corsega68_1-2B (STFM)",3],["Corsega68_5-2A (STFM)",3],["Corsega68_7-1B (STFM)",3],["Corsega68_At-1A (STFM)",2],["Corsega68_SA_EscB (STFM)",3],["CreuCoberta32-Atic (STFM)",4],["Creucoberta48-3-1 (STFM)",1],["DeRicart16_43 (STFM)",4],["DegaBahi65_41 (STFM)",2],["Diagonal111_33 (STFM)",2],["Diagonal299Bis_21 (STFM)",4],["Diagonal336_71",3],["Diagonal405_4-5 (STFM)",3],["Diagonal99_B11 (STFM)",4],["EnricGranados107_Pral1 (STFM)",2],["Ermengarda2-1-2 (STFM)",1],["Est19_11-12- 21-22-31-32-41-42",1],["Est19_11-12- 21-22-31-32-41-42",1],["Est19_11-12- 21-22-31-32-41-42",1],["Est19_11-12- 21-22-31-32-41-42",1],["Est19_11-12- 21-22-31-32-41-42",1],["Est19_11-12- 21-22-31-32-41-42",1],["Est19_11-12- 21-22-31-32-41-42",1],["Est19_11-12- 21-22-31-32-41-42",1],["Est19_Bajos2 (STFM)",1],["Est19_Pral1 -Pral2",1],["Est19_Pral1 -Pral2",1],["FabraIPuig192_11/12/13/ent1",2],["FabraIPuig192_11/12/13/ent1",2],["FabraIPuig192_11/12/13/ent1",2],["FabraIPuig192_11/12/13/ent1",2],["Floridablanca49_Pr2 (STFM)",3],["Floridablanca89_Pral2 (STFM)",3],["Floridablanca90_11 (STFM)",4],["Fontanella11-11A (STFM)",1],["Fontrodona70_42 (STFM)",2],["Gaudi27_21/51 (STFM)",3],["Gaudi27_22/42",3],["Gaudi27_23/43/63 (STFM)",4],["Gaudi27_24/64  (STFM)",3],["Gaudi27_31 (STFM)",4],["Gaudi27_33 (STFM)",4],["Gaudi27_34/44 (STFM)",4],["Gaudi27_22/42",3],["Gaudi27_23/43/63 (STFM)",4],["Gaudi27_34/44 (STFM)",4],["Gaudi27_21/51 (STFM)",3],["Gaudi27_52 (STFM)",4],["Gaudi27_62 (STFM)",4],["Gaudi27_23/43/63 (STFM)",4],["Gaudi27_24/64  (STFM)",3],["Gaudi27_72 (STFM)",3],["Gaudi27_73 (STFM)",4],["Gaudi27_SA (STFM)",3],["Gaudi27_atic1 (STFM)",4],["Gaudi27_atic2 (STFM)",3],["Gaudi37_44 (STFM)",2],["Gava24-24 (STFM)",3],["GeneralMitre240_3-2 (STFM)",3],["Girona 108_42 (STFM)",3],["Girona 33_52 (STFM)",2],["GranDeGracia16_23/32/33",1],["GranDeGracia16_23/32/33",1],["GranDeGracia16_23/32/33",1],["GranVia270_Ent2 (STFM)",2],["GranVia516_3-2 (STFM)",4],["GranVia671_42 (STFM)",3],["GranVia734-61 (STBO)",3],["Industria12_21 (STFM)",3],["Industria226_51 (STFM)",2],["Legalitat26_Atico2 (STFM)",2],["Lepant 239_3-3 (STFM)",2],["Lepant 279_5-2 (STFM)",2],["Llibertat 33bis_1-2A (STFM)",1],["Lope de Vega97_11 (STFM)",2],["Mallorca 470_1-2 (STFM)",1],["Mallorca423_44 (STFM)",4],["Mallorca436_Bis_12(STFM)",3],["Manso4_21 (STFM)",2],["Marina110_1-1 (STFM)",3],["Marina110_10-1 (STFM)",3],["Marina250_22(STFM)",2],["Martinez de la Rosa 42, entresuelo 1,",1],["MauriciSerrahima6-Bajos1 (STFM)",3],["Mineria5_11-2(STFM)",2],["Mineria7_12-2(STFM)",2],["Minerva 6_A2",2],["Mistral54_12 (STFM)",3],["Mistral54_22(STFM)",3],["Monec25_41 (STFM)",1],["Muntaner148_3 (STFM)",2],["Muntaner496_2-1 (STFM)",3],["Muntaner496_4-3 (STFM)",4],["Muntaner496_5-2 (STFM)",3],["Muntaner496_7-3 (STFM)",3],["Murillo17-31 (STFM)",2],["Nacion18_1 (STFM)",4],["Nacion18_2 (STFM)",3],["Nacion18_3 (STFM)",4],["Napols258_13 (STFM)",3],["Napols258_En1 (STFM)",2],["Nena Casas58_3 (STFM)",1],["Obradors13_11 (STFM)",2],["Padilla241_4-1 (STFM)",2],["Paralel108_2-3 (STFM)",2],["Parlament46_11 (STFM)",2],["PassatgeCaminal10_Bajos (STFM)",1],["PassatgeDeFont11_Bajos (STFM)",3],["Pasteur25_11 (STFM)",1],["PauClaris112_2-2B (STFM)",2],["PauClaris112_3-2A (STFM)",1],["PauClaris112_32B (MTFM)",2],["PauClaris112_4-1 (STFM)",1],["PauClaris112_4-3 (STFM)",1],["PauClaris112_4-4 (STFM)",1],["PauClaris99 - 1_21/22/32/41-2_23/24/34/43/44/53/54",2],["PauClaris99 - 1_21/22/32/41-2_23/24/34/43/44/53/54",2],["PauClaris99 - 1_23/1_33/1_43/1_53",3],["PauClaris99 - 1_24 / 1_34 / 1_44 / 1_54",1],["PauClaris99 - 1_31 / 1_42 / 1_51 / 1_52 / 2_33",2],["PauClaris99 - 1_21/22/32/41-2_23/24/34/43/44/53/54",2],["PauClaris99 - 1_23/1_33/1_43/1_53",3],["PauClaris99 - 1_24 / 1_34 / 1_44 / 1_54",1],["PauClaris99 - 1_21/22/32/41-2_23/24/34/43/44/53/54",2],["PauClaris99 - 1_31 / 1_42 / 1_51 / 1_52 / 2_33",2],["PauClaris99 - 1_23/1_33/1_43/1_53",3],["PauClaris99 - 1_24 / 1_34 / 1_44 / 1_54",1],["PauClaris99 - 1_31 / 1_42 / 1_51 / 1_52 / 2_33",2],["PauClaris99 - 1_31 / 1_42 / 1_51 / 1_52 / 2_33",2],["PauClaris99 - 1_23/1_33/1_43/1_53",3],["PauClaris99 - 1_24 / 1_34 / 1_44 / 1_54",1],["PauClaris99 - 2_21 / 2_31 / 2_41 / 2_51",1],["PauClaris99 - 2_22 / 2_32 / 2_42 / 2_52",3],["PauClaris99 - 1_21/22/32/41-2_23/24/34/43/44/53/54",2],["PauClaris99 - 1_21/22/32/41-2_23/24/34/43/44/53/54",2],["PauClaris99 - 2_21 / 2_31 / 2_41 / 2_51",1],["PauClaris99 - 2_22 / 2_32 / 2_42 / 2_52",3],["PauClaris99 - 1_31 / 1_42 / 1_51 / 1_52 / 2_33",2],["PauClaris99 - 1_21/22/32/41-2_23/24/34/43/44/53/54",2],["PauClaris99 - 2_21 / 2_31 / 2_41 / 2_51",1],["PauClaris99 - 2_22 / 2_32 / 2_42 / 2_52",3],["PauClaris99 - 1_21/22/32/41-2_23/24/34/43/44/53/54",2],["PauClaris99 - 1_21/22/32/41-2_23/24/34/43/44/53/54",2],["PauClaris99 - 2_21 / 2_31 / 2_41 / 2_51",1],["PauClaris99 - 2_22 / 2_32 / 2_42 / 2_52",3],["PauClaris99 - 1_21/22/32/41-2_23/24/34/43/44/53/54",2],["PauClaris99 - 1_21/22/32/41-2_23/24/34/43/44/53/54",2],["Pelai5_1-2B (STFM)",1],["Pellaires25_1A/2B",1],["Pellaires25_1C/2C",2],["Pellaires25_1A/2B",1],["Pellaires25_1C/2C",2],["Pellaires25_PBA /PBB",3],["Pellaires25_PBA /PBB",3],["Pellaires25_PBC (STFM)",3],["PgColom2-4B (STFM)",1],["PgDAmunt43-47_EscA-Ent2 (STFM)",3],["PgGracia108-41 (STFM)",3],["PgGracia44_6G (STFM)",0],["PgJoanBorbo15-21 (STFM)",3],["PgJoanBorbo38-entA (STFM)",3],["PgStAntoni13-42 (STFM)",3],["PouDeFiguera16_21 (STFM)",1],["PouDeFiguera16_31 (STFM)",1],["Provenca474_24 (STFM)",3],["Provenza354_32 (STFM)",2],["Putxet26_11(STFM)",3],["Putxet26_31/32/61/A2/22",3],["Putxet26_31/32/61/A2/22",3],["Putxet26_31/32/61/A2/22",3],["Putxet26_42 (STFM)",3],["Putxet26_31/32/61/A2/22",3],["Putxet26_31/32/61/A2/22",3],["Putxet26_SA-1 (STFM)",2],["Putxet73_22_Barcelona (STFM)",2],["Radas20_13_izq (STFM)",2],["Radas34_Pral3 (STFM)",2],["Rambla52_22 (STFM)",3],["Rambla52_41/42",3],["Rambla52_41/42",3],["Rambla52_51/55",1],["Rambla52_52/A4",1],["Rambla52_53 (STFM)",2],["Rambla52_51/55",1],["Rambla52_61",1],["Rambla52_63 (STFM)",1],["Rambla52_64",1],["Rambla52_65 (STFM)",2],["Rambla52_A3 (STFM)",1],["Rambla52_52/A4",1],["Rambla52_SA1 (STFM)",1],["Rambla52_SA2 (STFM)",0],["Rambla52_SA3 (STFM)",2],["RamblaBadal156_21 (STFM)",2],["RamblaCat42-At2B (STFM)",1],["Ramon y Cajal5_11 (STFM)",4],["Ramon y Cajal5_12 (STFM)",4],["Ramon y Cajal5_21 (STFM)",3],["Ramon y Cajal5_32-22",3],["Ramon y Cajal5_23 (MTFM)",3],["Ramon y Cajal5_31 (STFM)",3],["Ramon y Cajal5_32-22",3],["Ramon y Cajal5_33 (MTFM)",3],["Ramon y Cajal5_PB1 (MTFM)",2],["Ramon y Cajal5_PB2 (STFM)",3],["Ramon y Cajal8_31 (STFM)",1],["RepublicaArgentina36_12/11/22",1],["RepublicaArgentina36_12/11/22",1],["RepublicaArgentina36_12/11/22",1],["Rocafort66_Pral3 (STFM)",3],["Rogent28_11 (STFM)",2],["RogerLLuria6_24 (STFM)",2],["RogerLLuria6_25 (MTFM)",2],["RogerLluria102_Atico2 (STFM)",4],["RogerLluria6-At1 (STFM)",2],["RogerLluria96_Bajo_1 (STFM)",3],["Roma36_Ent3-EscA (STFM)",1],["Ronda Sant Pere33_23 (STFM)",3],["Rossello202_Pral1 (STFM)",2],["Rossello202_Pral2 (STFM)",2],["Rossello266 - Pr1 (STFM)",2],["Rossello415Bis_11/31",2],["Rossello415Bis_11/31",2],["Rossello454_3-2 (STFM)",4],["Rossello47_At1 (STFM)",3],["Sagrada Familia 11_ 62 (STFM)",3],["Sagues18_Atico (STFM)",0],["Salva2_3-1 (STFM)",3],["SalvadorEspriu33-42 (STFM)",3],["SantAgusti10_ent1",3],["SantNicolau9_Final1 1-1/2-1",1],["SantNicolau9_Final2 1-2/2-2",2],["SantNicolau9_Final1 1-1/2-1",1],["SantNicolau9_Final2 1-2/2-2",2],["SantPau17_52(STFM)",2],["SantPau59_Ent2 (STFM)",4],["Sants63-22 (STFM)",3],["Sardenya415_3 (STFM)",3],["Sardenya529_11-1  (STFM)",2],["Seneca7_53 (STFM)",3],["Sicilia172_12 (STFM)",3],["Sicilia264_1C (STFM)",3],["Home to Home Barcelona | 1hab_01 (STFM)",1],["Home to Home Barcelona | 2hab_11/21",2],["Home to Home Barcelona | 2hab_11/21",2],["Home to Home Barcelona | 1hab | Balcón_31/41",1],["Home to Home Barcelona | 1hab | Terraza_32 (STFM)",1],["Home to Home Barcelona | 1hab | Balcón_31/41",1],["Tamarit89_4-1 (STFM)",4],["Tamarit89_atico (STFM)",3],["Tapioles 20_2-3 (STFM)",3],["Tapioles51_21 (STFM)",2],["NO REPLY INQUIRIES Tapioles69-52 (STBO)",1],["Taquigraf Garriga_91_escB_3-8 (STFM)",2],["Taulat33_Est2 (STFM)",2],["Terrassa8_1 (STFM)",2],["Tordera47_Bajos1A (STFM)",3],["TorreDamians14bis (STFM)",4],["TorreDamians4-11/12/21/22",2],["TorreDamians4-11/12/21/22",2],["TorreDamians4-11/12/21/22",2],["TorreDamians4-11/12/21/22",2],["TorreDamians4-31/32",1],["TorreDamians4-31/32",1],["TorrentdOlla28_31 (STFM)",0],["Travessera136_1_1(STFM)",3],["Venezuela3-32C (STFM)",1],["Villarroel136_24 (STFM)",1],["Villarroel176_Ent2",2],["Villarroel2_42(STFM)",3],["Villarroel50_21/ 31  (STFM)",2],["Villarroel50_21/ 31  (STFM)",2],["Villarroel50_Ent2 (STFM)",3],["Villarroel50_Pral1 (STFM)",2],["Villarroel52_1-3 (STFM)",2]];
+const DIST=[
+ {id:'BCN',name:'Barcelona',pais:'ES',reg:'CAT',barrios:["Dreta de l'Eixample","Antiga Esquerra de l'Eixample","Nova Esquerra de l'Eixample",'Sant Antoni','Sagrada Família','Fort Pienc','Gràcia','Sant Gervasi','Ciutat Vella','Poble-sec','Sants','Poblenou','Sant Andreu','Otros'],p:1,n:null,
+  mo:[.56,.63,.72,.8,.84,.88,.9,.88,.87,.83,.67,.62]},
+ {id:'HOS',name:"L'Hospitalet",pais:'ES',reg:'CAT',p:.74,n:[1,10,16,8,2],st:['RamblaMarina','Tarradellas','CarrerBarcelona','Collblanc','GranVia'],
+  mo:[.5,.58,.66,.74,.8,.84,.86,.82,.83,.78,.6,.55]},
+ {id:'MAL',name:'Málaga',pais:'ES',reg:'AND',p:.86,n:[2,18,16,8,2],st:['Larios','Granada','Carreteria','Alameda','TomasHeredia','Victoria','Reding','PaseoMaritimo','Pacifico'],
+  bmap:{Larios:'Centro Histórico',Granada:'Centro Histórico',Carreteria:'Centro Histórico',Alameda:'Soho',TomasHeredia:'Soho',Victoria:'La Victoria',Reding:'La Malagueta',PaseoMaritimo:'Pedregalejo',Pacifico:'Huelin'},
+  barrios:['Centro Histórico','Soho','La Malagueta','La Victoria','Pedregalejo','Huelin'],
+  mo:[.58,.62,.72,.8,.82,.86,.9,.92,.86,.78,.64,.62]},
+ {id:'SEV',name:'Sevilla',pais:'ES',reg:'AND',p:.82,n:[2,14,14,6,1],st:['Sierpes','Imagen','Feria','Alameda','Betis','SanJacinto','SanVicente','Adriano','LuisMontoto'],
+  bmap:{Sierpes:'Centro',Imagen:'Centro',Feria:'Feria',Alameda:'Alameda',Betis:'Triana',SanJacinto:'Triana',SanVicente:'San Vicente',Adriano:'Arenal',LuisMontoto:'Nervión'},
+  barrios:['Centro','Triana','Arenal','Alameda','Feria','San Vicente','Nervión'],
+  mo:[.6,.66,.82,.88,.84,.72,.62,.6,.74,.8,.72,.66]},
+ {id:'ATH',name:'Atenas',pais:'GR',reg:'ATI',p:.68,n:[4,16,12,4,0],st:['Ermou','Skoufa','Adrianou','Veikou','Psyrri','Mitropoleos'],
+  mo:[.42,.46,.58,.72,.8,.88,.92,.9,.86,.74,.52,.5]},
+];
+const PAISES=[{id:'ES',name:'España'},{id:'GR',name:'Grecia'}];
+const REGS=[{id:'CAT',name:'Cataluña',pais:'ES'},{id:'AND',name:'Andalucía',pais:'ES'},{id:'ATI',name:'Ática',pais:'GR'}];
+const TYP=['0BR','1BR','2BR','3BR','4BR+'], TYPF=[.97,1,1.02,.98,.92], TYPP=[105,135,180,235,320];
+const TY_DEM=[1,.97,.99,.97,.88], TY_ADR=[.98,.97,.98,.99,1.09];
+const BCN_BAR=[
+ ['Ciutat Vella',/rambla52|santpau|obradors|boters|pelai|pgcolom|pgjoanborbo|rondasantpere|fontanella|carretes|poudefiguera|monec/],
+ ['Poble-sec',/radas|tapioles|fontrodona|paralel|salva\d/],
+ ['Sant Antoni',/villarroel(2|50|52)(?!\d)|floridablanca|comteurgell6(?!\d)|tamarit|rocafort|parlament|manso|mistral|granvia(270|516)(?!\d)/],
+ ["Antiga Esquerra de l'Eixample",/aribau|arago207|balmes(166|8)(?!\d)|casanova|villarroel(136|176)|enricgranados|muntaner148|comteurgell256|consell|rossello(202|266)(?!\d)/],
+ ["Nova Esquerra de l'Eixample",/corsega68(?!\d)|calabria|roma36|rossello47(?!\d)/],
+ ["Dreta de l'Eixample",/pauclaris|bruc|girona|rogerll|pggracia|ramblacat|diagonal(299|336|405)|provenza354|granvia671/],
+ ['Sagrada Família',/gaudi|sagrada|mallorca|provenca474|corsega395|rossello(415|454)|lepant|padilla|sardenya|sicilia|industria|marina250|napols/],
+ ['Fort Pienc',/marina110|granvia734/],
+ ['Gràcia',/grandegracia|seneca|legalitat|llibertat|torrentdolla|travessera|ramonycajal|martinezdelarosa|minerva|santagusti|asturies|cano1|tordera|degabahi|mauriciserrahima|albigesos|pgdamunt/],
+ ['Sant Gervasi',/balmes327|putxet|muntaner496|bonsoms|calvet|nenacasas|republicaargentina|sagues|generalmitre|castanyer|beltranrozpide|taquigraf/],
+ ['Sants',/creucoberta|comtegue|sants63|gava|begur|ermengarda|torredamians|ramblabadal|pgstantoni|mineria|santnicolau|passatgedefont/],
+ ['Poblenou',/diagonal(99|111)(?!\d)|taulat|lopedevega|salvadorespriu|venezuela|pellaires|eduardmaristany|rogent|nacion/],
+ ['Sant Andreu',/fabraipuig|murillo/],
+];
+const bcnBar=nm=>{const k=nm.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'').replace(/[^a-z0-9]/g,'_');for(const [b,re] of BCN_BAR)if(re.test(k))return b;return 'Otros'};
+const units=[];
+const seen=new Set();
+BCN.forEach(([nm,br])=>{let n=nm;let k=2;while(seen.has(n))n=nm+' #'+(k++);seen.add(n);units.push({di:0,ti:br,name:n,bar:bcnBar(nm)})});
+DIST.forEach((d,di)=>{if(!d.n)return;TYP.forEach((t,ti)=>{for(let k=0;k<d.n[ti];k++){
+  const s=d.st[Math.floor(rng()*d.st.length)], num=1+Math.floor(rng()*120), apt=(1+Math.floor(rng()*6))+'-'+(1+Math.floor(rng()*4));
+  units.push({di,ti,name:s+num+'_'+apt,bar:d.bmap?d.bmap[s]:null});
+}})});
+
+// ---------- simulación de reservas ----------
+const DM=new Int8Array(SIM_END), DD=new Int8Array(SIM_END), DW=new Int8Array(SIM_END);
+for(let i=0;i<SIM_END;i++){const d=dt(i);DM[i]=d.getUTCMonth();DD[i]=d.getUTCDate();DW[i]=d.getUTCDay()}
+const TYSTART=idx(2026,6,1);
+const B={u:[],ci:[],n:[],cr:[],ca:[],adr:[]};
+const uS=new Int32Array(units.length), uE=new Int32Array(units.length);
+units.forEach((u,ui)=>{
+  const D=DIST[u.di]; uS[ui]=B.u.length;
+  let d=0;
+  while(d<SIM_END){
+    const m=DM[d], day=DD[d], hol=(m===11&&day>=27)||(m===0&&day<=2);
+    let o=D.mo[m]; if(hol)o+=.15; if(DW[d]>=5)o+=.05;
+    o*=TYPF[u.ti]*(d>=TYSTART?TY_DEM[u.ti]:1); o=Math.min(.95,o);
+    const q=Math.min(.97,o/(3.6*(1-o)));
+    if(rng()<q){
+      const r=rng(); let n=r<.06?1:r<.3?2:r<.56?3:r<.74?4:r<.86?5:r<.95?7:10;
+      n=Math.min(n,SIM_END-d);
+      const r2=rng(), mult=hol?1.5:(m>=5&&m<=7?1.25:1);
+      let lead=r2<.4?-Math.log(rng()+1e-9)*16:r2<.82?-Math.log(rng()+1e-9)*55:80+rng()*190;
+      lead=Math.floor(lead*mult);
+      const cr=d-lead, ca=rng()<.09?cr+Math.floor(rng()*Math.max(1,d-cr)):1e9;
+      const adr=Math.round(TYPP[u.ti]*D.p*(.7+.6*o)*(1+(rng()-.5)*.26)*(d>=TYSTART?TY_ADR[u.ti]*1.03:1));
+      B.u.push(ui);B.ci.push(d);B.n.push(n);B.cr.push(cr);B.ca.push(ca);B.adr.push(adr);
+      d+=n;
+    } else d++;
+  }
+  uE[ui]=B.u.length;
+});
+const bCi=Int32Array.from(B.ci), bN=Int32Array.from(B.n), bCr=Int32Array.from(B.cr), bCa=Float64Array.from(B.ca), bAdr=Float64Array.from(B.adr), bU=Int32Array.from(B.u);
+
+// ---------- agregados semanales (corte de hoy y hace 7 días) ----------
+const NU=units.length;
+const wNowN=new Float64Array(NU*NW), wPrevN=new Float64Array(NU*NW), wNowG=new Float64Array(NU*NW), wPrevG=new Float64Array(NU*NW);
+const act=(i,c)=>bCr[i]<=c&&bCa[i]>c;
+const WP={1:{N:new Float64Array(NU*NW),G:new Float64Array(NU*NW)},3:{N:new Float64Array(NU*NW),G:new Float64Array(NU*NW)},7:{N:wPrevN,G:wPrevG}};
+for(let i=0;i<bCi.length;i++){
+  const an=act(i,CUT), a1=act(i,CUT-1), a3=act(i,CUT-3), ap=act(i,CUT-7); if(!an&&!a1&&!a3&&!ap) continue;
+  for(let k=0;k<bN[i];k++){const w=Math.floor((bCi[i]+k-W0)/7); if(w<0||w>=NW) continue; const j=bU[i]*NW+w;
+    if(an){wNowN[j]++;wNowG[j]+=bAdr[i]} if(ap){wPrevN[j]++;wPrevG[j]+=bAdr[i]}
+    if(a1){WP[1].N[j]++;WP[1].G[j]+=bAdr[i]} if(a3){WP[3].N[j]++;WP[3].G[j]+=bAdr[i]}}
+}
+
+// ---------- utilidades de cálculo ----------
+function otbMulti(us,a,b,cuts,metric){
+  if(metric==='o'){const cap=us.length*(b-a);return otbMulti(us,a,b,cuts,'n').map(v=>cap?v/cap*100:0)}
+  const out=cuts.map(()=>0);
+  for(const u of us){for(let i=uS[u];i<uE[u];i++){
+    const s=Math.max(bCi[i],a), e=Math.min(bCi[i]+bN[i],b); if(e<=s) continue;
+    const v=metric==='g'?(e-s)*bAdr[i]:(e-s);
+    for(let c=0;c<cuts.length;c++) if(bCr[i]<=cuts[c]&&bCa[i]>cuts[c]) out[c]+=v;
+  }}
+  return out;
+}
+function curve(us,a,b,c0,c1,metric){
+  if(metric==='o'){const cap=us.length*(b-a);return curve(us,a,b,c0,c1,'n').map(v=>cap?v/cap*100:0)}
+  const L=c1-c0+1, dl=new Float64Array(L+1);
+  for(const u of us){for(let i=uS[u];i<uE[u];i++){
+    const s=Math.max(bCi[i],a), e=Math.min(bCi[i]+bN[i],b); if(e<=s) continue;
+    if(bCa[i]<=c0||bCr[i]>c1) continue;
+    const v=metric==='g'?(e-s)*bAdr[i]:(e-s);
+    dl[Math.max(0,bCr[i]-c0)]+=v; if(bCa[i]<=c1) dl[bCa[i]-c0]-=v;
+  }}
+  const out=new Float64Array(L); let acc=0; for(let k=0;k<L;k++){acc+=dl[k];out[k]=acc} return out;
+}
+
+// ---------- formato ----------
+const nf0=new Intl.NumberFormat('es-ES',{maximumFractionDigits:0});
+const nf1=new Intl.NumberFormat('es-ES',{maximumFractionDigits:1,minimumFractionDigits:1});
+const money=v=>nf0.format(Math.round(v))+' €';
+const kmoney=v=>{const a=Math.abs(v);return a>=1e6?nf1.format(v/1e6)+'M €':a>=1e3?nf1.format(v/1e3)+'k €':nf0.format(v)+' €'};
+const ck=v=>{const a=Math.abs(v),s=v>0?'+':v<0?'−':'';return a>=1e3?s+nf1.format(a/1e3)+'k':s+nf0.format(a)};
+const fmtM=(v,m)=>m==='g'?kmoney(v):m==='o'?nf1.format(v)+'%':nf0.format(v)+' n';
+const fmtD=(v,m)=>m==='o'?nf1.format(v)+' pts':fmtM(v,m);
+const sD=(v,m)=>(v>=0?'+':'−')+fmtD(Math.abs(v),m);
+const pct=v=>(v>0?'+':v<0?'−':'')+nf1.format(Math.abs(v))+'%';
+const sgn=v=>(v>0?'+':v<0?'−':'')+nf0.format(Math.abs(v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- estado ----------
+const store={get(k,d){try{const v=localStorage.getItem('su-pu-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('su-pu-'+k,JSON.stringify(v))}catch(e){}}};
+const MONTHS=[];for(let k=0;k<9;k++){const y=2026+Math.floor((9+k)/12), m=(9+k)%12;MONTHS.push({y,m,a:idx(y,m,1),b:idx(m===11?y+1:y,(m+1)%12,1),la:idx(y-1,m,1),lb:idx(m===11?y:y-1,(m+1)%12,1)})}
+const META_DEF=[{l:'S1',f:1,t:1,v:85},{l:'S2',f:2,t:2,v:70},{l:'S3',f:3,t:3,v:55},{l:'S4',f:4,t:4,v:45},{l:'S5',f:5,t:5,v:38},{l:'S6',f:6,t:6,v:34},{l:'S7–8',f:7,t:8,v:30},{l:'S9–12',f:9,t:12,v:25},{l:'S13–16',f:13,t:16,v:18},{l:'S17–24',f:17,t:24,v:12},{l:'S25–40',f:25,t:40,v:6}];
+const TH_DEF={f:10,m:5,b:5,w:4};
+const S={tab:store.get('tab','pickup'),pais:store.get('pais2',['ES']),reg:store.get('reg2',['CAT']),dist:store.get('dist2',['BCN']),bar:store.get('bar2',[]),typ:store.get('typ',[0,1,2,3,4]),month:store.get('month',1),metric:'g',
+  ov:store.get('ov',[]),win:store.get('win',7),metaPct:store.get('metaPct',5),
+  meta:store.get('meta',META_DEF.map(x=>x.v)),th:Object.assign({},TH_DEF,store.get('th',{})),open:new Set()};
+if(!['pickup','ocupacion','alertas'].includes(S.tab))S.tab='pickup';
+const h=location.hash.replace('#','');if(['pickup','ocupacion','alertas'].includes(h))S.tab=h;
+const arrOk=(v,ok)=>Array.isArray(v)?v.filter(ok):[];
+const cityById=id=>DIST.find(d=>d.id===id);
+S.pais=arrOk(S.pais,x=>PAISES.some(p=>p.id===x));S.reg=arrOk(S.reg,x=>REGS.some(r=>r.id===x));S.dist=arrOk(S.dist,x=>!!cityById(x));
+S.bar=arrOk(S.bar,x=>{const i=x.indexOf('|'),d=cityById(x.slice(0,i));return !!(d&&d.barrios&&d.barrios.includes(x.slice(i+1)))});
+S.ov=arrOk(S.ov,x=>['ly','lyf','proj','meta'].includes(x));if(typeof S.metaPct!=='number')S.metaPct=5;if(![1,3,7].includes(S.win))S.win=7;
+const regOk=r=>!S.pais.length||S.pais.includes(r.pais);
+const cityOk=d=>(!S.pais.length||S.pais.includes(d.pais))&&(!S.reg.length||S.reg.includes(d.reg));
+const inLoc=d=>cityOk(d)&&(!S.dist.length||S.dist.includes(d.id));
+const barSel=d=>S.bar.filter(x=>x.startsWith(d.id+'|')).map(x=>x.slice(d.id.length+1));
+function prune(){S.reg=S.reg.filter(id=>regOk(REGS.find(r=>r.id===id)));S.dist=S.dist.filter(id=>cityOk(cityById(id)));S.bar=S.bar.filter(x=>S.dist.includes(x.split('|')[0]))}
+prune();
+if(!Array.isArray(S.typ)||!S.typ.length||S.typ.some(t=>!(t>=0&&t<5)))S.typ=[0,1,2,3,4];
+if(!Array.isArray(S.meta)||S.meta.length!==META_DEF.length)S.meta=META_DEF.map(x=>x.v);
+
+const $=s=>document.querySelector(s);
+const WL=()=>S.win===1?'ayer':'últimos '+S.win+' días', WS=()=>S.win===1?'1d':S.win+'d', PN=()=>WP[S.win].N, HACE=()=>S.win===1?'Ayer':'Hace '+S.win+' días';
+$('#cutlbl').textContent='Corte: '+ddy(CUT)+' · '+NU+' unidades';
+
+function selUnits(){const ok=DIST.map(d=>inLoc(d)),bs=DIST.map(d=>barSel(d));const out=[];units.forEach((u,i)=>{if(ok[u.di]&&(!bs[u.di].length||bs[u.di].includes(u.bar))&&S.typ.includes(u.ti))out.push(i)});return out}
+function typRows(all,prefix,depth,out){
+  S.typ.slice().sort().forEach(ti=>{const us=all.filter(i=>units[i].ti===ti);if(!us.length)return;const key=prefix+'|'+ti;
+    out.push({cls:'l1',depth,label:TYP[ti],count:us.length,key,us,typ:true});
+    if(S.open.has(key))us.forEach(i=>out.push({cls:'l2',depth:depth+1,label:units[i].name,us:[i]}));});
+}
+function rowsTree(){
+  const out=[], ds=DIST.filter(inLoc), sel=selUnits();
+  if(ds.length>1){const lab=S.reg.length===1&&!S.dist.length?REGS.find(x=>x.id===S.reg[0]).name:S.pais.length===1&&!S.reg.length&&!S.dist.length?PAISES.find(x=>x.id===S.pais[0]).name:!S.pais.length&&!S.reg.length&&!S.dist.length?'Stay U-nique':'selección';out.push({cls:'l0',depth:0,label:'Total '+lab,us:sel})}
+  ds.forEach(d=>{const di=DIST.indexOf(d), all=sel.filter(i=>units[i].di===di); if(!all.length)return;
+    out.push({cls:'l0',depth:0,label:d.name,us:all});
+    if(d.barrios){const bl=barSel(d);(bl.length?d.barrios.filter(b=>bl.includes(b)):d.barrios).forEach(b=>{const us=all.filter(i=>units[i].bar===b);if(!us.length)return;const key='B|'+d.id+'|'+b;
+        out.push({cls:'lb',depth:0,label:b,count:us.length,key,us});if(S.open.has(key))typRows(us,key,1,out)})}
+    else typRows(all,d.id,0,out);
+  });
+  return out;
+}
+const sumW=(arr,us,w)=>{let s=0;for(const u of us)s+=arr[u*NW+w];return s};
+function weekHead(from,lead){let s='<thead><tr><th class="rh">'+lead+'</th>';for(let w=from;w<NW;w++)s+='<th>S'+(w+1)+'<br>'+dd(W0+w*7)+'<br>'+dd(W0+w*7+6)+'</th>';return s+'</tr></thead>'}
+function rowHead(r){
+  const pl='padding-left:'+(10+r.depth*20+(r.key?0:(r.cls==='l2'?18:0)))+'px';
+  if(r.key){const o=S.open.has(r.key);return '<td class="rh" style="'+pl+'"><button class="xbtn" data-k="'+esc(r.key)+'" aria-expanded="'+o+'"><span class="pm">'+(o?'−':'+')+'</span>'+esc(r.label)+' <span class="ct">('+r.count+')</span></button></td>'}
+  return '<td class="rh" style="'+pl+'">'+esc(r.label)+'</td>';
+}
+
+// ---------- filtros ----------
+function buildFilters(){
+  const save=()=>{prune();store.set('pais2',S.pais);store.set('reg2',S.reg);store.set('dist2',S.dist);store.set('bar2',S.bar);buildFilters();render()};
+  const multi=(sel,opts,key,allLabel)=>{const g=$(sel);g.querySelectorAll('.chip').forEach(n=>n.remove());
+    const all=document.createElement('button');all.className='chip';all.textContent=allLabel;all.setAttribute('aria-pressed',S[key].length===0);all.onclick=()=>{S[key]=[];save()};g.appendChild(all);
+    opts.forEach(o=>{const b=document.createElement('button');b.className='chip';b.textContent=o.name;const on=S[key].includes(o.id);b.setAttribute('aria-pressed',on);
+      b.onclick=()=>{S[key]=on?S[key].filter(x=>x!==o.id):S[key].concat(o.id);if(o.after)o.after(!on);save()};g.appendChild(b)})};
+  multi('#f-pais',PAISES,'pais','Todos');
+  multi('#f-reg',REGS.filter(regOk).map(r=>({id:r.id,name:r.name,after:on=>{if(on&&S.pais.length&&!S.pais.includes(r.pais))S.pais.push(r.pais)}})),'reg','Todas');
+  multi('#f-dist',DIST.filter(cityOk).map(d=>({id:d.id,name:d.name})),'dist','Todas');
+  const bcs=S.dist.map(cityById).filter(d=>d.barrios);$('#f-bar').hidden=!bcs.length;
+  multi('#f-bar',bcs.flatMap(d=>d.barrios.filter(b=>units.some(u=>u.di===DIST.indexOf(d)&&u.bar===b)).map(b=>({id:d.id+'|'+b,name:(bcs.length>1?d.name+' · ':'')+b}))),'bar','Todos');
+  const ft=$('#f-typ');ft.querySelectorAll('.chip').forEach(n=>n.remove());
+  TYP.forEach((t,ti)=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',S.typ.includes(ti));
+    b.onclick=()=>{if(S.typ.includes(ti)){if(S.typ.length===1)return;S.typ=S.typ.filter(x=>x!==ti)}else S.typ=S.typ.concat(ti);store.set('typ',S.typ);buildFilters();render()};ft.appendChild(b)});
+  const fm=$('#f-month');fm.querySelectorAll('.chip').forEach(n=>n.remove());
+  MONTHS.forEach((m,k)=>{const b=document.createElement('button');b.className='chip';b.textContent=MES[m.m].charAt(0)+MES[m.m].slice(1).toLowerCase()+' '+String(m.y).slice(2);b.setAttribute('aria-pressed',S.month===k);b.onclick=()=>{S.month=k;store.set('month',k);buildFilters();renderPickup()};fm.appendChild(b)});
+}
+document.querySelectorAll('.ovl input[data-ov]').forEach(cb=>{cb.checked=S.ov.includes(cb.dataset.ov);cb.onchange=()=>{S.ov=[...document.querySelectorAll('.ovl input[data-ov]')].filter(x=>x.checked).map(x=>x.dataset.ov);store.set('ov',S.ov);renderPickup()}});
+$('#meta-pct').value=S.metaPct;$('#meta-pct').oninput=e=>{const v=parseFloat(e.target.value);if(isNaN(v))return;S.metaPct=v;store.set('metaPct',v);renderPickup()};
+document.querySelectorAll('#f-win button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.w===S.win);b.onclick=()=>{S.win=+b.dataset.w;store.set('win',S.win);document.querySelectorAll('#f-win button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}});
+document.querySelectorAll('#f-metric button').forEach(b=>b.onclick=()=>{S.metric=b.dataset.m;document.querySelectorAll('#f-metric button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPickup()});
+function setTab(t){S.tab=t;store.set('tab',t);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['pickup','ocupacion','alertas'].forEach(p=>$('#p-'+p).hidden=p!==t);render()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+document.addEventListener('click',e=>{const x=e.target.closest('.xbtn');if(!x)return;const k=x.dataset.k;S.open.has(k)?S.open.delete(k):S.open.add(k);render()});
+
+// ---------- tooltip ----------
+const tip=$('#tip');
+function showTip(html,x,y){tip.innerHTML=html;tip.hidden=false;const r=tip.getBoundingClientRect();let L=x+14,T=y+14;if(L+r.width>innerWidth-8)L=x-r.width-14;if(T+r.height>innerHeight-8)T=y-r.height-14;tip.style.left=Math.max(8,L)+'px';tip.style.top=Math.max(8,T)+'px'}
+document.addEventListener('mousemove',e=>{if(e.target.closest('#chart'))return;const c=e.target.closest('[data-tip]');if(c)showTip(c.dataset.tip,e.clientX,e.clientY);else tip.hidden=true});
+
+// ================= TAB 1 =================
+function renderPickup(){
+  const us=selUnits(), M=MONTHS[S.month], m=S.metric;
+  const [t0,t7,t28]=otbMulti(us,M.a,M.b,[CUT,CUT-S.win,CUT-28],m);
+  const [l0,l7,l28,lf]=otbMulti(us,M.la,M.lb,[CUT-LYS,CUT-LYS-S.win,CUT-LYS-28,M.lb-1],m);
+  const vs=(a,b)=>b?((a/b-1)*100):0;
+  const cls=v=>v>=0?'up':'dn';
+  const k=(t,v,d)=>'<div class="kpi"><div class="k">'+t+'</div><div class="v">'+v+'</div><div class="d">'+d+'</div></div>';
+  const p7=t0-t7,p7l=l0-l7,p28=t0-t28,p28l=l0-l28;
+  const cap1=v=>m==='o'?Math.min(100,v):v;
+  $('#kpis').innerHTML=
+    k('En cartera hoy · '+MESL[M.m].toLowerCase(),fmtM(t0,m),'<span class="'+cls(t0-l0)+'">'+(m==='o'?sD(t0-l0,m):pct(vs(t0,l0)))+'</span> vs año pasado ('+fmtM(l0,m)+')')+
+    k('Pick-up '+WL(),sD(p7,m),'Año pasado: '+sD(p7l,m)+' · <span class="'+cls(p7-p7l)+'">'+sD(p7-p7l,m)+'</span>')+
+    k('Pick-up 28 días',sD(p28,m),'Año pasado: '+sD(p28l,m)+' · <span class="'+cls(p28-p28l)+'">'+sD(p28-p28l,m)+'</span>')+
+    k('Proyección de cierre',fmtM(cap1(l0?t0*lf/l0:t0),m),'Meta (cierre año pasado '+(S.metaPct>=0?'+':'')+nf0.format(S.metaPct)+'%): '+fmtM(lf*(1+S.metaPct/100),m)+' · <span class="'+cls((l0?t0*lf/l0:t0)-lf*(1+S.metaPct/100))+'">'+nf0.format(lf?(l0?t0*lf/l0:t0)/(lf*(1+S.metaPct/100))*100:0)+'% de la meta</span>');
+  $('#chart-title').textContent='Curva de pick-up · '+MESL[M.m]+' '+M.y+' · '+(m==='g'?'GBV':'ocupación');
+  drawChart(us,M,m);
+  // tabla meses
+  let s='<thead><tr><th>Mes de estancia</th><th>En cartera hoy</th><th>Pick-up '+WS()+(m==='o'?' (pts)':'')+'</th><th>Pick-up '+WS()+' año pasado'+(m==='o'?' (pts)':'')+'</th><th>Pick-up 28d'+(m==='o'?' (pts)':'')+'</th><th>Año pasado, mismo día</th><th>Var. vs año pasado</th><th>Cierre año pasado</th><th>% del cierre año pasado</th><th>Proyección</th><th>Proy. vs meta</th></tr></thead><tbody>';
+  MONTHS.forEach((X,i)=>{
+    const [a0,a7,a28]=otbMulti(us,X.a,X.b,[CUT,CUT-S.win,CUT-28],m), [b0,b7,,bf]=otbMulti(us,X.la,X.lb,[CUT-LYS,CUT-LYS-S.win,0,X.lb-1],m);
+    const v=vs(a0,b0), F=x=>m==='g'?ck(x):m==='o'?(x>=0?'+':'−')+nf1.format(Math.abs(x)):sgn(x), V=x=>m==='g'?money(x):m==='o'?nf1.format(x)+'%':nf0.format(x), pr=m==='o'?Math.min(100,b0?a0*bf/b0:a0):(b0?a0*bf/b0:a0);
+    s+='<tr data-mi="'+i+'" class="'+(i===S.month?'sel':'')+'"><td>'+MESL[X.m]+' '+X.y+'</td><td>'+V(a0)+'</td><td class="'+((a0-a7)-(b0-b7)>=0?'up':'dn')+'">'+F(a0-a7)+'</td><td>'+F(b0-b7)+'</td><td>'+F(a0-a28)+'</td><td>'+V(b0)+'</td><td class="'+cls(v)+'">'+(m==='o'?sD(a0-b0,m):pct(v))+'</td><td>'+V(bf)+'</td><td>'+nf0.format(bf?a0/bf*100:0)+'%</td><td>'+V(pr)+'</td><td class="'+cls(pr-bf*(1+S.metaPct/100))+'">'+(bf?pct((pr/(bf*(1+S.metaPct/100))-1)*100):'—')+'</td></tr>';
+  });
+  $('#mtable').innerHTML=s+'</tbody>';
+  $('#mtable').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{S.month=+tr.dataset.mi;store.set('month',S.month);buildFilters();renderPickup()});
+  // heat pick-up
+  const win=S.win, f=win/7, P=WP[win], hace=win===1?'ayer':'hace '+win+' días';
+  const T=[-150,-60,-20,-.5,.5,25,75,150,300].map((v,i)=>Math.abs(v)<1?v:Math.round(v*f));
+  const PB=[[-1e9,T[0],'qn4'],[T[0],T[1],'qn3'],[T[1],T[2],'qn2'],[T[2],-.5,'qn1'],[-.5,.5,'q0'],[.5,T[5],'qp1'],[T[5],T[6],'qp2'],[T[6],T[7],'qp3'],[T[7],T[8],'qp4'],[T[8],1e9,'qp5']];
+  $('#pu-title').textContent='Pick-up GBV · '+(win===1?'ayer':'últimos '+win+' días')+' · 40 semanas';
+  $('#pu-legend').innerHTML='<span>Color = pick-up por unidad en la semana (€):</span>'+[['qn3','< '+nf0.format(T[1])],['qn1',nf0.format(T[2])+' a 0'],['q0','0'],['qp1','1–'+T[5]],['qp2',T[5]+'–'+T[6]],['qp3',T[6]+'–'+T[7]],['qp4',T[7]+'–'+T[8]],['qp5',T[8]+'+']].map(x=>'<span><span class="sq '+x[0]+'"></span>'+x[1]+'</span>').join('');
+  const adr=(g,n)=>n?money(g/n):'—', rvp=(g,cap)=>cap?nf0.format(g/cap)+' €':'—';
+  const dlt=(a,b,fmt)=>{const d=a-b;return (d>=0?'+':'−')+fmt(Math.abs(d))};
+  let H=weekHead(0,'Mercado / tipología / unidad')+'<tbody>';
+  rowsTree().forEach(r=>{H+='<tr class="'+r.cls+'">'+rowHead(r);
+    for(let w=0;w<NW;w++){const gn=sumW(wNowG,r.us,w),gp=sumW(P.G,r.us,w),d=gn-gp,pu=d/r.us.length;const c=PB.find(x=>pu>=x[0]&&pu<x[1])[2];
+      const nn=sumW(wNowN,r.us,w),np=sumW(P.N,r.us,w),cap=r.us.length*7;
+      const an=nn?gn/nn:0, ap=np?gp/np:0;
+      H+='<td class="c '+c+'" data-tip="<b>'+esc(r.label)+' · S'+(w+1)+'</b><br>'+dd(W0+w*7)+' – '+dd(W0+w*7+6)+
+        '<br><b>Hoy</b> · GBV '+money(gn)+' · ADR '+adr(gn,nn)+' · RevPAR '+rvp(gn,cap)+' · Occ '+nf0.format(nn/cap*100)+'%'+
+        '<br><b>'+hace.charAt(0).toUpperCase()+hace.slice(1)+'</b> · GBV '+money(gp)+' · ADR '+adr(gp,np)+' · RevPAR '+rvp(gp,cap)+' · Occ '+nf0.format(np/cap*100)+'%'+
+        '<br>Pick-up: '+ck(d)+' € ('+sgn(nn-np)+' noches) · ΔADR '+(nn&&np?dlt(an,ap,v=>nf0.format(v))+' €':'—')+' · ΔRevPAR '+dlt(gn/cap,gp/cap,v=>nf1.format(v))+' €">'+(Math.abs(d)<.5?'·':ck(d))+'</td>'}
+    H+='</tr>'});
+  $('#puheat').innerHTML=H+'</tbody>';
+}
+
+function nice(max){if(max<=0)return{top:1,step:1};const raw=max/5,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p,st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;return{top:Math.ceil(max*1.04/st)*st,step:st}}
+let lastChart=null;
+function drawChart(us,M,m){
+  lastChart=[us,M,m];
+  const has=k=>S.ov.includes(k);
+  const box=$('#chart'), W=Math.max(320,box.clientWidth||800), narrow=W<560, H=narrow?280:340;
+  const mg={l:narrow?52:68,r:narrow?14:175,t:14,b:30};
+  const c0=M.a-150, c1=M.b-1, cT=Math.min(CUT,c1);
+  const ty=curve(us,M.a,M.b,c0,cT,m), ly=curve(us,M.la,M.lb,c0-LYS,c1-LYS,m), lf=ly[ly.length-1];
+  const tv=ty[ty.length-1], lyT=ly[cT-c0];
+  const proj=[];for(let c=cT;c<=c1;c++){const v=lyT>0?tv*ly[c-c0]/lyT:tv;proj.push(m==='o'?Math.min(100,v):v)}
+  const metaF=lf*(1+S.metaPct/100), meta=Array.from(ly,v=>lf>0?metaF*v/lf:0);
+  let mx=Math.max(1,...ty);
+  if(has('ly'))mx=Math.max(mx,...ly); if(has('lyf'))mx=Math.max(mx,lf); if(has('proj'))mx=Math.max(mx,...proj); if(has('meta'))mx=Math.max(mx,metaF);
+  const {top,step}=nice(mx);
+  const X=c=>mg.l+(c-c0)/(c1-c0)*(W-mg.l-mg.r), Y=v=>mg.t+(1-v/top)*(H-mg.t-mg.b);
+  const fy=v=>m==='g'?(v>=1e6?nf1.format(v/1e6)+'M':v>=1e3?nf0.format(v/1e3)+'k':nf0.format(v)):m==='o'?nf0.format(v)+'%':nf0.format(v);
+  let g='';
+  for(let v=0;v<=top+1e-9;v+=step){g+='<line x1="'+mg.l+'" x2="'+(W-mg.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(mg.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+fy(v)+'</text>'}
+  if(M.a>=c0){g+='<rect x="'+X(M.a)+'" y="'+mg.t+'" width="'+(X(c1)-X(M.a))+'" height="'+(H-mg.t-mg.b)+'" fill="var(--surface-2)" opacity=".8"/><text x="'+(X(M.a)+5)+'" y="'+(H-mg.b-8)+'">Estancia</text>'}
+  for(let c=c0;c<=c1;c++){if(DD[c]===1){g+='<line x1="'+X(c)+'" x2="'+X(c)+'" y1="'+(H-mg.b)+'" y2="'+(H-mg.b+5)+'" stroke="var(--muted)"/><text x="'+(X(c)+4)+'" y="'+(H-mg.b+18)+'">'+MES[DM[c]]+'</text>'}}
+  if(CUT<=c1&&CUT>=c0){g+='<line x1="'+X(CUT)+'" x2="'+X(CUT)+'" y1="'+mg.t+'" y2="'+(H-mg.b)+'" stroke="var(--muted)" stroke-dasharray="3 4"/><text x="'+(X(CUT)+5)+'" y="'+(mg.t+12)+'">Hoy</text>'}
+  const path=(arr,start)=>{let d='';for(let k=0;k<arr.length;k++)d+=(k?'L':'M')+X(start+k).toFixed(1)+' '+Y(arr[k]).toFixed(1);return d};
+  const labs=[];
+  if(has('lyf')){g+='<line x1="'+mg.l+'" x2="'+(W-mg.r)+'" y1="'+Y(lf)+'" y2="'+Y(lf)+'" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 5"/>';labs.push({y:Y(lf),t:'Cierre año pasado '+fy(lf),c:'var(--ink-2)'})}
+  if(has('meta')){g+='<path d="'+path(meta,c0)+'" fill="none" stroke="var(--s3)" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>';labs.push({y:Y(metaF),t:'Meta '+fy(metaF),c:'var(--s3)'})}
+  g+='<path d="'+path(ty,c0)+'L'+X(cT).toFixed(1)+' '+Y(0)+'L'+X(c0)+' '+Y(0)+'Z" fill="var(--s1-fill)"/>';
+  if(has('ly')){g+='<path d="'+path(ly,c0)+'" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round"/>';if(!has('lyf'))labs.push({y:Y(lf),t:'Cierre año pasado '+fy(lf),c:'var(--s2)'})}
+  if(has('proj')&&cT<c1){g+='<path d="'+path(proj,cT)+'" fill="none" stroke="var(--s1)" stroke-width="2" stroke-dasharray="6 4"/>';labs.push({y:Y(proj[proj.length-1]),t:'Proy. '+fy(proj[proj.length-1]),c:'var(--s1)'})}
+  g+='<path d="'+path(ty,c0)+'" fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-linejoin="round"/>';
+  g+='<circle cx="'+X(cT)+'" cy="'+Y(tv)+'" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>';
+  if(!narrow){
+    g+='<text class="lab" x="'+(X(cT)+8)+'" y="'+(Y(tv)-8)+'" style="fill:var(--s1)">Hoy '+fy(tv)+'</text>';
+    labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<16)labs[i].y=labs[i-1].y+16;
+    const over=labs.length?labs[labs.length-1].y-(H-mg.b):0;if(over>0)labs.forEach(l=>l.y-=over);
+    labs.forEach(l=>g+='<text class="lab" x="'+(W-mg.r+8)+'" y="'+(l.y+4)+'" style="fill:'+l.c+'">'+l.t+'</text>');
+  }
+  g+='<line id="xh" x1="0" x2="0" y1="'+mg.t+'" y2="'+(H-mg.b)+'" stroke="var(--ink-2)" stroke-width="1" visibility="hidden"/><circle id="xh1" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/><circle id="xh2" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>';
+  g+='<rect id="hit" x="'+mg.l+'" y="'+mg.t+'" width="'+(W-mg.l-mg.r)+'" height="'+(H-mg.t-mg.b)+'" fill="transparent"/>';
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Curva de pick-up del mes seleccionado">'+g+'</svg>';
+  const svg=box.querySelector('svg'), xh=svg.querySelector('#xh'), p1=svg.querySelector('#xh1'), p2=svg.querySelector('#xh2');
+  const F=v=>m==='g'?money(v):m==='o'?nf1.format(v)+'%':nf0.format(v)+' noches';
+  svg.querySelector('#hit').addEventListener('mousemove',e=>{
+    const r=svg.getBoundingClientRect(), sx=(e.clientX-r.left)*W/r.width;
+    const c=Math.round(c0+(sx-mg.l)/(W-mg.l-mg.r)*(c1-c0)); if(c<c0||c>c1)return;
+    xh.setAttribute('x1',X(c));xh.setAttribute('x2',X(c));xh.setAttribute('visibility','visible');
+    let html='<b>Corte '+ddy(c)+'</b><br>Faltan '+Math.max(0,M.a-c)+' días para el 1 de '+MESL[M.m].toLowerCase()+'<br>';
+    if(c<=cT){const tvv=ty[c-c0];p1.setAttribute('cx',X(c));p1.setAttribute('cy',Y(tvv));p1.setAttribute('visibility','visible');
+      const p7=c-S.win>=c0?tvv-ty[c-S.win-c0]:null;
+      html+='<span style="color:var(--s1)">●</span> Actual: '+F(tvv)+(p7!=null?' ('+WS()+': '+(m==='g'?ck(p7):sD(p7,m))+')':'')+'<br>';}
+    else{p1.setAttribute('visibility','hidden');if(has('proj'))html+='<span style="color:var(--s1)">┅</span> Proyección: '+F(proj[c-cT])+'<br>'}
+    if(has('ly')){const lv=ly[c-c0];p2.setAttribute('cx',X(c));p2.setAttribute('cy',Y(lv));p2.setAttribute('visibility','visible');html+='<span style="color:var(--s2)">●</span> Año pasado ('+ddy(c-LYS)+'): '+F(lv)+'<br>'}
+    if(has('meta'))html+='<span style="color:var(--s3)">●</span> Meta a esta fecha: '+F(meta[c-c0])+'<br>';
+    if(has('lyf'))html+='Cierre año pasado: '+F(lf);
+    showTip(html,e.clientX,e.clientY);
+  });
+  svg.querySelector('#hit').addEventListener('mouseleave',()=>{tip.hidden=true;[xh,p1,p2].forEach(n=>n.setAttribute('visibility','hidden'))});
+}
+let rzT;new ResizeObserver(()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(lastChart&&S.tab==='pickup')drawChart(...lastChart)},120)}).observe($('#chart'));
+
+// ================= TAB 2 =================
+const OB=[[0,'b0','0%'],[1,'b1','1–9%'],[10,'b2','10–24%'],[25,'b3','25–39%'],[40,'b4','40–54%'],[55,'b5','55–69%'],[70,'b6','70–84%'],[85,'b7','85+%']];
+const ob=v=>{if(v<=0)return'b0';let c='b1';for(const x of OB)if(v>=x[0]&&x[0]>0)c=x[1];return c};
+function renderOcc(){
+  const us=selUnits();
+  const occ=(a,b,arr)=>{let n=0;for(let w=a;w<=b;w++)n+=sumW(arr,us,w);return n/(us.length*7*(b-a+1))*100};
+  const k=(t,a,b)=>{const o=occ(a,b,wNowN),p=o-occ(a,b,PN());return '<div class="kpi"><div class="k">'+t+'</div><div class="v">'+nf0.format(o)+'%</div><div class="d">Pick-up '+WL()+': <span class="'+(p>=0?'up':'dn')+'">'+(p>=0?'+':'−')+nf1.format(Math.abs(p))+' pts</span></div></div>'};
+  $('#okpis').innerHTML=k('Semanas 1–4',0,3)+k('Semanas 5–12',4,11)+k('Semanas 13–24',12,23)+k('Semanas 25–40',24,39);
+  $('#occ-legend').innerHTML=OB.map(x=>'<span><span class="sq '+x[1]+'"></span>'+x[2]+'</span>').join('');
+  let H=weekHead(0,'Mercado / tipología / unidad')+'<tbody>';
+  rowsTree().forEach(r=>{H+='<tr class="'+r.cls+'">'+rowHead(r);
+    for(let w=0;w<NW;w++){const n=sumW(wNowN,r.us,w),np=sumW(PN(),r.us,w),cap=r.us.length*7,o=n/cap*100,op=np/cap*100;
+      H+='<td class="c '+ob(o)+'" data-tip="<b>'+esc(r.label)+' · S'+(w+1)+'</b><br>'+dd(W0+w*7)+' – '+dd(W0+w*7+6)+'<br>Ocupación: '+nf1.format(o)+'% ('+n+' de '+cap+' noches)<br>'+HACE()+': '+nf1.format(op)+'%<br>Pick-up: '+(o-op>=0?'+':'−')+nf1.format(Math.abs(o-op))+' pts<br>GBV en cartera: '+money(sumW(wNowG,r.us,w))+'">'+Math.round(o)+'%</td>'}
+    H+='</tr>'});
+  $('#occheat').innerHTML=H+'</tbody>';
+}
+
+// ================= TAB 3 =================
+const CODES=[[2,'Subir tarifa 10–15% y cerrar descuentos','Ocupación ≥ meta + Fuerte'],[1,'Subir tarifa 5%','Ocupación ≥ meta + Media'],[0,'Mantener','Dentro de la banda de la meta'],[-1,'Bajar tarifa 5% o abrir estadía mínima','Ocupación < meta − Bajo meta'],[-2,'Bajar tarifa 10–15% y activar promo','Ocupación ≤ meta − Fuerte']];
+const metaW=w=>{const i=META_DEF.findIndex(x=>w+1>=x.f&&w+1<=x.t);return +S.meta[i]};
+function codeOf(o,p,w){const T=S.th,gap=o-metaW(w);let c=0;
+  if(gap>=T.f)c=2;else if(gap>=T.m)c=1;else if(gap<=-T.f)c=-2;else if(gap<-T.b)c=-1;
+  const weak=(c<0&&p>=T.m*S.win/7)||(c>0&&p<=0);return{c,weak,gap}}
+const cTxt=c=>c>0?'+'+c:c<0?'−'+(-c):'';
+function buildMeta(){
+  $('#meta-inputs').innerHTML=META_DEF.map((x,i)=>'<label for="mt-'+i+'">'+x.l+'<input id="mt-'+i+'" type="number" min="0" max="100" value="'+S.meta[i]+'"></label>').join('');
+  $('#meta-inputs').querySelectorAll('input').forEach((inp,i)=>inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;S.meta[i]=v;store.set('meta',S.meta);renderAlerts()});
+  [['f','th-f'],['m','th-m'],['b','th-b'],['w','th-w']].forEach(([k,id])=>{const inp=$('#'+id);inp.value=S.th[k];inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;S.th[k]=k==='w'?Math.min(40,Math.max(1,Math.round(v))):v;store.set('th',S.th);renderAlerts()}});
+}
+$('#th-reset').onclick=()=>{S.meta=META_DEF.map(x=>x.v);S.th=Object.assign({},TH_DEF);store.set('meta',S.meta);store.set('th',S.th);buildMeta();renderAlerts()};
+function renderAlerts(){
+  const us=selUnits(), from=S.th.w-1;
+  $('#al-sub').textContent='Ocupación vs meta + pick-up de '+(S.win===1?'ayer':'los '+WL());
+  $('#al-title').textContent='Alerta · código de acción desde la semana '+S.th.w;
+  let H=weekHead(from,'Mercado / tipología / unidad')+'<tbody>', cnt={2:0,1:0,'-1':0,'-2':0};
+  rowsTree().forEach(r=>{H+='<tr class="'+r.cls+'">'+rowHead(r);
+    for(let w=from;w<NW;w++){const cap=r.us.length*7,o=sumW(wNowN,r.us,w)/cap*100,p=o-sumW(PN(),r.us,w)/cap*100,{c,weak,gap}=codeOf(o,p,w);
+      if(r.typ&&r.depth===0&&c&&!weak)cnt[c]++;
+      const cc=c===2?'cp2':c===1?'cp1':c===-1?'cn1':c===-2?'cn2':'';
+      H+='<td class="c ac '+cc+(weak?' weak':'')+'" data-tip="<b>'+esc(r.label)+' · S'+(w+1)+'</b><br>'+dd(W0+w*7)+' – '+dd(W0+w*7+6)+'<br>Ocupación: '+nf1.format(o)+'% · meta '+metaW(w)+'%<br>Brecha: '+(gap>=0?'+':'−')+nf1.format(Math.abs(gap))+' pts<br>Pick-up '+WS()+': '+(p>=0?'+':'−')+nf1.format(Math.abs(p))+' pts'+(c?'<br>Código '+cTxt(c)+(weak?' (en observación)':''):'')+'">'+cTxt(c)+'</td>'}
+    H+='</tr>'});
+  $('#alheat').innerHTML=H+'</tbody>';
+  const k=(t,v,d)=>'<div class="kpi"><div class="k">'+t+'</div><div class="v">'+v+'</div><div class="d">'+d+'</div></div>';
+  $('#akpis').innerHTML=k('Subir fuerte (+2)',cnt[2],'semanas × tipología')+k('Subir (+1)',cnt[1],'semanas × tipología')+k('Bajar (−1)',cnt[-1],'semanas × tipología')+k('Bajar fuerte (−2)',cnt[-2],'semanas × tipología');
+  $('#codes').innerHTML='<thead><tr><th>Código</th><th>Acción recomendada</th><th>Gatillo</th></tr></thead><tbody>'+CODES.map(x=>'<tr><td><span class="code '+(x[0]>0?'p':x[0]<0?'n':'z')+'">'+(x[0]?cTxt(x[0]):'0')+'</span></td><td>'+x[1]+'</td><td>'+x[2]+'</td></tr>').join('')+'</tbody>';
+  // reservas lejanas
+  const ws=W0+from*7, list=[];
+  for(const u of us)for(let i=uS[u];i<uE[u];i++){if(bCr[i]>CUT-S.win&&bCr[i]<=CUT&&bCa[i]>CUT&&bCi[i]>=ws&&bCi[i]<W0+NW*7)list.push(i)}
+  list.sort((a,b)=>bCr[b]-bCr[a]||bCi[a]-bCi[b]);
+  $('#far-title').textContent='Reservas nuevas lejanas · creadas '+(S.win===1?'ayer':'en los '+WL())+' · semana '+S.th.w+'+ ('+list.length+')';
+  $('#far').innerHTML='<thead><tr><th>Creada</th><th>Depa</th><th>Tipo</th><th>Check-in</th><th class="n">Noches</th><th class="n">Sem.</th><th class="n">ADR</th><th class="n">GBV</th></tr></thead><tbody>'+
+    (list.length?list.slice(0,40).map(i=>{const u=units[bU[i]];return '<tr><td>'+dd(bCr[i])+'</td><td>'+esc(u.name)+'</td><td>'+TYP[u.ti]+'</td><td>'+dd(bCi[i])+'</td><td class="n">'+bN[i]+'</td><td class="n">S'+(Math.floor((bCi[i]-W0)/7)+1)+'</td><td class="n">'+money(bAdr[i])+'</td><td class="n">'+money(bAdr[i]*bN[i])+'</td></tr>'}).join(''):'<tr><td colspan="8">No hay reservas nuevas lejanas con estos filtros.</td></tr>')+
+    (list.length>40?'<tr><td colspan="8">… y '+(list.length-40)+' más</td></tr>':'')+'</tbody>';
+}
+
+function render(){if(S.tab==='pickup')renderPickup();else if(S.tab==='ocupacion')renderOcc();else renderAlerts()}
+buildFilters();buildMeta();setTab(S.tab);
+})();
+</script>
