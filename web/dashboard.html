@@ -159,32 +159,43 @@ table.list td.n{text-align:right}
 .nav button[aria-current="page"]{background:var(--navy);color:var(--navy-ink)}
 .nav button:focus-visible{outline:2px solid var(--s1)}
 .nav .soon{font-family:var(--body);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
-.fhead{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
-.fhead span{font-family:var(--display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
-.fhead button{font:inherit;font-size:12.5px;background:none;border:0;color:var(--s1);cursor:pointer;padding:2px 0}
-.fgrp{border-bottom:1px solid var(--line);padding:0 10px}
-.fgrp>summary{list-style:none;cursor:pointer;padding:10px 8px;display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:13.5px}
-.fgrp>summary::-webkit-details-marker{display:none}
-.fgrp>summary::after{content:"+";font-family:var(--display);color:var(--muted)}
-.fgrp[open]>summary::after{content:"−"}
-.fgrp .sv{margin-left:auto;color:var(--ink-2);font-weight:400;font-size:12.5px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
-.side .fg{flex-direction:column;align-items:stretch;gap:0;padding:0 0 10px}
-.side .chip{border:0;background:none;border-radius:4px;padding:5px 8px;text-align:left;display:flex;gap:9px;align-items:center;font-size:13.5px;color:var(--ink)}
-.side .chip::before{content:"";flex:none;width:14px;height:14px;border:1.5px solid var(--muted);border-radius:3px;box-sizing:border-box}
-.side .chip:hover{background:var(--surface-2)}
-.side .chip[aria-pressed="true"]{background:none;color:var(--ink);font-weight:600}
-.side .chip[aria-pressed="true"]::before{background:var(--navy);border-color:var(--navy);box-shadow:inset 0 0 0 2px var(--surface)}
-.side .seg{display:flex;margin:2px 0 12px}
-.side .seg button{flex:1;padding:6px 4px;font-size:12.5px}
+.fbar{position:sticky;top:0;z-index:12;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:12px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.fbar-l{font-family:var(--display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700;margin-right:4px}
+.dd{position:relative}
+.dd>summary{list-style:none;cursor:pointer;display:flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--surface);padding:7px 11px;border-radius:4px;font-size:13px;color:var(--ink-2);white-space:nowrap}
+.dd>summary::-webkit-details-marker{display:none}
+.dd>summary::after{content:"";width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translateY(-2px);margin-left:4px}
+.dd[open]>summary{border-color:var(--navy)}
+.dd>summary:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.dd .sv{color:var(--ink);font-weight:600;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.ddp{position:absolute;top:calc(100% + 6px);left:0;z-index:40;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.18);padding:6px;min-width:220px;max-width:calc(100vw - 32px);max-height:340px;overflow-y:auto}
+.ddp .fg{flex-direction:column;align-items:stretch;gap:0}
+.ddp .chip{border:0;background:none;border-radius:4px;padding:6px 8px;text-align:left;display:flex;gap:9px;align-items:center;font-size:13.5px;color:var(--ink);white-space:nowrap}
+.ddp .chip::before{content:"";flex:none;width:14px;height:14px;border:1.5px solid var(--muted);border-radius:3px;box-sizing:border-box}
+.ddp .chip:hover{background:var(--surface-2)}
+.ddp .chip[aria-pressed="true"]{background:none;color:var(--ink);font-weight:600}
+.ddp .chip[aria-pressed="true"]::before{background:var(--navy);border-color:var(--navy);box-shadow:inset 0 0 0 2px var(--surface)}
+.ddp .seg{display:flex}
+.ddp .seg button{flex:1;padding:7px 10px;font-size:13px;white-space:nowrap}
+.fclear{font:inherit;font-size:13px;background:none;border:0;color:var(--s1);cursor:pointer;padding:7px 4px}
 .side-foot{margin-top:auto;padding:14px 18px;font-size:12px;color:var(--muted)}
 .main{margin-left:272px;min-width:0;padding-inline:24px;padding-block:0 48px}
 .ph{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;padding-block:22px 6px;border-bottom:2px solid var(--navy)}
 .ph h1{font-family:var(--display);font-weight:800;font-size:28px;margin:0}
 .ph .meta{font-size:12.5px;color:var(--ink-2);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ph .pill{border-color:var(--line);color:var(--ink-2)}
+.side{transition:transform .2s ease}
+.side-hide{position:absolute;top:12px;right:10px;width:30px;height:30px;border:1px solid rgba(255,255,255,.35);background:transparent;color:var(--navy-ink);border-radius:4px;cursor:pointer;font-size:20px;line-height:1;padding:0 0 3px}
+.side-hide:hover{background:rgba(255,255,255,.12)}
+.side-hide:focus-visible{outline:2px solid var(--s1)}
+.main{transition:margin-left .2s ease}
+body.side-collapsed .side{transform:translateX(-100%)}
+body.side-collapsed .main{margin-left:0;padding-left:88px}
 .menu-btn{display:none}
+body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-index:14;font:inherit;font-weight:600;font-size:13px;background:var(--navy);color:var(--navy-ink);border:0;padding:8px 12px;border-radius:4px;cursor:pointer}
 .scrim{display:none}
 @media (max-width:900px){
+  body.side-collapsed .main{padding-left:16px}
   .side{transform:translateX(-100%);transition:transform .2s ease;box-shadow:0 0 30px rgba(0,0,0,.25)}
   body.side-open .side{transform:none}
   body.side-open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15}
@@ -227,32 +238,26 @@ table.list td.n{text-align:right}
 </div>
 
 <div id="app" hidden>
-<aside class="side" id="side" aria-label="Menú y filtros">
+<aside class="side" id="side" aria-label="Menú">
   <button class="brand" data-go="cover">Stay U-nique<small>Revenue Dashboard · ver índice</small></button>
+  <button class="side-hide" id="side-hide" type="button" aria-label="Esconder menú" title="Esconder menú">‹</button>
   <nav class="nav" aria-label="Secciones">
     <button data-go="home">Home</button>
     <button data-go="gbv">GBV Tracker</button>
     <button data-go="channels">Channel Distribution <span class="soon">Pronto</span></button>
     <button data-go="alerts">Action Alerts</button>
   </nav>
-  <div class="fhead"><span>Filtros</span><button id="f-clear" type="button">Limpiar filtros</button></div>
-  <details class="fgrp" open><summary>País <span class="sv" id="sv-pais"></span></summary><div class="fg" id="f-pais"></div></details>
-  <details class="fgrp" open><summary>Comunidad / región <span class="sv" id="sv-reg"></span></summary><div class="fg" id="f-reg"></div></details>
-  <details class="fgrp" open><summary>Ciudad <span class="sv" id="sv-dist"></span></summary><div class="fg" id="f-dist"></div></details>
-  <details class="fgrp" id="g-bar" hidden><summary>Barrio <span class="sv" id="sv-bar"></span></summary><div class="fg" id="f-bar"></div></details>
-  <details class="fgrp" open><summary>Tipología <span class="sv" id="sv-typ"></span></summary><div class="fg" id="f-typ"></div></details>
-  <details class="fgrp" open><summary>Pick-up de <span class="sv" id="sv-win"></span></summary><div class="seg" id="f-win"><button data-w="1">Ayer</button><button data-w="3">3 días</button><button data-w="7">7 días</button></div></details>
   <p class="side-foot" id="cutlbl"></p>
 </aside>
 <div class="scrim" id="scrim"></div>
-<button class="menu-btn" id="menu-btn" type="button">Menú y filtros</button>
+<button class="menu-btn" id="menu-btn" type="button">Menú</button>
 
 <main class="main">
   <header class="ph"><h1 id="ph-title">GBV Tracker</h1><div class="meta"><span class="pill">Datos de ejemplo</span><span id="ph-cut"></span></div></header>
 
   <!-- HOME -->
   <section class="panel" id="pg-home" hidden>
-    <p class="lead">Vista rápida de lo que hay en cartera para los próximos 90 días con los filtros de la barra lateral. Esta página está en borrador.</p>
+    <p class="lead">Vista rápida de lo que hay en cartera para los próximos 90 días de todo el portafolio. Esta página está en borrador.</p>
     <div class="kpis" id="hkpis"></div>
     <div class="shortcuts">
       <button class="sc" data-go="gbv"><b>GBV Tracker</b><span>Curva de pick-up por mes de estancia y ocupación semanal.</span></button>
@@ -264,6 +269,16 @@ table.list td.n{text-align:right}
 
   <!-- GBV TRACKER -->
   <section id="pg-gbv" hidden>
+  <div class="fbar" id="fbar">
+    <span class="fbar-l">Filtros</span>
+    <details class="dd"><summary>País <span class="sv" id="sv-pais"></span></summary><div class="ddp"><div class="fg" id="f-pais"></div></div></details>
+    <details class="dd"><summary>Región <span class="sv" id="sv-reg"></span></summary><div class="ddp"><div class="fg" id="f-reg"></div></div></details>
+    <details class="dd"><summary>Ciudad <span class="sv" id="sv-dist"></span></summary><div class="ddp"><div class="fg" id="f-dist"></div></div></details>
+    <details class="dd" id="g-bar" hidden><summary>Barrio <span class="sv" id="sv-bar"></span></summary><div class="ddp"><div class="fg" id="f-bar"></div></div></details>
+    <details class="dd"><summary>Tipología <span class="sv" id="sv-typ"></span></summary><div class="ddp"><div class="fg" id="f-typ"></div></div></details>
+    <details class="dd"><summary>Pick-up de <span class="sv" id="sv-win"></span></summary><div class="ddp"><div class="seg" id="f-win"><button data-w="1">Ayer</button><button data-w="3">3 días</button><button data-w="7">7 días</button></div></div></details>
+    <button class="fclear" id="f-clear" type="button">Limpiar filtros</button>
+  </div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="t-pickup" data-tab="pickup">Pick-up GBV</button>
     <button class="tab" role="tab" id="t-ocupacion" data-tab="ocupacion">Ocupación semanal</button>
@@ -568,7 +583,7 @@ function buildFilters(){
   multi('#f-pais',PAISES,'pais','Todos');
   multi('#f-reg',REGS.filter(regOk).map(r=>({id:r.id,name:r.name,after:on=>{if(on&&S.pais.length&&!S.pais.includes(r.pais))S.pais.push(r.pais)}})),'reg','Todas');
   multi('#f-dist',DIST.filter(cityOk).map(d=>({id:d.id,name:d.name})),'dist','Todas');
-  const bcs=S.dist.map(cityById).filter(d=>d.barrios);$('#g-bar').hidden=!bcs.length;if(bcs.length)$('#g-bar').open=true;
+  const bcs=S.dist.map(cityById).filter(d=>d.barrios);$('#g-bar').hidden=!bcs.length;
   multi('#f-bar',bcs.flatMap(d=>d.barrios.filter(b=>units.some(u=>u.di===DIST.indexOf(d)&&u.bar===b)).map(b=>({id:d.id+'|'+b,name:(bcs.length>1?d.name+' · ':'')+b}))),'bar','Todos');
   const sv=(id,key,list,all)=>{const n=S[key].map(x=>(list.find(o=>o.id===x)||{}).name||x.split('|').pop());$('#sv-'+id).textContent=n.length?n.join(', '):all};
   sv('pais','pais',PAISES,'Todos');sv('reg','reg',REGS,'Todas');sv('dist','dist',DIST,'Todas');sv('bar','bar',[],'Todos');
@@ -593,7 +608,14 @@ function go(page){if(!(page in TITLES))page='cover';S.page=page;
   if(page!=='cover')$('#ph-title').textContent=TITLES[page];
   document.body.classList.remove('side-open');window.scrollTo(0,0);render()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
-$('#menu-btn').onclick=()=>document.body.classList.add('side-open');
+document.querySelectorAll('.dd').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.dd[open]').forEach(o=>{if(o!==d)o.open=false})}));
+document.addEventListener('click',e=>{if(e.target.isConnected&&!e.target.closest('.dd'))document.querySelectorAll('.dd[open]').forEach(o=>o.open=false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dd[open]').forEach(o=>o.open=false)});
+const wide=()=>window.innerWidth>900;
+function setCollapsed(v){document.body.classList.toggle('side-collapsed',v);store.set('sideCollapsed',v)}
+if(store.get('sideCollapsed',false))document.body.classList.add('side-collapsed');
+$('#menu-btn').onclick=()=>{if(wide())setCollapsed(false);else document.body.classList.add('side-open')};
+$('#side-hide').onclick=()=>{if(wide())setCollapsed(true);else document.body.classList.remove('side-open')};
 $('#scrim').onclick=()=>document.body.classList.remove('side-open');
 $('#f-clear').onclick=()=>{S.pais=[];S.reg=[];S.dist=[];S.bar=[];S.typ=[0,1,2,3,4];['pais2','reg2','dist2','bar2'].forEach(k=>store.set(k,[]));store.set('typ',S.typ);buildFilters();render()};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
@@ -737,10 +759,10 @@ function codeOf(o,p,w){const T=S.th,gap=o-metaW(w);let c=0;
 const cTxt=c=>c>0?'+'+c:c<0?'−'+(-c):'';
 function buildMeta(){
   $('#meta-inputs').innerHTML=META_DEF.map((x,i)=>'<label for="mt-'+i+'">'+x.l+'<input id="mt-'+i+'" type="number" min="0" max="100" value="'+S.meta[i]+'"></label>').join('');
-  $('#meta-inputs').querySelectorAll('input').forEach((inp,i)=>inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;S.meta[i]=v;store.set('meta',S.meta);renderAlerts()});
-  [['f','th-f'],['m','th-m'],['b','th-b'],['w','th-w']].forEach(([k,id])=>{const inp=$('#'+id);inp.value=S.th[k];inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;S.th[k]=k==='w'?Math.min(40,Math.max(1,Math.round(v))):v;store.set('th',S.th);renderAlerts()}});
+  $('#meta-inputs').querySelectorAll('input').forEach((inp,i)=>inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;S.meta[i]=v;store.set('meta',S.meta);render()});
+  [['f','th-f'],['m','th-m'],['b','th-b'],['w','th-w']].forEach(([k,id])=>{const inp=$('#'+id);inp.value=S.th[k];inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;S.th[k]=k==='w'?Math.min(40,Math.max(1,Math.round(v))):v;store.set('th',S.th);render()}});
 }
-$('#th-reset').onclick=()=>{S.meta=META_DEF.map(x=>x.v);S.th=Object.assign({},TH_DEF);store.set('meta',S.meta);store.set('th',S.th);buildMeta();renderAlerts()};
+$('#th-reset').onclick=()=>{S.meta=META_DEF.map(x=>x.v);S.th=Object.assign({},TH_DEF);store.set('meta',S.meta);store.set('th',S.th);buildMeta();render()};
 function renderAlerts(){
   const us=selUnits(), from=S.th.w-1;
   $('#al-sub').textContent='Ocupación vs meta + pick-up de '+(S.win===1?'ayer':'los '+WL());
@@ -781,10 +803,13 @@ function renderHome(){
     k('ADR en cartera · 90 días',money(adr),'<span class="'+cl(adr-adrl)+'">'+pct(adrl?(adr/adrl-1)*100:0)+'</span> vs año pasado')+
     k('Pick-up '+WL(),ck(g0-gw)+' €',sgn(n0-nw)+' noches para los próximos 90 días');
 }
+// Los filtros solo aplican al GBV Tracker: Home y Action Alerts ven todo el portafolio con pick-up de 7 días
+const NOF={pais:[],reg:[],dist:[],bar:[],typ:[0,1,2,3,4],win:7};
 function render(){
-  if(S.page==='home')renderHome();
-  else if(S.page==='gbv'){if(S.tab==='pickup')renderPickup();else renderOcc()}
-  else if(S.page==='alerts')renderAlerts();
+  if(S.page==='gbv'){if(S.tab==='pickup')renderPickup();else renderOcc();return}
+  const keep={};for(const k in NOF){keep[k]=S[k];S[k]=NOF[k]}
+  try{if(S.page==='home')renderHome();else if(S.page==='alerts')renderAlerts()}
+  finally{Object.assign(S,keep)}
 }
 buildFilters();buildMeta();setTab(S.tab,true);go('cover');
 })();
