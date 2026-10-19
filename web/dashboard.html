@@ -74,6 +74,14 @@ header.top .meta{font-size:12.5px;opacity:.85;display:flex;gap:10px;flex-wrap:wr
 .ovl input[type=checkbox]{accent-color:var(--navy);width:15px;height:15px;margin:0}
 .ovl input[type=number]{width:58px;font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .fixed{font-weight:600;color:var(--ink)}
+table.grid td.vc{font-size:11.5px;font-weight:600;border-left:2px solid var(--surface);border-right:2px solid var(--surface)}
+table.grid td.vc.pos{background:var(--good-bg);color:var(--good)}
+table.grid td.vc.neg{background:var(--bad-bg);color:var(--bad)}
+table.grid td.vc.neu{background:var(--surface-2);color:var(--ink-2)}
+table.grid td.sm{font-size:12px;color:var(--ink-2)}
+table.grid tr.sel td.vc{box-shadow:none}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+.expl{font-size:12.5px;color:var(--ink-2);margin:0;max-width:95ch}
 .sq{display:inline-block;width:14px;height:12px;vertical-align:middle;margin-right:5px;border:1px solid var(--line)}
 #chart{position:relative;width:100%;min-height:340px}
 #chart svg{display:block;width:100%;height:auto}
@@ -288,7 +296,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
   <section class="panel" id="p-pickup" role="tabpanel">
     <div class="row-ctl">
       <div class="fg" id="f-month"><span class="fl">Mes de estancia</span></div>
-      <div class="fg"><span class="fl">Métrica</span><div class="seg" id="f-metric"><button data-m="g" aria-pressed="true">GBV (€)</button><button data-m="o" aria-pressed="false">Ocupación (%)</button></div></div>
+      <div class="fg"><span class="fl">Métrica</span><div class="seg" id="f-metric"><button data-m="g" aria-pressed="true">GBV (€)</button><button data-m="o" aria-pressed="false">Ocupación (%)</button><button data-m="a" aria-pressed="false">ADR (€)</button></div></div>
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="card">
@@ -299,20 +307,21 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
           <label for="ov-ly"><input type="checkbox" id="ov-ly" data-ov="ly"><span class="sw" style="background:var(--s2)"></span>Año pasado, mismo punto</label>
           <label for="ov-lyf"><input type="checkbox" id="ov-lyf" data-ov="lyf"><span class="sw dash"></span>Cierre año pasado</label>
           <label for="ov-proj"><input type="checkbox" id="ov-proj" data-ov="proj"><span class="sw dash s1"></span>Proyección de cierre</label>
-          <label for="ov-meta"><input type="checkbox" id="ov-meta" data-ov="meta"><span class="sw dot"></span>Avance de la meta</label>
-          <label for="meta-pct">Meta = cierre año pasado + <input id="meta-pct" type="number" step="1" min="-50" max="100"> %</label>
+          <label for="ov-meta"><input type="checkbox" id="ov-meta" data-ov="meta"><span class="sw dot"></span>Meta</label>
+          <label for="meta-pct"><span id="meta-pre">Meta = cierre año pasado +</span> <input id="meta-pct" type="number" step="1" min="-50" max="100"> %</label>
         </div>
         <div id="chart"></div>
-        <p class="note">Pick-up = OTB en el corte de hoy − OTB en el corte anterior, para el mismo mes de estancia. Neto de cancelaciones. El año pasado se alinea a −364 días para comparar el mismo día de la semana. La proyección aplica a la cartera de hoy el ritmo que tuvo el año pasado desde este punto hasta el cierre. El avance de la meta muestra cuánto debería haber en cartera en cada fecha para llegar a la meta, siguiendo la forma de la curva del año pasado.</p>
+        <p class="note">Pick-up = OTB en el corte de hoy − OTB en el corte anterior, para el mismo mes de estancia. Neto de cancelaciones. El año pasado se alinea a −364 días para comparar el mismo día de la semana. La proyección aplica a la cartera de hoy el ritmo que tuvo el año pasado desde este punto hasta el cierre. La meta es una línea fija: en GBV y ADR es el cierre del año pasado más el % que elijas; en ocupación es el % objetivo del mes.</p>
       </div>
     </div>
     <div class="card">
       <div class="band"><span>Pick-up por mes de estancia</span><small>Clic en un mes para verlo en el gráfico</small></div>
       <div class="tscroll"><table class="grid" id="mtable"></table></div>
+      <div class="body"><p class="note">Columnas pintadas: verde va mejor, rojo va peor. El pick-up se compara con el del año pasado en la misma ventana; la variación, con el año pasado al mismo día; la proyección, con la meta.</p></div>
     </div>
     <div class="card">
       <div class="band"><span id="pu-title">Pick-up GBV · últimos 7 días · 40 semanas</span><small>Clic en una tipología para ver sus unidades</small></div>
-      <div class="body" style="display:flex;flex-direction:column;gap:10px"><div class="legend" id="pu-legend"></div></div>
+      <div class="body" style="display:flex;flex-direction:column;gap:10px"><div class="hrow"><div class="fg"><span class="fl">Mostrar</span><div class="seg hview"><button data-h="typ">Solo tipología</button><button data-h="bar">Barrio + tipología</button><button data-h="units">Todas las unidades</button></div></div></div><p class="expl" id="pu-expl"></p><div class="legend" id="pu-legend"></div></div>
       <div class="tscroll"><table class="heat" id="puheat"></table></div>
     </div>
   </section>
@@ -322,7 +331,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
     <div class="kpis" id="okpis"></div>
     <div class="card">
       <div class="band"><span>Ocupación semanal · domingo a sábado · 40 semanas</span><small>Clic en una tipología para ver sus unidades</small></div>
-      <div class="body legend" id="occ-legend"></div>
+      <div class="body" style="display:flex;flex-direction:column;gap:10px"><div class="hrow"><div class="fg"><span class="fl">Mostrar</span><div class="seg hview"><button data-h="typ">Solo tipología</button><button data-h="bar">Barrio + tipología</button><button data-h="units">Todas las unidades</button></div></div></div><div class="legend" id="occ-legend"></div></div>
       <div class="tscroll"><table class="heat" id="occheat"></table></div>
     </div>
   </section>
@@ -476,11 +485,14 @@ const NU=units.length;
 const wNowN=new Float64Array(NU*NW), wPrevN=new Float64Array(NU*NW), wNowG=new Float64Array(NU*NW), wPrevG=new Float64Array(NU*NW);
 const act=(i,c)=>bCr[i]<=c&&bCa[i]>c;
 const WP={1:{N:new Float64Array(NU*NW),G:new Float64Array(NU*NW)},3:{N:new Float64Array(NU*NW),G:new Float64Array(NU*NW)},7:{N:wPrevN,G:wPrevG}};
+const mk=()=>({nN:new Float64Array(NU*NW),nG:new Float64Array(NU*NW),cN:new Float64Array(NU*NW),cG:new Float64Array(NU*NW)});
+const WD={1:mk(),3:mk(),7:mk()};
 for(let i=0;i<bCi.length;i++){
   const an=act(i,CUT), a1=act(i,CUT-1), a3=act(i,CUT-3), ap=act(i,CUT-7); if(!an&&!a1&&!a3&&!ap) continue;
   for(let k=0;k<bN[i];k++){const w=Math.floor((bCi[i]+k-W0)/7); if(w<0||w>=NW) continue; const j=bU[i]*NW+w;
     if(an){wNowN[j]++;wNowG[j]+=bAdr[i]} if(ap){wPrevN[j]++;wPrevG[j]+=bAdr[i]}
-    if(a1){WP[1].N[j]++;WP[1].G[j]+=bAdr[i]} if(a3){WP[3].N[j]++;WP[3].G[j]+=bAdr[i]}}
+    if(a1){WP[1].N[j]++;WP[1].G[j]+=bAdr[i]} if(a3){WP[3].N[j]++;WP[3].G[j]+=bAdr[i]}
+    for(const [ww,aw] of [[1,a1],[3,a3],[7,ap]]){const D=WD[ww];if(an&&!aw){D.nN[j]++;D.nG[j]+=bAdr[i]}else if(aw&&!an){D.cN[j]++;D.cG[j]+=bAdr[i]}}}
 }
 
 // ---------- utilidades de cálculo ----------
@@ -525,14 +537,14 @@ const MONTHS=[];for(let k=0;k<9;k++){const y=2026+Math.floor((9+k)/12), m=(9+k)%
 const META_DEF=[{l:'S1',f:1,t:1,v:85},{l:'S2',f:2,t:2,v:70},{l:'S3',f:3,t:3,v:55},{l:'S4',f:4,t:4,v:45},{l:'S5',f:5,t:5,v:38},{l:'S6',f:6,t:6,v:34},{l:'S7–8',f:7,t:8,v:30},{l:'S9–12',f:9,t:12,v:25},{l:'S13–16',f:13,t:16,v:18},{l:'S17–24',f:17,t:24,v:12},{l:'S25–40',f:25,t:40,v:6}];
 const TH_DEF={f:10,m:5,b:5,w:4};
 const S={page:'cover',tab:store.get('tab','pickup'),pais:store.get('pais2',['ES']),reg:store.get('reg2',['CAT']),dist:store.get('dist2',['BCN']),bar:store.get('bar2',[]),typ:store.get('typ',[0,1,2,3,4]),month:store.get('month',1),metric:'g',
-  ov:store.get('ov',[]),win:store.get('win',7),metaPct:store.get('metaPct',5),
+  ov:store.get('ov',[]),win:store.get('win',7),metaPct:store.get('metaPct',5),metaOcc:store.get('metaOcc',85),metaAdr:store.get('metaAdr',3),hview:store.get('hview','bar'),
   meta:store.get('meta',META_DEF.map(x=>x.v)),th:Object.assign({},TH_DEF,store.get('th',{})),open:new Set()};
 if(!['pickup','ocupacion'].includes(S.tab))S.tab='pickup';
 const arrOk=(v,ok)=>Array.isArray(v)?v.filter(ok):[];
 const cityById=id=>DIST.find(d=>d.id===id);
 S.pais=arrOk(S.pais,x=>PAISES.some(p=>p.id===x));S.reg=arrOk(S.reg,x=>REGS.some(r=>r.id===x));S.dist=arrOk(S.dist,x=>!!cityById(x));
 S.bar=arrOk(S.bar,x=>{const i=x.indexOf('|'),d=cityById(x.slice(0,i));return !!(d&&d.barrios&&d.barrios.includes(x.slice(i+1)))});
-S.ov=arrOk(S.ov,x=>['ly','lyf','proj','meta'].includes(x));if(typeof S.metaPct!=='number')S.metaPct=5;if(![1,3,7].includes(S.win))S.win=7;
+S.ov=arrOk(S.ov,x=>['ly','lyf','proj','meta'].includes(x));if(typeof S.metaPct!=='number')S.metaPct=5;if(![1,3,7].includes(S.win))S.win=7;if(!['typ','bar','units'].includes(S.hview))S.hview='bar';if(typeof S.metaOcc!=='number')S.metaOcc=85;if(typeof S.metaAdr!=='number')S.metaAdr=3;
 const regOk=r=>!S.pais.length||S.pais.includes(r.pais);
 const cityOk=d=>(!S.pais.length||S.pais.includes(d.pais))&&(!S.reg.length||S.reg.includes(d.reg));
 const inLoc=d=>cityOk(d)&&(!S.dist.length||S.dist.includes(d.id));
@@ -549,18 +561,19 @@ $('#cv-cut').textContent='Corte: '+ddy(CUT);
 $('#ph-cut').textContent='Corte: '+ddy(CUT);
 
 function selUnits(){const ok=DIST.map(d=>inLoc(d)),bs=DIST.map(d=>barSel(d));const out=[];units.forEach((u,i)=>{if(ok[u.di]&&(!bs[u.di].length||bs[u.di].includes(u.bar))&&S.typ.includes(u.ti))out.push(i)});return out}
+const isOpen=k=>S.hview==='units'||S.open.has(k);
 function typRows(all,prefix,depth,out){
   S.typ.slice().sort().forEach(ti=>{const us=all.filter(i=>units[i].ti===ti);if(!us.length)return;const key=prefix+'|'+ti;
     out.push({cls:'l1',depth,label:TYP[ti],count:us.length,key,us,typ:true});
-    if(S.open.has(key))us.forEach(i=>out.push({cls:'l2',depth:depth+1,label:units[i].name,us:[i]}));});
+    if(isOpen(key))us.forEach(i=>out.push({cls:'l2',depth:depth+1,label:units[i].name,us:[i]}));});
 }
 function rowsTree(){
   const out=[], ds=DIST.filter(inLoc), sel=selUnits();
   if(ds.length>1){const lab=S.reg.length===1&&!S.dist.length?REGS.find(x=>x.id===S.reg[0]).name:S.pais.length===1&&!S.reg.length&&!S.dist.length?PAISES.find(x=>x.id===S.pais[0]).name:!S.pais.length&&!S.reg.length&&!S.dist.length?'Stay U-nique':'selección';out.push({cls:'l0',depth:0,label:'Total '+lab,us:sel})}
   ds.forEach(d=>{const di=DIST.indexOf(d), all=sel.filter(i=>units[i].di===di); if(!all.length)return;
     out.push({cls:'l0',depth:0,label:d.name,us:all});
-    if(d.barrios){const bl=barSel(d);(bl.length?d.barrios.filter(b=>bl.includes(b)):d.barrios).forEach(b=>{const us=all.filter(i=>units[i].bar===b);if(!us.length)return;const key='B|'+d.id+'|'+b;
-        out.push({cls:'lb',depth:0,label:b,count:us.length,key,us});if(S.open.has(key))typRows(us,key,1,out)})}
+    if(d.barrios&&S.hview!=='typ'){const bl=barSel(d);(bl.length?d.barrios.filter(b=>bl.includes(b)):d.barrios).forEach(b=>{const us=all.filter(i=>units[i].bar===b);if(!us.length)return;const key='B|'+d.id+'|'+b;
+        out.push({cls:'lb',depth:0,label:b,count:us.length,key,us});if(isOpen(key))typRows(us,key,1,out)})}
     else typRows(all,d.id,0,out);
   });
   return out;
@@ -569,7 +582,7 @@ const sumW=(arr,us,w)=>{let s=0;for(const u of us)s+=arr[u*NW+w];return s};
 function weekHead(from,lead){let s='<thead><tr><th class="rh">'+lead+'</th>';for(let w=from;w<NW;w++)s+='<th>S'+(w+1)+'<br>'+dd(W0+w*7)+'<br>'+dd(W0+w*7+6)+'</th>';return s+'</tr></thead>'}
 function rowHead(r){
   const pl='padding-left:'+(10+r.depth*20+(r.key?0:(r.cls==='l2'?18:0)))+'px';
-  if(r.key){const o=S.open.has(r.key);return '<td class="rh" style="'+pl+'"><button class="xbtn" data-k="'+esc(r.key)+'" aria-expanded="'+o+'"><span class="pm">'+(o?'−':'+')+'</span>'+esc(r.label)+' <span class="ct">('+r.count+')</span></button></td>'}
+  if(r.key){const o=isOpen(r.key);return '<td class="rh" style="'+pl+'"><button class="xbtn" data-k="'+esc(r.key)+'" aria-expanded="'+o+'"><span class="pm">'+(o?'−':'+')+'</span>'+esc(r.label)+' <span class="ct">('+r.count+')</span></button></td>'}
   return '<td class="rh" style="'+pl+'">'+esc(r.label)+'</td>';
 }
 
@@ -596,7 +609,10 @@ function buildFilters(){
   MONTHS.forEach((m,k)=>{const b=document.createElement('button');b.className='chip';b.textContent=MES[m.m].charAt(0)+MES[m.m].slice(1).toLowerCase()+' '+String(m.y).slice(2);b.setAttribute('aria-pressed',S.month===k);b.onclick=()=>{S.month=k;store.set('month',k);buildFilters();renderPickup()};fm.appendChild(b)});
 }
 document.querySelectorAll('.ovl input[data-ov]').forEach(cb=>{cb.checked=S.ov.includes(cb.dataset.ov);cb.onchange=()=>{S.ov=[...document.querySelectorAll('.ovl input[data-ov]')].filter(x=>x.checked).map(x=>x.dataset.ov);store.set('ov',S.ov);renderPickup()}});
-$('#meta-pct').value=S.metaPct;$('#meta-pct').oninput=e=>{const v=parseFloat(e.target.value);if(isNaN(v))return;S.metaPct=v;store.set('metaPct',v);renderPickup()};
+const metaKey=()=>S.metric==='o'?'metaOcc':S.metric==='a'?'metaAdr':'metaPct';
+$('#meta-pct').oninput=e=>{const v=parseFloat(e.target.value);if(isNaN(v))return;const k=metaKey();S[k]=v;store.set(k,v);renderPickup()};
+document.querySelectorAll('.hview button').forEach(b=>b.onclick=()=>{S.hview=b.dataset.h;store.set('hview',S.hview);render()});
+function syncHview(){document.querySelectorAll('.hview button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===S.hview))}
 document.querySelectorAll('#f-win button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.w===S.win);b.onclick=()=>{S.win=+b.dataset.w;store.set('win',S.win);document.querySelectorAll('#f-win button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}});
 document.querySelectorAll('#f-metric button').forEach(b=>b.onclick=()=>{S.metric=b.dataset.m;document.querySelectorAll('#f-metric button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPickup()});
 function setTab(t,quiet){S.tab=t;store.set('tab',t);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['pickup','ocupacion'].forEach(p=>$('#p-'+p).hidden=p!==t);if(!quiet)render()}
@@ -627,86 +643,145 @@ function showTip(html,x,y){tip.innerHTML=html;tip.hidden=false;const r=tip.getBo
 document.addEventListener('mousemove',e=>{if(e.target.closest('#chart'))return;const c=e.target.closest('[data-tip]');if(c)showTip(c.dataset.tip,e.clientX,e.clientY);else tip.hidden=true});
 
 // ================= TAB 1 =================
+// ---------- métricas: GBV (g), ocupación (o), ADR (a) ----------
+const MET={g:'GBV',o:'ocupación',a:'ADR'};
+const lvl=(m,g,n,cap)=>m==='g'?g:m==='o'?(cap?n/cap*100:0):(n>0?g/n:null);
+const puv=(m,g1,n1,g0,n0,cap)=>{const dg=g1-g0,dn=n1-n0;return m==='g'?dg:m==='o'?(cap?dn/cap*100:0):(dn>0?dg/dn:null)};
+const bad=v=>v==null||isNaN(v)||!isFinite(v);
+const sg=v=>v>=0?'+':'−';
+const fL=(m,v)=>bad(v)?'—':m==='g'?kmoney(v):m==='o'?nf1.format(v)+'%':nf0.format(v)+' €';
+const fLF=(m,v)=>bad(v)?'—':m==='g'?money(v):m==='o'?nf1.format(v)+'%':nf0.format(v)+' €';
+const fD=(m,v)=>bad(v)?'—':m==='g'?sg(v)+kmoney(Math.abs(v)):m==='o'?sg(v)+nf1.format(Math.abs(v))+' pts':sg(v)+nf0.format(Math.abs(v))+' €';
+const fV=(m,a,b)=>bad(a)||bad(b)?'—':m==='o'?fD('o',a-b):b?pct((a/b-1)*100):'—';
+const pn=v=>bad(v)?'neu':v>=0?'pos':'neg';
+const cl=v=>bad(v)?'':v>=0?'up':'dn';
+function projOf(m,t,l,cap){const pg=l.g>0?t.g*l.fg/l.g:t.g, pnn=l.n>0?t.n*l.fn/l.n:t.n;const v=lvl(m,pg,pnn,cap);return m==='o'&&!bad(v)?Math.min(100,v):v}
+function metaOf(m,l){return m==='g'?l.fg*(1+S.metaPct/100):m==='o'?S.metaOcc:(l.fn>0?l.fg/l.fn*(1+S.metaAdr/100):null)}
+function monthStats(us,X,w){
+  const cap=us.length*(X.b-X.a), capL=us.length*(X.lb-X.la);
+  const tg=otbMulti(us,X.a,X.b,[CUT,CUT-w],'g'), tn=otbMulti(us,X.a,X.b,[CUT,CUT-w],'n');
+  const lc=[CUT-LYS,CUT-LYS-w,X.lb-1], lg=otbMulti(us,X.la,X.lb,lc,'g'), ln=otbMulti(us,X.la,X.lb,lc,'n');
+  const l={g:lg[0],n:ln[0],fg:lg[2],fn:ln[2]};
+  return {cap,capL,tg,tn,lg,ln,l,
+    T0:m=>lvl(m,tg[0],tn[0],cap), L0:m=>lvl(m,lg[0],ln[0],capL), LF:m=>lvl(m,lg[2],ln[2],capL),
+    P:m=>puv(m,tg[0],tn[0],tg[1],tn[1],cap), PL:m=>puv(m,lg[0],ln[0],lg[1],ln[1],capL),
+    PR:m=>projOf(m,{g:tg[0],n:tn[0]},l,cap), MT:m=>metaOf(m,l)};
+}
 function renderPickup(){
-  const us=selUnits(), M=MONTHS[S.month], m=S.metric;
-  const [t0,t7,t28]=otbMulti(us,M.a,M.b,[CUT,CUT-S.win,CUT-28],m);
-  const [l0,l7,l28,lf]=otbMulti(us,M.la,M.lb,[CUT-LYS,CUT-LYS-S.win,CUT-LYS-28,M.lb-1],m);
-  const vs=(a,b)=>b?((a/b-1)*100):0;
-  const cls=v=>v>=0?'up':'dn';
+  syncHview();
+  const us=selUnits(), M=MONTHS[S.month], m=S.metric, w=S.win, mes=MESL[M.m].toLowerCase();
+  const st=monthStats(us,M,w), T0=st.T0(m), L0=st.L0(m), LF=st.LF(m), P=st.P(m), PL=st.PL(m), PR=st.PR(m), MT=st.MT(m);
   const k=(t,v,d)=>'<div class="kpi"><div class="k">'+t+'</div><div class="v">'+v+'</div><div class="d">'+d+'</div></div>';
-  const p7=t0-t7,p7l=l0-l7,p28=t0-t28,p28l=l0-l28;
-  const cap1=v=>m==='o'?Math.min(100,v):v;
-  $('#kpis').innerHTML=
-    k('En cartera hoy · '+MESL[M.m].toLowerCase(),fmtM(t0,m),'<span class="'+cls(t0-l0)+'">'+(m==='o'?sD(t0-l0,m):pct(vs(t0,l0)))+'</span> vs año pasado ('+fmtM(l0,m)+')')+
-    k('Pick-up '+WL(),sD(p7,m),'Año pasado: '+sD(p7l,m)+' · <span class="'+cls(p7-p7l)+'">'+sD(p7-p7l,m)+'</span>')+
-    k('Pick-up 28 días',sD(p28,m),'Año pasado: '+sD(p28l,m)+' · <span class="'+cls(p28-p28l)+'">'+sD(p28-p28l,m)+'</span>')+
-    k('Proyección de cierre',fmtM(cap1(l0?t0*lf/l0:t0),m),'Meta (cierre año pasado '+(S.metaPct>=0?'+':'')+nf0.format(S.metaPct)+'%): '+fmtM(lf*(1+S.metaPct/100),m)+' · <span class="'+cls((l0?t0*lf/l0:t0)-lf*(1+S.metaPct/100))+'">'+nf0.format(lf?(l0?t0*lf/l0:t0)/(lf*(1+S.metaPct/100))*100:0)+'% de la meta</span>');
-  $('#chart-title').textContent='Curva de pick-up · '+MESL[M.m]+' '+M.y+' · '+(m==='g'?'GBV':'ocupación');
+  const vsMeta=m==='o'?fD('o',PR-MT):(MT?pct((PR/MT-1)*100):'—');
+  let K='';
+  if(m==='a'){
+    K+=k('ADR en cartera hoy · '+mes,fL(m,T0),'<span class="'+cl(T0-L0)+'">'+fV(m,T0,L0)+'</span> vs año pasado ('+fL(m,L0)+')');
+    K+=k('ADR del pick-up · '+WL(),fL(m,P),'Año pasado: '+fL(m,PL)+(bad(P)||bad(PL)?'':' · <span class="'+cl(P-PL)+'">'+fD(m,P-PL)+'</span>')+'<br>Las reservas nuevas entran '+(bad(P)||bad(T0)?'—':(P>=T0?'por encima':'por debajo')+' del ADR en cartera'));
+    K+=k('Proyección ADR de cierre',fL(m,PR),'Meta '+fL(m,MT)+' · <span class="'+cl(PR-MT)+'">'+vsMeta+' vs meta</span>');
+    K+=k('ADR cierre año pasado',fL(m,LF),'Meta = cierre año pasado '+(S.metaAdr>=0?'+':'')+nf0.format(S.metaAdr)+'%');
+  }else{
+    K+=k('En cartera hoy · '+mes,fL(m,T0),'<span class="'+cl(T0-L0)+'">'+fV(m,T0,L0)+'</span> vs año pasado ('+fL(m,L0)+')');
+    K+=k('Pick-up '+WL(),fD(m,P),'Año pasado: '+fD(m,PL)+' · <span class="'+cl(P-PL)+'">'+fD(m,P-PL)+'</span>');
+    K+=k('Proyección de cierre',fL(m,PR),'Meta '+fL(m,MT)+' · <span class="'+cl(PR-MT)+'">'+vsMeta+' vs meta</span>');
+    const gap=Math.max(0,MT-T0);
+    K+=k('Falta para la meta',m==='o'?nf1.format(gap)+' pts':kmoney(gap),'El año pasado entraron '+fD(m,LF-L0)+' desde este punto hasta el cierre');
+  }
+  $('#kpis').innerHTML=K;
+  $('#chart-title').textContent='Curva de pick-up · '+MESL[M.m]+' '+M.y+' · '+MET[m];
+  const mi=$('#meta-pct');$('#meta-pre').textContent=m==='o'?'Meta de ocupación':m==='a'?'Meta ADR = cierre año pasado +':'Meta = cierre año pasado +';
+  if(document.activeElement!==mi)mi.value=S[metaKey()];
+  mi.min=m==='o'?0:-50;mi.max=100;
   drawChart(us,M,m);
-  // tabla meses
-  let s='<thead><tr><th>Mes de estancia</th><th>En cartera hoy</th><th>Pick-up '+WS()+(m==='o'?' (pts)':'')+'</th><th>Pick-up '+WS()+' año pasado'+(m==='o'?' (pts)':'')+'</th><th>Pick-up 28d'+(m==='o'?' (pts)':'')+'</th><th>Año pasado, mismo día</th><th>Var. vs año pasado</th><th>Cierre año pasado</th><th>% del cierre año pasado</th><th>Proyección</th><th>Proy. vs meta</th></tr></thead><tbody>';
+  // ---- tabla por mes ----
+  const hd=t=>m==='a'?'ADR '+t.charAt(0).toLowerCase()+t.slice(1):t;
+  let s='<thead><tr><th>Mes de estancia</th><th>'+hd('En cartera hoy')+'</th><th>'+hd('Pick-up '+WS())+'</th><th>'+hd('Pick-up '+WS()+' año pasado')+'</th><th>'+hd('Año pasado, mismo día')+'</th><th>Var. vs año pasado</th><th>'+hd('Cierre año pasado')+'</th><th>Proyección</th><th>Proy. vs meta</th></tr></thead><tbody>';
   MONTHS.forEach((X,i)=>{
-    const [a0,a7,a28]=otbMulti(us,X.a,X.b,[CUT,CUT-S.win,CUT-28],m), [b0,b7,,bf]=otbMulti(us,X.la,X.lb,[CUT-LYS,CUT-LYS-S.win,0,X.lb-1],m);
-    const v=vs(a0,b0), F=x=>m==='g'?ck(x):m==='o'?(x>=0?'+':'−')+nf1.format(Math.abs(x)):sgn(x), V=x=>m==='g'?money(x):m==='o'?nf1.format(x)+'%':nf0.format(x), pr=m==='o'?Math.min(100,b0?a0*bf/b0:a0):(b0?a0*bf/b0:a0);
-    s+='<tr data-mi="'+i+'" class="'+(i===S.month?'sel':'')+'"><td>'+MESL[X.m]+' '+X.y+'</td><td>'+V(a0)+'</td><td class="'+((a0-a7)-(b0-b7)>=0?'up':'dn')+'">'+F(a0-a7)+'</td><td>'+F(b0-b7)+'</td><td>'+F(a0-a28)+'</td><td>'+V(b0)+'</td><td class="'+cls(v)+'">'+(m==='o'?sD(a0-b0,m):pct(v))+'</td><td>'+V(bf)+'</td><td>'+nf0.format(bf?a0/bf*100:0)+'%</td><td>'+V(pr)+'</td><td class="'+cls(pr-bf*(1+S.metaPct/100))+'">'+(bf?pct((pr/(bf*(1+S.metaPct/100))-1)*100):'—')+'</td></tr>';
+    const q=monthStats(us,X,w), t0=q.T0(m), l0=q.L0(m), lf=q.LF(m), p=q.P(m), pl=q.PL(m), pr=q.PR(m), mt=q.MT(m);
+    const pTxt=m==='a'?fL(m,p):fD(m,p), plTxt=m==='a'?fL(m,pl):fD(m,pl);
+    const vm=m==='o'?fD('o',pr-mt):(mt?pct((pr/mt-1)*100):'—');
+    s+='<tr data-mi="'+i+'" class="'+(i===S.month?'sel':'')+'"><td>'+MESL[X.m]+' '+X.y+'</td><td>'+fLF(m,t0)+'</td>'+
+      '<td class="vc '+pn(bad(p)||bad(pl)?null:p-pl)+'">'+pTxt+'</td><td class="sm">'+plTxt+'</td><td>'+fLF(m,l0)+'</td>'+
+      '<td class="vc '+pn(bad(t0)||bad(l0)?null:t0-l0)+'">'+fV(m,t0,l0)+'</td><td>'+fLF(m,lf)+'</td><td>'+fLF(m,pr)+'</td>'+
+      '<td class="vc '+pn(bad(pr)||bad(mt)?null:pr-mt)+'">'+vm+'</td></tr>';
   });
   $('#mtable').innerHTML=s+'</tbody>';
   $('#mtable').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{S.month=+tr.dataset.mi;store.set('month',S.month);buildFilters();renderPickup()});
-  // heat pick-up
-  const win=S.win, f=win/7, P=WP[win], hace=win===1?'ayer':'hace '+win+' días';
-  const T=[-150,-60,-20,-.5,.5,25,75,150,300].map((v,i)=>Math.abs(v)<1?v:Math.round(v*f));
-  const PB=[[-1e9,T[0],'qn4'],[T[0],T[1],'qn3'],[T[1],T[2],'qn2'],[T[2],-.5,'qn1'],[-.5,.5,'q0'],[.5,T[5],'qp1'],[T[5],T[6],'qp2'],[T[6],T[7],'qp3'],[T[7],T[8],'qp4'],[T[8],1e9,'qp5']];
-  $('#pu-title').textContent='Pick-up GBV · '+(win===1?'ayer':'últimos '+win+' días')+' · 40 semanas';
-  $('#pu-legend').innerHTML='<span>Color = pick-up por unidad en la semana (€):</span>'+[['qn3','< '+nf0.format(T[1])],['qn1',nf0.format(T[2])+' a 0'],['q0','0'],['qp1','1–'+T[5]],['qp2',T[5]+'–'+T[6]],['qp3',T[6]+'–'+T[7]],['qp4',T[7]+'–'+T[8]],['qp5',T[8]+'+']].map(x=>'<span><span class="sq '+x[0]+'"></span>'+x[1]+'</span>').join('');
-  const adr=(g,n)=>n?money(g/n):'—', rvp=(g,cap)=>cap?nf0.format(g/cap)+' €':'—';
-  const dlt=(a,b,fmt)=>{const d=a-b;return (d>=0?'+':'−')+fmt(Math.abs(d))};
+  renderPuHeat(m);
+}
+// ---- mapa de calor de pick-up según la métrica ----
+function renderPuHeat(m){
+  const win=S.win, f=win/7, P=WP[win], D=WD[win], hace=win===1?'Ayer':'Hace '+win+' días';
+  const cfg=m==='g'?{t:'Pick-up GBV',u:'€ por unidad',eps:.5,pos:[25,75,150,300].map(v=>Math.round(v*f)),neg:[20,60,150].map(v=>Math.round(v*f))}
+    :m==='o'?{t:'Pick-up OCC',u:'puntos de ocupación',eps:.05,pos:[2,5,10,20].map(v=>+(v*f).toFixed(1)),neg:[2,5,10].map(v=>+(v*f).toFixed(1))}
+    :{t:'Variación ADR',u:'€ de ADR en cartera',eps:.5,pos:[3,8,15,30],neg:[3,8,15]};
+  const cls=v=>{if(bad(v)||Math.abs(v)<cfg.eps)return'q0';if(v>0){const t=cfg.pos;return v<t[0]?'qp1':v<t[1]?'qp2':v<t[2]?'qp3':v<t[3]?'qp4':'qp5'}const a=-v,t=cfg.neg;return a<t[0]?'qn1':a<t[1]?'qn2':a<t[2]?'qn3':'qn4'};
+  $('#pu-title').textContent=cfg.t+' · '+(win===1?'ayer':'últimos '+win+' días')+' · 40 semanas';
+  $('#pu-expl').textContent=m==='a'
+    ?'Cada celda es cuánto cambió el ADR en cartera de esa semana. Azul: subió (entraron reservas más caras o se cancelaron baratas). Rojo: bajó (entraron reservas más baratas o se cancelaron caras). Pasa el mouse para ver el ADR de las reservas nuevas.'
+    :'Pick-up neto = reservas nuevas − cancelaciones. Azul: entró más de lo que se canceló. Rojo: pick-up negativo, se cancelaron más reservas de las que entraron en la ventana. Gris: sin movimiento. Pasa el mouse para ver nuevas y canceladas por separado.';
+  const nf=x=>m==='o'?nf1.format(x):nf0.format(x);
+  $('#pu-legend').innerHTML='<span>Escala ('+cfg.u+'):</span>'+[['qn3','< −'+nf(cfg.neg[1])],['qn1','−'+nf(cfg.neg[0])+' a 0'],['q0','0'],['qp1','< '+nf(cfg.pos[0])],['qp2',nf(cfg.pos[0])+'–'+nf(cfg.pos[1])],['qp3',nf(cfg.pos[1])+'–'+nf(cfg.pos[2])],['qp4',nf(cfg.pos[2])+'–'+nf(cfg.pos[3])],['qp5',nf(cfg.pos[3])+'+']].map(x=>'<span><span class="sq '+x[0]+'"></span>'+x[1]+'</span>').join('');
+  const ad=(g,n)=>n?nf0.format(g/n)+' €':'—';
   let H=weekHead(0,'Mercado / tipología / unidad')+'<tbody>';
   rowsTree().forEach(r=>{H+='<tr class="'+r.cls+'">'+rowHead(r);
-    for(let w=0;w<NW;w++){const gn=sumW(wNowG,r.us,w),gp=sumW(P.G,r.us,w),d=gn-gp,pu=d/r.us.length;const c=PB.find(x=>pu>=x[0]&&pu<x[1])[2];
-      const nn=sumW(wNowN,r.us,w),np=sumW(P.N,r.us,w),cap=r.us.length*7;
-      const an=nn?gn/nn:0, ap=np?gp/np:0;
-      H+='<td class="c '+c+'" data-tip="<b>'+esc(r.label)+' · S'+(w+1)+'</b><br>'+dd(W0+w*7)+' – '+dd(W0+w*7+6)+
-        '<br><b>Hoy</b> · GBV '+money(gn)+' · ADR '+adr(gn,nn)+' · RevPAR '+rvp(gn,cap)+' · Occ '+nf0.format(nn/cap*100)+'%'+
-        '<br><b>'+hace.charAt(0).toUpperCase()+hace.slice(1)+'</b> · GBV '+money(gp)+' · ADR '+adr(gp,np)+' · RevPAR '+rvp(gp,cap)+' · Occ '+nf0.format(np/cap*100)+'%'+
-        '<br>Pick-up: '+ck(d)+' € ('+sgn(nn-np)+' noches) · ΔADR '+(nn&&np?dlt(an,ap,v=>nf0.format(v))+' €':'—')+' · ΔRevPAR '+dlt(gn/cap,gp/cap,v=>nf1.format(v))+' €">'+(Math.abs(d)<.5?'·':ck(d))+'</td>'}
+    for(let w=0;w<NW;w++){
+      const gn=sumW(wNowG,r.us,w),gp=sumW(P.G,r.us,w),nn=sumW(wNowN,r.us,w),np=sumW(P.N,r.us,w),cap=r.us.length*7;
+      const ng=sumW(D.nG,r.us,w),nnw=sumW(D.nN,r.us,w),cg=sumW(D.cG,r.us,w),cn=sumW(D.cN,r.us,w);
+      const head='<b>'+esc(r.label)+' · S'+(w+1)+'</b><br>'+dd(W0+w*7)+' – '+dd(W0+w*7+6);
+      let v,txt,tip;
+      if(m==='g'){v=(gn-gp)/r.us.length;txt=Math.abs(gn-gp)<.5?'·':ck(gn-gp);
+        tip=head+'<br><b>Pick-up neto: '+ck(gn-gp)+' €</b><br>Reservas nuevas: +'+money(ng)+' ('+nnw+' noches) · Canceladas: −'+money(cg)+' ('+cn+' noches)'+
+          '<br>Hoy · GBV '+money(gn)+' · ADR '+ad(gn,nn)+' · Occ '+nf0.format(nn/cap*100)+'%<br>'+hace+' · GBV '+money(gp)+' · ADR '+ad(gp,np)+' · Occ '+nf0.format(np/cap*100)+'%';}
+      else if(m==='o'){v=(nn-np)/cap*100;txt=Math.abs(v)<.05?'·':sg(v)+nf1.format(Math.abs(v));
+        tip=head+'<br><b>Pick-up neto: '+sg(v)+nf1.format(Math.abs(v))+' pts ('+sgn(nn-np)+' noches)</b><br>Noches nuevas: +'+nnw+' · Canceladas: −'+cn+
+          '<br>Hoy · Occ '+nf1.format(nn/cap*100)+'% ('+nn+' de '+cap+' noches) · ADR '+ad(gn,nn)+'<br>'+hace+' · Occ '+nf1.format(np/cap*100)+'% · ADR '+ad(gp,np);}
+      else{const a1=nn?gn/nn:null,a0=np?gp/np:null;v=bad(a1)||bad(a0)?null:a1-a0;txt=bad(v)?'·':Math.abs(v)<.5?'·':sg(v)+nf0.format(Math.abs(v));
+        tip=head+'<br><b>ADR en cartera: '+ad(gn,nn)+(bad(v)?'':' ('+sg(v)+nf0.format(Math.abs(v))+' €)')+'</b><br>'+hace+': '+ad(gp,np)+
+          '<br>ADR de las reservas nuevas: '+ad(ng,nnw)+' ('+nnw+' noches) · de las canceladas: '+ad(cg,cn)+' ('+cn+' noches)<br>Occ hoy '+nf0.format(nn/cap*100)+'% · GBV '+money(gn);}
+      H+='<td class="c '+cls(v)+'" data-tip="'+tip+'">'+txt+'</td>'}
     H+='</tr>'});
   $('#puheat').innerHTML=H+'</tbody>';
 }
 
-function nice(max){if(max<=0)return{top:1,step:1};const raw=max/5,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p,st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;return{top:Math.ceil(max*1.04/st)*st,step:st}}
+function niceRange(lo,hi){if(hi<=lo)hi=lo+1;const raw=(hi-lo)/5,p=Math.pow(10,Math.floor(Math.log10(raw))),fr=raw/p,st=(fr<=1?1:fr<=2?2:fr<=2.5?2.5:fr<=5?5:10)*p;return{lo:Math.floor(lo/st)*st,top:Math.ceil(hi*1.02/st)*st,step:st}}
 let lastChart=null;
 function drawChart(us,M,m){
   lastChart=[us,M,m];
   const has=k=>S.ov.includes(k);
   const box=$('#chart'), W=Math.max(320,box.clientWidth||800), narrow=W<560, H=narrow?280:340;
   const mg={l:narrow?52:68,r:narrow?14:175,t:14,b:30};
-  const c0=M.a-150, c1=M.b-1, cT=Math.min(CUT,c1);
-  const ty=curve(us,M.a,M.b,c0,cT,m), ly=curve(us,M.la,M.lb,c0-LYS,c1-LYS,m), lf=ly[ly.length-1];
-  const tv=ty[ty.length-1], lyT=ly[cT-c0];
-  const proj=[];for(let c=cT;c<=c1;c++){const v=lyT>0?tv*ly[c-c0]/lyT:tv;proj.push(m==='o'?Math.min(100,v):v)}
-  const metaF=lf*(1+S.metaPct/100), meta=Array.from(ly,v=>lf>0?metaF*v/lf:0);
-  let mx=Math.max(1,...ty);
-  if(has('ly'))mx=Math.max(mx,...ly); if(has('lyf'))mx=Math.max(mx,lf); if(has('proj'))mx=Math.max(mx,...proj); if(has('meta'))mx=Math.max(mx,metaF);
-  const {top,step}=nice(mx);
-  const X=c=>mg.l+(c-c0)/(c1-c0)*(W-mg.l-mg.r), Y=v=>mg.t+(1-v/top)*(H-mg.t-mg.b);
-  const fy=v=>m==='g'?(v>=1e6?nf1.format(v/1e6)+'M':v>=1e3?nf0.format(v/1e3)+'k':nf0.format(v)):m==='o'?nf0.format(v)+'%':nf0.format(v);
+  const c0=M.a-150, c1=M.b-1, cT=Math.min(CUT,c1), w=S.win;
+  const cap=us.length*(M.b-M.a), capL=us.length*(M.lb-M.la);
+  const tyG=curve(us,M.a,M.b,c0,cT,'g'), tyN=curve(us,M.a,M.b,c0,cT,'n'), lyG=curve(us,M.la,M.lb,c0-LYS,c1-LYS,'g'), lyN=curve(us,M.la,M.lb,c0-LYS,c1-LYS,'n');
+  const ty=Array.from(tyG,(g,k)=>lvl(m,g,tyN[k],cap)), ly=Array.from(lyG,(g,k)=>lvl(m,g,lyN[k],capL));
+  const iT=cT-c0, Lx=lyG.length-1, lfG=lyG[Lx], lfN=lyN[Lx], lf=lvl(m,lfG,lfN,capL);
+  const tvG=tyG[iT], tvN=tyN[iT], tv=ty[iT], lTG=lyG[iT], lTN=lyN[iT];
+  const proj=[];for(let c=cT;c<=c1;c++){const q=c-c0, pg=lTG>0?tvG*lyG[q]/lTG:tvG, pnn=lTN>0?tvN*lyN[q]/lTN:tvN;let v=lvl(m,pg,pnn,cap);if(m==='o'&&!bad(v))v=Math.min(100,v);proj.push(v)}
+  const metaV=metaOf(m,{fg:lfG,fn:lfN});
+  const vals=ty.filter(v=>!bad(v));
+  if(has('ly'))vals.push(...ly.filter(v=>!bad(v))); if(has('lyf')&&!bad(lf))vals.push(lf); if(has('proj'))vals.push(...proj.filter(v=>!bad(v))); if(has('meta')&&!bad(metaV))vals.push(metaV);
+  if(!vals.length)vals.push(0,1);
+  const R=m==='a'?niceRange(Math.min(...vals)*.95,Math.max(...vals)):niceRange(0,Math.max(1,...vals)), lo=m==='a'?R.lo:0, top=R.top, step=R.step;
+  const X=c=>mg.l+(c-c0)/(c1-c0)*(W-mg.l-mg.r), Y=v=>mg.t+(1-(v-lo)/(top-lo))*(H-mg.t-mg.b);
+  const fy=v=>m==='g'?(v>=1e6?nf1.format(v/1e6)+'M':v>=1e3?nf0.format(v/1e3)+'k':nf0.format(v)):m==='o'?nf0.format(v)+'%':nf0.format(v)+' €';
   let g='';
-  for(let v=0;v<=top+1e-9;v+=step){g+='<line x1="'+mg.l+'" x2="'+(W-mg.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(mg.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+fy(v)+'</text>'}
+  for(let v=lo;v<=top+1e-9;v+=step){g+='<line x1="'+mg.l+'" x2="'+(W-mg.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(mg.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+fy(v)+'</text>'}
   if(M.a>=c0){g+='<rect x="'+X(M.a)+'" y="'+mg.t+'" width="'+(X(c1)-X(M.a))+'" height="'+(H-mg.t-mg.b)+'" fill="var(--surface-2)" opacity=".8"/><text x="'+(X(M.a)+5)+'" y="'+(H-mg.b-8)+'">Estancia</text>'}
   for(let c=c0;c<=c1;c++){if(DD[c]===1){g+='<line x1="'+X(c)+'" x2="'+X(c)+'" y1="'+(H-mg.b)+'" y2="'+(H-mg.b+5)+'" stroke="var(--muted)"/><text x="'+(X(c)+4)+'" y="'+(H-mg.b+18)+'">'+MES[DM[c]]+'</text>'}}
   if(CUT<=c1&&CUT>=c0){g+='<line x1="'+X(CUT)+'" x2="'+X(CUT)+'" y1="'+mg.t+'" y2="'+(H-mg.b)+'" stroke="var(--muted)" stroke-dasharray="3 4"/><text x="'+(X(CUT)+5)+'" y="'+(mg.t+12)+'">Hoy</text>'}
-  const path=(arr,start)=>{let d='';for(let k=0;k<arr.length;k++)d+=(k?'L':'M')+X(start+k).toFixed(1)+' '+Y(arr[k]).toFixed(1);return d};
+  const path=(arr,start)=>{let d='',pen=false;for(let q=0;q<arr.length;q++){if(bad(arr[q])){pen=false;continue}d+=(pen?'L':'M')+X(start+q).toFixed(1)+' '+Y(arr[q]).toFixed(1);pen=true}return d};
   const labs=[];
-  if(has('lyf')){g+='<line x1="'+mg.l+'" x2="'+(W-mg.r)+'" y1="'+Y(lf)+'" y2="'+Y(lf)+'" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 5"/>';labs.push({y:Y(lf),t:'Cierre año pasado '+fy(lf),c:'var(--ink-2)'})}
-  if(has('meta')){g+='<path d="'+path(meta,c0)+'" fill="none" stroke="var(--s3)" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>';labs.push({y:Y(metaF),t:'Meta '+fy(metaF),c:'var(--s3)'})}
-  g+='<path d="'+path(ty,c0)+'L'+X(cT).toFixed(1)+' '+Y(0)+'L'+X(c0)+' '+Y(0)+'Z" fill="var(--s1-fill)"/>';
-  if(has('ly')){g+='<path d="'+path(ly,c0)+'" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round"/>';if(!has('lyf'))labs.push({y:Y(lf),t:'Cierre año pasado '+fy(lf),c:'var(--s2)'})}
-  if(has('proj')&&cT<c1){g+='<path d="'+path(proj,cT)+'" fill="none" stroke="var(--s1)" stroke-width="2" stroke-dasharray="6 4"/>';labs.push({y:Y(proj[proj.length-1]),t:'Proy. '+fy(proj[proj.length-1]),c:'var(--s1)'})}
+  const hline=(v,stroke,dash,wd)=>'<line x1="'+mg.l+'" x2="'+(W-mg.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+stroke+'" stroke-width="'+wd+'" stroke-dasharray="'+dash+'" stroke-linecap="round"/>';
+  if(has('lyf')&&!bad(lf)){g+=hline(lf,'var(--muted)','6 5',1.5);labs.push({y:Y(lf),t:'Cierre año pasado '+fy(lf),c:'var(--ink-2)'})}
+  if(has('meta')&&!bad(metaV)){g+=hline(metaV,'var(--s3)','1 5',2.5);labs.push({y:Y(metaV),t:'Meta '+fy(metaV),c:'var(--s3)'})}
+  if(m!=='a'){const first=ty.findIndex(v=>!bad(v));if(first>=0)g+='<path d="'+path(ty,c0)+'L'+X(cT).toFixed(1)+' '+Y(lo)+'L'+X(c0+first)+' '+Y(lo)+'Z" fill="var(--s1-fill)"/>'}
+  if(has('ly')){g+='<path d="'+path(ly,c0)+'" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round"/>';if(!has('lyf')&&!bad(lf))labs.push({y:Y(lf),t:'Cierre año pasado '+fy(lf),c:'var(--s2)'})}
+  if(has('proj')&&cT<c1){g+='<path d="'+path(proj,cT)+'" fill="none" stroke="var(--s1)" stroke-width="2" stroke-dasharray="6 4"/>';const pe=proj[proj.length-1];if(!bad(pe))labs.push({y:Y(pe),t:'Proy. '+fy(pe),c:'var(--s1)'})}
   g+='<path d="'+path(ty,c0)+'" fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-linejoin="round"/>';
-  g+='<circle cx="'+X(cT)+'" cy="'+Y(tv)+'" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>';
+  if(!bad(tv))g+='<circle cx="'+X(cT)+'" cy="'+Y(tv)+'" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>';
   if(!narrow){
-    g+='<text class="lab" x="'+(X(cT)+8)+'" y="'+(Y(tv)-8)+'" style="fill:var(--s1)">Hoy '+fy(tv)+'</text>';
-    labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<16)labs[i].y=labs[i-1].y+16;
+    if(!bad(tv))g+='<text class="lab" x="'+(X(cT)+8)+'" y="'+(Y(tv)-8)+'" style="fill:var(--s1)">Hoy '+fy(tv)+'</text>';
+    labs.sort((a,b)=>a.y-b.y);for(let q=1;q<labs.length;q++)if(labs[q].y-labs[q-1].y<16)labs[q].y=labs[q-1].y+16;
     const over=labs.length?labs[labs.length-1].y-(H-mg.b):0;if(over>0)labs.forEach(l=>l.y-=over);
     labs.forEach(l=>g+='<text class="lab" x="'+(W-mg.r+8)+'" y="'+(l.y+4)+'" style="fill:'+l.c+'">'+l.t+'</text>');
   }
@@ -714,18 +789,18 @@ function drawChart(us,M,m){
   g+='<rect id="hit" x="'+mg.l+'" y="'+mg.t+'" width="'+(W-mg.l-mg.r)+'" height="'+(H-mg.t-mg.b)+'" fill="transparent"/>';
   box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Curva de pick-up del mes seleccionado">'+g+'</svg>';
   const svg=box.querySelector('svg'), xh=svg.querySelector('#xh'), p1=svg.querySelector('#xh1'), p2=svg.querySelector('#xh2');
-  const F=v=>m==='g'?money(v):m==='o'?nf1.format(v)+'%':nf0.format(v)+' noches';
+  const F=v=>fLF(m,v);
   svg.querySelector('#hit').addEventListener('mousemove',e=>{
     const r=svg.getBoundingClientRect(), sx=(e.clientX-r.left)*W/r.width;
     const c=Math.round(c0+(sx-mg.l)/(W-mg.l-mg.r)*(c1-c0)); if(c<c0||c>c1)return;
     xh.setAttribute('x1',X(c));xh.setAttribute('x2',X(c));xh.setAttribute('visibility','visible');
     let html='<b>Corte '+ddy(c)+'</b><br>Faltan '+Math.max(0,M.a-c)+' días para el 1 de '+MESL[M.m].toLowerCase()+'<br>';
-    if(c<=cT){const tvv=ty[c-c0];p1.setAttribute('cx',X(c));p1.setAttribute('cy',Y(tvv));p1.setAttribute('visibility','visible');
-      const p7=c-S.win>=c0?tvv-ty[c-S.win-c0]:null;
-      html+='<span style="color:var(--s1)">●</span> Actual: '+F(tvv)+(p7!=null?' ('+WS()+': '+(m==='g'?ck(p7):sD(p7,m))+')':'')+'<br>';}
-    else{p1.setAttribute('visibility','hidden');if(has('proj'))html+='<span style="color:var(--s1)">┅</span> Proyección: '+F(proj[c-cT])+'<br>'}
-    if(has('ly')){const lv=ly[c-c0];p2.setAttribute('cx',X(c));p2.setAttribute('cy',Y(lv));p2.setAttribute('visibility','visible');html+='<span style="color:var(--s2)">●</span> Año pasado ('+ddy(c-LYS)+'): '+F(lv)+'<br>'}
-    if(has('meta'))html+='<span style="color:var(--s3)">●</span> Meta a esta fecha: '+F(meta[c-c0])+'<br>';
+    if(c<=cT&&!bad(ty[c-c0])){const tvv=ty[c-c0];p1.setAttribute('cx',X(c));p1.setAttribute('cy',Y(tvv));p1.setAttribute('visibility','visible');
+      let extra='';if(c-w>=c0){const q=c-c0,q0=q-w;if(m==='a'){const dn=tyN[q]-tyN[q0];extra=dn>0?' (ADR del pick-up '+WS()+': '+nf0.format((tyG[q]-tyG[q0])/dn)+' €)':''}else extra=' ('+WS()+': '+fD(m,ty[q]-ty[q0])+')'}
+      html+='<span style="color:var(--s1)">●</span> Actual: '+F(tvv)+extra+'<br>';}
+    else{p1.setAttribute('visibility','hidden');if(has('proj')&&c>=cT)html+='<span style="color:var(--s1)">┅</span> Proyección: '+F(proj[c-cT])+'<br>'}
+    if(has('ly')&&!bad(ly[c-c0])){const lv=ly[c-c0];p2.setAttribute('cx',X(c));p2.setAttribute('cy',Y(lv));p2.setAttribute('visibility','visible');html+='<span style="color:var(--s2)">●</span> Año pasado ('+ddy(c-LYS)+'): '+F(lv)+'<br>'}else p2.setAttribute('visibility','hidden');
+    if(has('meta'))html+='<span style="color:var(--s3)">●</span> Meta: '+F(metaV)+'<br>';
     if(has('lyf'))html+='Cierre año pasado: '+F(lf);
     showTip(html,e.clientX,e.clientY);
   });
@@ -737,6 +812,7 @@ let rzT;new ResizeObserver(()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(lastCha
 const OB=[[0,'b0','0%'],[1,'b1','1–9%'],[10,'b2','10–24%'],[25,'b3','25–39%'],[40,'b4','40–54%'],[55,'b5','55–69%'],[70,'b6','70–84%'],[85,'b7','85+%']];
 const ob=v=>{if(v<=0)return'b0';let c='b1';for(const x of OB)if(v>=x[0]&&x[0]>0)c=x[1];return c};
 function renderOcc(){
+  syncHview();
   const us=selUnits();
   const occ=(a,b,arr)=>{let n=0;for(let w=a;w<=b;w++)n+=sumW(arr,us,w);return n/(us.length*7*(b-a+1))*100};
   const k=(t,a,b)=>{const o=occ(a,b,wNowN),p=o-occ(a,b,PN());return '<div class="kpi"><div class="k">'+t+'</div><div class="v">'+nf0.format(o)+'%</div><div class="d">Pick-up '+WL()+': <span class="'+(p>=0?'up':'dn')+'">'+(p>=0?'+':'−')+nf1.format(Math.abs(p))+' pts</span></div></div>'};
@@ -804,7 +880,7 @@ function renderHome(){
     k('Pick-up '+WL(),ck(g0-gw)+' €',sgn(n0-nw)+' noches para los próximos 90 días');
 }
 // Los filtros solo aplican al GBV Tracker: Home y Action Alerts ven todo el portafolio con pick-up de 7 días
-const NOF={pais:[],reg:[],dist:[],bar:[],typ:[0,1,2,3,4],win:7};
+const NOF={pais:[],reg:[],dist:[],bar:[],typ:[0,1,2,3,4],win:7,hview:'bar'};
 function render(){
   if(S.page==='gbv'){if(S.tab==='pickup')renderPickup();else renderOcc();return}
   const keep={};for(const k in NOF){keep[k]=S[k];S[k]=NOF[k]}

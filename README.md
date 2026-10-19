@@ -7,7 +7,7 @@ Dashboard de revenue de Stay U-nique: pick-up de GBV, ocupación, canales y aler
 Se abre en una portada con el índice. Desde ahí, una barra lateral fija (que se puede esconder) permite navegar entre las páginas:
 
 1. **Home** (borrador): GBV, ocupación y ADR en cartera de los próximos 90 días, y el pick-up de la ventana elegida.
-2. **GBV Tracker**: curva de pick-up por mes de estancia (GBV u ocupación), tabla por mes y mapas de calor de pick-up y ocupación a 40 semanas.
+2. **GBV Tracker**: métricas GBV, ocupación y ADR. Curva de pick-up por mes de estancia con año pasado, cierre, proyección y meta (línea fija), tabla por mes y mapas de calor de pick-up (GBV, OCC o ADR) y ocupación a 40 semanas, con vista por tipología, barrio o todas las unidades.
 3. **Channel Distribution** (próximamente): mix de GBV, ADR y comisión por canal.
 4. **Action Alerts**: ocupación vs meta por semana, códigos de acción y reservas nuevas lejanas.
 
