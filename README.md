@@ -8,7 +8,7 @@ Se abre en una portada con el índice. Desde ahí, una barra lateral fija (que s
 
 1. **Home** (borrador): GBV, ocupación y ADR en cartera de los próximos 90 días, y el pick-up de la ventana elegida.
 2. **GBV Tracker**: métricas GBV, ocupación y ADR. Curva de pick-up por mes de estancia con año pasado, cierre, proyección y meta (línea fija), tabla por mes y mapas de calor de pick-up (GBV, OCC o ADR) y ocupación a 40 semanas, con vista por tipología, barrio o todas las unidades.
-3. **Rate Monitoring** (modelo): tarifa ofertada hoy en noches libres vs la tarifa a la que se ofertó la misma noche el año pasado (−364 días), calendario de diferencias, reserva del año pasado (ADR, antelación, plataforma), acciones sugeridas de subir o bajar y cola de cambios exportable a CSV.
+3. **Rate Monitoring** (modelo): tarifa ofertada hoy en noches libres vs la tarifa a la que se ofertó la misma noche el año pasado (mismo día de la semana, o misma fecha en las fechas fijas) y vs el mercado. Referencia "Histórico de tarifas" (requiere snapshots diarios, aún no existen) o "Solo reservas". Calendario de diferencias, precio mínimo y base, huecos de estancia mínima, acciones por unidad y noche o por grupo y rango, y cola de cambios (CSV; envío a PriceLabs pendiente).
 4. **Channel Distribution** (próximamente): mix de GBV, ADR y comisión por canal.
 5. **Action Alerts**: ocupación vs meta por semana, códigos de acción y reservas nuevas lejanas.
 

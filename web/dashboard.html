@@ -96,6 +96,16 @@ table.list input[type=checkbox]{accent-color:var(--navy);width:15px;height:15px}
 .btn{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--navy);background:var(--navy);color:var(--navy-ink);padding:7px 14px;border-radius:4px;cursor:pointer}
 .btn.ghost{background:none;color:var(--ink)}
 .btn:disabled{opacity:.45;cursor:default}
+.fixchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fixchips .fx{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:12.5px;background:var(--surface)}
+.fixchips .fx button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 4px}
+.fixchips input[type=date]{font:inherit;font-size:12.5px;padding:3px 6px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.status{border-left:4px solid var(--s3);background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.status b{font-family:var(--display)}
+.status p{margin:0;font-size:13px;color:var(--ink-2)}
+td.sr{background:var(--surface-2);color:var(--muted);font-weight:500}
+td.gp{box-shadow:inset 0 -3px 0 var(--s3)}
+.act.ms{background:var(--surface-2);color:var(--s3);border:1px solid var(--s3)}
 #rchart{position:relative;width:100%;min-height:300px}
 #rchart svg{display:block;width:100%;height:auto}
 #rchart text{font-family:var(--body);font-size:11.5px;fill:var(--ink-2)}
@@ -380,24 +390,34 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
       <details class="dd" id="rg-bar" hidden><summary>Barrio <span class="sv" id="rsv-bar"></span></summary><div class="ddp"><div class="fg" id="rf-bar"></div></div></details>
       <details class="dd"><summary>Tipología <span class="sv" id="rsv-typ"></span></summary><div class="ddp"><div class="fg" id="rf-typ"></div></div></details>
       <details class="dd"><summary>Horizonte <span class="sv" id="rsv-h"></span></summary><div class="ddp"><div class="seg" id="rf-h"><button data-h="30">30 días</button><button data-h="60">60 días</button><button data-h="90">90 días</button></div></div></details>
+      <details class="dd"><summary>Referencia año pasado <span class="sv" id="rsv-ref"></span></summary><div class="ddp"><div class="seg" id="rf-ref"><button data-r="snap">Histórico de tarifas</button><button data-r="bk">Solo reservas</button></div></div></details>
     </div>
-    <p class="lead">Compara la tarifa que hoy está publicada en cada noche <b>libre</b> con la tarifa a la que se ofertó esa misma noche el año pasado (mismo día de la semana, −364 días). Si el año pasado la noche ya estaba vendida a esta fecha, se usa la tarifa del día en que se reservó; si no, la tarifa publicada a la misma antelación.</p>
+    <div class="status" id="rstatus"></div>
+    <p class="lead">Compara la tarifa publicada hoy en cada noche <b>libre</b> con la tarifa a la que se ofertó esa noche el año pasado y con el mercado. Por defecto se compara con el mismo día de la semana (−364 días); en las fechas fijas de abajo, con la misma fecha.</p>
+    <div class="card"><div class="body" style="display:flex;flex-direction:column;gap:8px">
+      <span class="fl">Fechas fijas (se comparan con la misma fecha del año pasado)</span>
+      <div class="fixchips" id="rfix"></div>
+    </div></div>
     <div class="kpis" id="rkpis"></div>
     <div class="card">
-      <div class="band"><span id="rchart-title">Tarifa ofertada por noche</span><small>Media de las noches libres de la selección</small></div>
+      <div class="band"><span>Tarifa ofertada por noche</span><small>Media de las noches libres de la selección</small></div>
       <div class="body" style="display:flex;flex-direction:column;gap:10px">
-        <div class="legend"><span><span class="sw" style="background:var(--s1)"></span>Tarifa ofertada hoy</span><span><span class="sw" style="background:var(--s2)"></span>Tarifa ofertada año pasado (misma noche, misma antelación)</span></div>
+        <div class="legend"><span><span class="sw" style="background:var(--s1)"></span>Tarifa ofertada hoy</span><span><span class="sw" style="background:var(--s2)"></span>Tarifa ofertada año pasado</span><span><span class="sw dot"></span>Mercado hoy</span></div>
         <div id="rchart"></div>
       </div>
     </div>
     <div class="card">
-      <div class="band"><span>Calendario de tarifas · diferencia vs año pasado</span><small>Clic en una tipología para ver sus unidades</small></div>
-      <div class="body" style="display:flex;flex-direction:column;gap:8px"><p class="expl">Cada celda es cuánto más cara (azul) o más barata (rojo) está la tarifa de hoy frente a la del año pasado. Gris con "R": noche ya reservada. Pasa el mouse para ver la reserva del año pasado (ADR, antelación y plataforma).</p><div class="legend" id="rlegend"></div></div>
+      <div class="band"><span id="rcal-title">Calendario de tarifas</span><small>Clic en una tipología para ver sus unidades</small></div>
+      <div class="body" style="display:flex;flex-direction:column;gap:8px">
+        <div class="hrow"><div class="fg"><span class="fl">Comparar contra</span><div class="seg" id="rf-cmp"><button data-c="ly">Año pasado</button><button data-c="mk">Mercado</button></div></div></div>
+        <p class="expl" id="rcal-expl"></p><div class="legend" id="rlegend"></div>
+      </div>
       <div class="tscroll"><table class="heat rcal" id="rheat"></table></div>
     </div>
     <div class="card">
-      <div class="band alert"><span id="ract-title">Acciones sugeridas</span><small>Tarifa vs año pasado + ocupación de la noche vs año pasado</small></div>
+      <div class="band alert"><span id="ract-title">Acciones sugeridas</span><small>Tarifa vs año pasado y mercado + ocupación vs año pasado + huecos de estancia mínima</small></div>
       <div class="body" style="display:flex;flex-direction:column;gap:12px">
+        <div class="hrow"><div class="fg"><span class="fl">Ver</span><div class="seg" id="rf-lvl"><button data-l="unit">Por unidad y noche</button><button data-l="grp">Por grupo y rango de fechas</button></div></div></div>
         <div class="rules">
           <label for="rr-rate">Diferencia de tarifa (%)<input id="rr-rate" type="number" min="1" max="50"></label>
           <label for="rr-occ">Diferencia de ocupación (pts)<input id="rr-occ" type="number" min="1" max="60"></label>
@@ -411,9 +431,9 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
       <div class="body actbar"><span id="ra-count">0 seleccionadas</span><button class="btn" id="ra-add" type="button" disabled>Añadir a la cola de cambios</button><button class="btn ghost" id="ra-all" type="button">Seleccionar todas</button></div>
     </div>
     <div class="card">
-      <div class="band"><span id="rq-title">Cola de cambios</span><small>Para cargar después en PriceLabs como ajustes por fecha</small></div>
+      <div class="band"><span id="rq-title">Cola de cambios</span><small>Ajustes por fecha para PriceLabs</small></div>
       <div class="tscroll"><table class="list" id="rqueue"></table></div>
-      <div class="body actbar"><button class="btn" id="rq-copy" type="button">Copiar como CSV</button><button class="btn ghost" id="rq-clear" type="button">Vaciar cola</button><span class="note" id="rq-msg"></span></div>
+      <div class="body actbar"><button class="btn" id="rq-send" type="button" disabled title="Pendiente de conectar con PriceLabs">Enviar a PriceLabs</button><button class="btn ghost" id="rq-copy" type="button">Copiar como CSV</button><button class="btn ghost" id="rq-clear" type="button">Vaciar cola</button><span class="note" id="rq-msg">Enviar a PriceLabs se activará cuando conectemos la cuenta: mandará cada fila como ajuste por fecha (date override) al listing o grupo.</span></div>
     </div>
   </section>
 
@@ -933,34 +953,53 @@ function renderAlerts(){
 }
 
 // ================= RATE MONITORING =================
+// Modelo con tarifas simuladas. Con datos reales: rateOf = snapshot diario de tarifas publicadas
+// (PriceLabs/PMS guardado en BigQuery), mkt = precio de mercado (PriceLabs/AirROI), min/base = PriceLabs.
 const CHN=[['Airbnb',46],['Booking.com',34],['Directo',9],['Expedia',7],['Vrbo',4]];
 const hsh=(a,b,c)=>{let h=(a*73856093)^(b*19349663)^(c*83492791);h=Math.imul(h^(h>>>13),0x5bd1e995);h^=h>>>15;return((h>>>0)%10000)/10000};
 const chanOf=i=>{let r=hsh(i,7,3)*100;for(const [n,wt] of CHN){if(r<wt)return n;r-=wt}return 'Airbnb'};
-function seasonO(u,d){const D=DIST[u.di],m=DM[d],day=DD[d];let o=D.mo[m];if((m===11&&day>=27)||(m===0&&day<=2))o+=.15;if(DW[d]>=5)o+=.05;return Math.min(.95,o*TYPF[u.ti])}
-// tarifa publicada para la noche d de la unidad ui, vista en la fecha asOf (modelo simulado)
-function rateOf(ui,d,asOf){const u=units[ui],D=DIST[u.di],o=seasonO(u,d),lead=d-asOf;
-  const lf=lead>90?1.08:lead>60?1.04:lead>30?1:lead>14?.97:lead>7?.94:.9, yr=d>=TYSTART?TY_ADR[u.ti]*1.03:1;
-  return Math.round(TYPP[u.ti]*D.p*(.72+.6*o)*lf*yr*(1+(hsh(ui,d,1)-.5)*.1)*(1+(hsh(ui,d,Math.floor(asOf/7))-.5)*.04))}
-let RM=null; // datos por unidad y noche, se calculan al abrir la página
+function seasonO(di,ti,d){const D=DIST[di],m=DM[d],day=DD[d];let o=D.mo[m];if((m===11&&day>=24)||(m===0&&day<=6))o+=.15;if(DW[d]>=5)o+=.05;return Math.min(.95,o*TYPF[ti])}
+const leadF=l=>l>90?1.08:l>60?1.04:l>30?1:l>14?.97:l>7?.94:.9;
+function rateOf(ui,d,asOf){const u=units[ui],D=DIST[u.di],o=seasonO(u.di,u.ti,d),yr=d>=TYSTART?TY_ADR[u.ti]*1.03:1;
+  return Math.round(TYPP[u.ti]*D.p*(.72+.6*o)*leadF(d-asOf)*yr*(1+(hsh(ui,d,1)-.5)*.1)*(1+(hsh(ui,d,Math.floor(asOf/7))-.5)*.04))}
+function mktOf(di,ti,d,asOf){const D=DIST[di],o=seasonO(di,ti,d),yr=d>=TYSTART?1.02:1;return Math.round(TYPP[ti]*D.p*(.7+.6*o)*leadF(d-asOf)*yr*(1+(hsh(di*10+ti,d,5)-.5)*.12))}
+const uBase=units.map(u=>Math.round(TYPP[u.ti]*DIST[u.di].p*1.12)), uMin=uBase.map(b=>Math.round(b*.72)), uMS=units.map((u,i)=>hsh(i,3,9)<.55?2:3);
+const isoOf=d=>dt(d).toISOString().slice(0,10), fromIso=x=>{const [y,m,dd2]=x.split('-').map(Number);return idx(y,m-1,dd2)};
+let RB=null; // índices base (se calculan una vez)
+function buildRB(){
+  const H=90, LB=CUT-LYS-5, SP=H+10, nowBk=new Int32Array(NU*H).fill(-1), finBk=new Int32Array(NU*SP).fill(-1);
+  for(let i=0;i<bCi.length;i++){const u=bU[i];for(let k=0;k<bN[i];k++){const d=bCi[i]+k,q=d-CUT,ql=d-LB;
+    if(q>=0&&q<H&&act(i,CUT))nowBk[u*H+q]=i; if(ql>=0&&ql<SP&&bCa[i]>1e8)finBk[u*SP+ql]=i}}
+  const rNow=new Float64Array(NU*H);for(let u=0;u<NU;u++)for(let q=0;q<H;q++)rNow[u*H+q]=rateOf(u,CUT+q,CUT);
+  // huecos libres entre reservas más cortos que la estancia mínima
+  const gap=new Uint8Array(NU*H);
+  for(let u=0;u<NU;u++){let q=0;while(q<H){if(nowBk[u*H+q]>=0){q++;continue}let e=q;while(e<H&&nowBk[u*H+e]<0)e++;
+    const len=e-q, left=q>0&&nowBk[u*H+q-1]>=0, right=e<H&&nowBk[u*H+e]>=0;if(left&&right&&len<uMS[u])for(let z=q;z<e;z++)gap[u*H+z]=len;q=e}}
+  RB={H,LB,SP,nowBk,finBk,rNow,gap};
+}
+let RM=null; // comparación del año pasado según referencia y fechas fijas
 function buildRM(){
-  const H=90, nowBk=new Int32Array(NU*H).fill(-1), lyBk=new Int32Array(NU*H).fill(-1);
-  for(let i=0;i<bCi.length;i++){const u=bU[i];
-    for(let k=0;k<bN[i];k++){const d=bCi[i]+k, q=d-CUT, ql=d+LYS-CUT;
-      if(q>=0&&q<H&&act(i,CUT))nowBk[u*H+q]=i;
-      if(ql>=0&&ql<H&&bCa[i]>1e8)lyBk[u*H+ql]=i;}}
-  const rNow=new Float64Array(NU*H), rLY=new Float64Array(NU*H), lyAt=new Uint8Array(NU*H);
-  for(let u=0;u<NU;u++)for(let q=0;q<H;q++){const d=CUT+q, dl=d-LYS, j=u*H+q, b=lyBk[j];
-    rNow[j]=rateOf(u,d,CUT);
-    const sold=b>=0&&bCr[b]<=CUT-LYS; lyAt[j]=sold?1:0;
-    rLY[j]=sold?rateOf(u,dl,bCr[b]):rateOf(u,dl,CUT-LYS);}
-  RM={H,nowBk,lyBk,rNow,rLY,lyAt};
+  if(!RB)buildRB();
+  const {H,LB,SP,finBk}=RB, fix=new Set(S.rfix.map(fromIso)), dlq=new Int32Array(H);
+  for(let q=0;q<H;q++){const d=CUT+q;dlq[q]=fix.has(d)?fromIso((dt(d).getUTCFullYear()-1)+isoOf(d).slice(4)):d-LYS}
+  const rLY=new Float64Array(NU*H).fill(NaN), lyAt=new Uint8Array(NU*H), lyBk=new Int32Array(NU*H).fill(-1);
+  for(let u=0;u<NU;u++)for(let q=0;q<H;q++){const j=u*H+q, dl=dlq[q], b=finBk[u*SP+(dl-LB)];lyBk[j]=b;
+    const sold=b>=0&&bCr[b]<=dl-q; lyAt[j]=sold?1:0;
+    if(sold)rLY[j]=rateOf(u,dl,bCr[b]);            // tarifa de esa noche el día en que se reservó
+    else if(S.rf.ref==='snap')rLY[j]=rateOf(u,dl,dl-q); // tarifa publicada a la misma antelación (requiere histórico)
+  }
+  const mk={},mkL={};DIST.forEach((D,di)=>TYP.forEach((t,ti)=>{const a=new Float64Array(H),b=new Float64Array(H);for(let q=0;q<H;q++){a[q]=mktOf(di,ti,CUT+q,CUT);b[q]=mktOf(di,ti,dlq[q],dlq[q]-q)}mk[di+'|'+ti]=a;mkL[di+'|'+ti]=b}));
+  RM={dlq,fix,rLY,lyAt,lyBk,mk,mkL,key:S.rf.ref+'|'+S.rfix.join(',')};
 }
 const RR_DEF={rate:10,occ:10,down:10,up:8,lead:21};
-Object.assign(S,{rf:Object.assign({dist:['BCN'],bar:[],typ:[0,1,2,3,4],h:60},store.get('rf',{})),rr:Object.assign({},RR_DEF,store.get('rr',{})),rq:store.get('rq',[]),rsel:new Set()});
-if(![30,60,90].includes(S.rf.h))S.rf.h=60;if(!Array.isArray(S.rq))S.rq=[];
+const FIX_DEF=['2026-10-12','2026-11-01','2026-12-06','2026-12-08','2026-12-24','2026-12-25','2026-12-31','2027-01-01','2027-01-06'];
+Object.assign(S,{rf:Object.assign({dist:['BCN'],bar:[],typ:[0,1,2,3,4],h:60,ref:'snap',cmp:'ly',lvl:'unit'},store.get('rf',{})),rr:Object.assign({},RR_DEF,store.get('rr',{})),rq:store.get('rq',[]),rfix:store.get('rfix',FIX_DEF),rsel:new Set()});
+if(![30,60,90].includes(S.rf.h))S.rf.h=60;if(!['snap','bk'].includes(S.rf.ref))S.rf.ref='snap';if(!['ly','mk'].includes(S.rf.cmp))S.rf.cmp='ly';if(!['unit','grp'].includes(S.rf.lvl))S.rf.lvl='unit';
+if(!Array.isArray(S.rq))S.rq=[];if(!Array.isArray(S.rfix))S.rfix=FIX_DEF.slice();
 const rUnits=()=>{const out=[];units.forEach((u,i)=>{const d=DIST[u.di];if((!S.rf.dist.length||S.rf.dist.includes(d.id))&&S.rf.typ.includes(u.ti)){const bs=S.rf.bar.filter(x=>x.startsWith(d.id+'|')).map(x=>x.slice(d.id.length+1));if(!bs.length||bs.includes(u.bar))out.push(i)}});return out};
+const segBind=(sel,attr,key,cast)=>document.querySelectorAll(sel+' button').forEach(b=>{b.setAttribute('aria-pressed',cast(b.dataset[attr])===S.rf[key]);b.onclick=()=>{S.rf[key]=cast(b.dataset[attr]);store.set('rf',S.rf);S.rsel.clear();render()}});
 function buildRFilters(){
-  const save=()=>{S.rf.bar=S.rf.bar.filter(x=>S.rf.dist.includes(x.split('|')[0]));store.set('rf',S.rf);buildRFilters();render()};
+  const save=()=>{S.rf.bar=S.rf.bar.filter(x=>S.rf.dist.includes(x.split('|')[0]));store.set('rf',S.rf);S.rsel.clear();render()};
   const multi=(sel,opts,key,allLabel)=>{const g=$(sel);g.innerHTML='';
     const all=document.createElement('button');all.className='chip';all.textContent=allLabel;all.setAttribute('aria-pressed',S.rf[key].length===0);all.onclick=()=>{S.rf[key]=[];save()};g.appendChild(all);
     opts.forEach(o=>{const b=document.createElement('button');b.className='chip';b.textContent=o.name;const on=S.rf[key].includes(o.id);b.setAttribute('aria-pressed',on);b.onclick=()=>{S.rf[key]=on?S.rf[key].filter(x=>x!==o.id):S.rf[key].concat(o.id);save()};g.appendChild(b)})};
@@ -968,58 +1007,85 @@ function buildRFilters(){
   const bcs=S.rf.dist.map(cityById).filter(d=>d.barrios);$('#rg-bar').hidden=!bcs.length;
   multi('#rf-bar',bcs.flatMap(d=>d.barrios.filter(b=>units.some(u=>u.di===DIST.indexOf(d)&&u.bar===b)).map(b=>({id:d.id+'|'+b,name:(bcs.length>1?d.name+' · ':'')+b}))),'bar','Todos');
   const ft=$('#rf-typ');ft.innerHTML='';TYP.forEach((t,ti)=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',S.rf.typ.includes(ti));
-    b.onclick=()=>{if(S.rf.typ.includes(ti)){if(S.rf.typ.length===1)return;S.rf.typ=S.rf.typ.filter(x=>x!==ti)}else S.rf.typ=S.rf.typ.concat(ti);store.set('rf',S.rf);buildRFilters();render()};ft.appendChild(b)});
-  document.querySelectorAll('#rf-h button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.h===S.rf.h);b.onclick=()=>{S.rf.h=+b.dataset.h;store.set('rf',S.rf);buildRFilters();render()}});
+    b.onclick=()=>{if(S.rf.typ.includes(ti)){if(S.rf.typ.length===1)return;S.rf.typ=S.rf.typ.filter(x=>x!==ti)}else S.rf.typ=S.rf.typ.concat(ti);store.set('rf',S.rf);S.rsel.clear();render()};ft.appendChild(b)});
+  segBind('#rf-h','h','h',Number);segBind('#rf-ref','r','ref',String);segBind('#rf-cmp','c','cmp',String);segBind('#rf-lvl','l','lvl',String);
   $('#rsv-dist').textContent=S.rf.dist.length?S.rf.dist.map(x=>cityById(x).name).join(', '):'Todas';
   $('#rsv-bar').textContent=S.rf.bar.length?S.rf.bar.map(x=>x.split('|')[1]).join(', '):'Todos';
   $('#rsv-typ').textContent=S.rf.typ.length===TYP.length?'Todas':S.rf.typ.slice().sort().map(t=>TYP[t]).join(', ');
-  $('#rsv-h').textContent=S.rf.h+' días';
+  $('#rsv-h').textContent=S.rf.h+' días';$('#rsv-ref').textContent=S.rf.ref==='snap'?'Histórico':'Solo reservas';
+  // fechas fijas
+  $('#rfix').innerHTML=S.rfix.slice().sort().map(x=>{const d=fromIso(x);return '<span class="fx">'+DOWL[DW[d]]+' '+dd(d).toLowerCase()+' '+String(dt(d).getUTCFullYear()).slice(2)+'<button type="button" data-fx="'+x+'" aria-label="Quitar fecha">×</button></span>'}).join('')+
+    '<input type="date" id="rfix-new" aria-label="Nueva fecha fija"><button class="fclear" id="rfix-add" type="button">Añadir fecha</button><button class="fclear" id="rfix-reset" type="button">Restaurar</button>';
+  $('#rfix').querySelectorAll('button[data-fx]').forEach(b=>b.onclick=()=>{S.rfix=S.rfix.filter(x=>x!==b.dataset.fx);store.set('rfix',S.rfix);render()});
+  $('#rfix-add').onclick=()=>{const v=$('#rfix-new').value;if(!v||S.rfix.includes(v))return;S.rfix=S.rfix.concat(v);store.set('rfix',S.rfix);render()};
+  $('#rfix-reset').onclick=()=>{S.rfix=FIX_DEF.slice();store.set('rfix',S.rfix);render()};
 }
-[['rate','rr-rate'],['occ','rr-occ'],['down','rr-down'],['up','rr-up'],['lead','rr-lead']].forEach(([k,id])=>{const inp=$('#'+id);inp.value=S.rr[k];inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v)||v<=0)return;S.rr[k]=v;store.set('rr',S.rr);render()}});
+[['rate','rr-rate'],['occ','rr-occ'],['down','rr-down'],['up','rr-up'],['lead','rr-lead']].forEach(([k,id])=>{const inp=$('#'+id);inp.value=S.rr[k];inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v)||v<=0)return;S.rr[k]=v;store.set('rr',S.rr);S.rsel.clear();render()}});
 const DOW=['D','L','M','X','J','V','S'], DOWL=['dom','lun','mar','mié','jue','vie','sáb'];
 const dlab=d=>DOWL[DW[d]]+' '+dd(d).toLowerCase();
-// ocupación de la noche en el grupo, promediada ±3 días para que no dependa de una sola reserva
-function rGroupOcc(us,q){let n=0,l=0,c=0;for(let z=Math.max(0,q-3);z<=Math.min(RM.H-1,q+3);z++)for(const u of us){const j=u*RM.H+z;c++;if(RM.nowBk[j]>=0)n++;if(RM.lyAt[j])l++}return{o:c?n/c*100:0,ol:c?l/c*100:0}}
+const dlabY=d=>dlab(d)+' '+dt(d).getUTCFullYear();
+function rGroupOcc(us,q){let n=0,l=0,c=0;for(let z=Math.max(0,q-3);z<=Math.min(RB.H-1,q+3);z++)for(const u of us){const j=u*RB.H+z;c++;if(RB.nowBk[j]>=0)n++;if(RM.lyAt[j])l++}return{o:c?n/c*100:0,ol:c?l/c*100:0}}
+function lyBkTxt(j){const b=RM.lyBk[j];if(b<0)return'El año pasado no se vendió';return 'Reserva del '+ddy(bCr[b])+' · ADR '+nf0.format(bAdr[b])+' € · antelación '+(bCi[b]-bCr[b])+' días · '+chanOf(b)+' · '+bN[b]+' noches'}
 function rActions(us){
-  const R=S.rr, out=[], H=S.rf.h, groups={};
-  // grupo de comparación: ciudad × tipología, o la ciudad entera si la tipología tiene menos de 8 unidades
-  const cnt={};us.forEach(u=>{const k=units[u].di+'|'+units[u].ti;cnt[k]=(cnt[k]||0)+1});
+  const R=S.rr, out=[], H=S.rf.h, groups={}, cnt={};
+  us.forEach(u=>{const k=units[u].di+'|'+units[u].ti;cnt[k]=(cnt[k]||0)+1});
   us.forEach(u=>{const k0=units[u].di+'|'+units[u].ti,k=cnt[k0]>=8?k0:units[u].di+'|*';(groups[k]=groups[k]||[]).push(u)});
   for(const k in groups){const gu=groups[k];
     for(let q=0;q<H;q++){const go=rGroupOcc(gu,q), gap=go.o-go.ol;
-      for(const u of gu){const j=u*RM.H+q;if(RM.nowBk[j]>=0)continue;
-        const rn=RM.rNow[j], rl=RM.rLY[j], dr=(rn/rl-1)*100, lead=q;
-        let a=null,why='';
-        if(dr>=R.rate&&gap<=-R.occ){a='Bajar';why='Está '+nf0.format(dr)+'% más cara que el año pasado y la ocupación de esas fechas va '+nf0.format(-gap)+' pts por debajo';}
-        else if(RM.lyAt[j]&&lead<=R.lead&&dr>0&&gap<0){a='Bajar';why='El año pasado esta noche ya estaba vendida a esta antelación; hoy sigue libre, más cara ('+nf0.format(dr)+'%) y con menos ocupación';}
-        else if(dr<=-R.rate&&gap>=R.occ){a='Subir';why='Está '+nf0.format(-dr)+'% más barata que el año pasado y la ocupación de esas fechas va '+nf0.format(gap)+' pts por encima';}
-        else if(gap>=2*R.occ&&dr<=0){a='Subir';why='La ocupación de esas fechas va '+nf0.format(gap)+' pts por encima del año pasado con tarifa igual o menor';}
+      for(const u of gu){const j=u*RB.H+q;if(RB.nowBk[j]>=0)continue;
+        const rn=RB.rNow[j], rl=RM.rLY[j], mk=RM.mk[units[u].di+'|'+units[u].ti][q], hasRef=!isNaN(rl), dr=hasRef?(rn/rl-1)*100:null, dm=(rn/mk-1)*100;
+        const base={u,q,d:CUT+q,rn,rl,mk,dr,dm,gap,go,grp:units[u].di+'|'+units[u].ti};
+        if(RB.gap[j]){out.push(Object.assign({},base,{a:'Estancia',why:'Hueco de '+RB.gap[j]+' noche'+(RB.gap[j]>1?'s':'')+' entre reservas; la estancia mínima es '+uMS[u]+'. Bajarla a '+RB.gap[j]+' permite venderlo.',ms:RB.gap[j],sug:rn,score:40+(R.lead-Math.min(q,R.lead))}));continue}
+        let a=null,why='';const cmp=hasRef?dr:dm, ref=hasRef?'el año pasado':'el mercado';
+        if(cmp>=R.rate&&gap<=-R.occ){a='Bajar';why='Está '+nf0.format(cmp)+'% más cara que '+ref+' y la ocupación de esas fechas va '+nf0.format(-gap)+' pts por debajo del año pasado';}
+        else if(RM.lyAt[j]&&q<=R.lead&&dr>0&&gap<0){a='Bajar';why='El año pasado esta noche ya estaba vendida a esta antelación; hoy sigue libre, más cara ('+nf0.format(dr)+'%) y con menos ocupación';}
+        else if(cmp<=-R.rate&&gap>=R.occ){a='Subir';why='Está '+nf0.format(-cmp)+'% más barata que '+ref+' y la ocupación de esas fechas va '+nf0.format(gap)+' pts por encima del año pasado';}
+        else if(gap>=2*R.occ&&cmp<=0){a='Subir';why='La ocupación de esas fechas va '+nf0.format(gap)+' pts por encima del año pasado con tarifa igual o menor que '+ref;}
         if(!a)continue;
-        const sug=a==='Bajar'?Math.round(Math.max(rl,rn*(1-R.down/100))):Math.round(rn*(1+R.up/100));
-        out.push({u,q,d:CUT+q,rn,rl,dr,gap,go,a,why,sug,score:Math.abs(dr)+Math.abs(gap)+(RM.lyAt[j]?5:0)});}}}
+        let sug,lim=false;
+        if(a==='Bajar'){const floor=hasRef?Math.max(rl,rn*(1-R.down/100)):Math.max(mk,rn*(1-R.down/100));sug=Math.round(floor);if(sug<uMin[u]){sug=uMin[u];lim=true}if(sug>=rn)continue}
+        else sug=Math.round(rn*(1+R.up/100));
+        if(lim)why+='. Limitado por el precio mínimo ('+uMin[u]+' €)';
+        out.push(Object.assign(base,{a,why,sug,score:Math.abs(cmp)+Math.abs(gap)+(RM.lyAt[j]?5:0)}));}}}
   return out.sort((x,y)=>y.score-x.score);
 }
-function lyBkTxt(j){const b=RM.lyBk[j];if(b<0)return'No se vendió';return 'Reserva del '+ddy(bCr[b])+' · ADR '+nf0.format(bAdr[b])+' € · antelación '+(bCi[b]-bCr[b])+' días · '+chanOf(b)+' · '+bN[b]+' noches'}
+function rRanges(acts){
+  const by={};acts.forEach(a=>{const k=a.grp+'|'+a.a;(by[k]=by[k]||[]).push(a)});
+  const out=[];
+  for(const k in by){const list=by[k].sort((x,y)=>x.q-y.q);let cur=null;
+    for(const a of list){if(cur&&a.q<=cur.q1+1){cur.q1=Math.max(cur.q1,a.q);cur.items.push(a)}else{cur={grp:a.grp,a:a.a,q0:a.q,q1:a.q,items:[a]};out.push(cur)}}}
+  out.forEach(r=>{const it=r.items;r.n=it.length;r.units=new Set(it.map(x=>x.u)).size;r.dr=it.filter(x=>x.dr!=null).reduce((s2,x,_,arr)=>s2+x.dr/arr.length,0);
+    r.gap=it.reduce((s2,x)=>s2+x.gap,0)/it.length;r.pct=r.a==='Estancia'?null:Math.round(it.reduce((s2,x)=>s2+(x.sug/x.rn-1),0)/it.length*100);
+    r.score=it.reduce((s2,x)=>s2+x.score,0);const [di,ti]=r.grp.split('|');r.label=DIST[+di].name+' · '+TYP[+ti]});
+  return out.sort((x,y)=>y.score-x.score);
+}
 let rLast=[];
 function renderRates(){
-  if(!RM)buildRM();
   buildRFilters();
-  const us=rUnits(), H=S.rf.h;
+  if(!RM||RM.key!==S.rf.ref+'|'+S.rfix.join(','))buildRM();
+  const us=rUnits(), H=S.rf.h, snap=S.rf.ref==='snap';
+  $('#rstatus').innerHTML=snap
+    ?'<b>Vista con histórico de tarifas (simulado)</b><p>Así se verá cuando guardemos cada día las tarifas publicadas por unidad y noche. Ese histórico todavía no existe: hay que empezar a guardarlo ya (por ejemplo, un export diario de PriceLabs a BigQuery) para tener la comparación completa dentro de un año.</p>'
+    :'<b>Vista solo con reservas (lo disponible hoy)</b><p>Sin histórico, la tarifa del año pasado solo se conoce en las noches que se vendieron (tarifa por noche de la reserva). Las noches no vendidas aparecen como "s/r" y se comparan contra el mercado.</p>';
   // KPIs
-  let free=0,sumN=0,sumL=0,hi=0,lo=0,soldLY=0,tot=0;
-  for(const u of us)for(let q=0;q<H;q++){const j=u*RM.H+q;tot++;if(RM.nowBk[j]>=0)continue;free++;sumN+=RM.rNow[j];sumL+=RM.rLY[j];const dr=RM.rNow[j]/RM.rLY[j]-1;if(dr>=S.rr.rate/100)hi++;if(dr<=-S.rr.rate/100)lo++;if(RM.lyAt[j])soldLY++}
+  let free=0,tot=0,sN=0,sL=0,nL=0,sM=0,soldLY=0,gaps=0;
+  for(const u of us){const mkA=RM.mk[units[u].di+'|'+units[u].ti];for(let q=0;q<H;q++){const j=u*RB.H+q;tot++;if(RB.nowBk[j]>=0)continue;free++;sM+=mkA[q];if(!isNaN(RM.rLY[j])){sN+=RB.rNow[j];sL+=RM.rLY[j];nL++}if(RM.lyAt[j])soldLY++;if(RB.gap[j])gaps++}}
+  let sNall=0;for(const u of us)for(let q=0;q<H;q++){const j=u*RB.H+q;if(RB.nowBk[j]<0)sNall+=RB.rNow[j]}
   const k=(t,v,d)=>'<div class="kpi"><div class="k">'+t+'</div><div class="v">'+v+'</div><div class="d">'+d+'</div></div>';
-  const mN=free?sumN/free:0,mL=free?sumL/free:0;
-  $('#rkpis').innerHTML=k('Noches libres · '+H+' días',nf0.format(free),nf0.format(tot?free/tot*100:0)+'% de '+nf0.format(tot)+' noches disponibles')+
-    k('Tarifa ofertada hoy',nf0.format(mN)+' €','<span class="'+cl(mN-mL)+'">'+pct(mL?(mN/mL-1)*100:0)+'</span> vs año pasado ('+nf0.format(mL)+' €)')+
-    k('Más caras / más baratas',nf0.format(hi)+' / '+nf0.format(lo),'Noches libres con más de '+S.rr.rate+'% de diferencia vs año pasado')+
-    k('Vendidas el año pasado, libres hoy',nf0.format(soldLY),'El año pasado ya estaban reservadas a esta antelación');
+  const vL=nL?(sN/sL-1)*100:null, vM=free?(sNall/sM-1)*100:null;
+  $('#rkpis').innerHTML=k('Noches libres · '+H+' días',nf0.format(free),nf0.format(tot?free/tot*100:0)+'% de '+nf0.format(tot)+' noches · '+nf0.format(soldLY)+' estaban vendidas el año pasado a esta antelación')+
+    k('Tarifa hoy vs año pasado',vL==null?'—':pct(vL),'Comparables: '+nf0.format(nL)+' de '+nf0.format(free)+' noches libres ('+nf0.format(free?nL/free*100:0)+'%)')+
+    k('Tarifa hoy vs mercado',vM==null?'—':pct(vM),'Media hoy '+nf0.format(free?sNall/free:0)+' € · mercado '+nf0.format(free?sM/free:0)+' €')+
+    k('Huecos de estancia mínima',nf0.format(gaps),'Noches libres entre reservas más cortas que la estancia mínima');
   drawRChart(us,H);
   // calendario
-  const D2=[3,8,15,25],cls=v=>bad(v)?'q0':Math.abs(v)<2?'q0':v>0?(v<D2[0]?'qp1':v<D2[1]?'qp2':v<D2[2]?'qp3':v<D2[3]?'qp4':'qp5'):(-v<D2[0]?'qn1':-v<D2[1]?'qn2':-v<D2[2]?'qn3':'qn4');
-  $('#rlegend').innerHTML='<span>Diferencia de tarifa vs año pasado:</span>'+[['qn4','≤ −15%'],['qn2','−3 a −8%'],['q0','±2%'],['qp2','+3 a +8%'],['qp4','+15 a +25%'],['qp5','> +25%'],['rb','R = reservada']].map(x=>'<span><span class="sq '+x[0]+'"></span>'+x[1]+'</span>').join('');
+  const vsMk=S.rf.cmp==='mk';
+  $('#rcal-title').textContent='Calendario de tarifas · diferencia vs '+(vsMk?'mercado':'año pasado');
+  $('#rcal-expl').textContent='Cada celda es cuánto más cara (azul) o más barata (rojo) está la tarifa de hoy frente '+(vsMk?'al mercado':'a la del año pasado')+'. "R": noche reservada. "s/r": sin referencia del año pasado. Subrayado violeta: hueco más corto que la estancia mínima. Las fechas fijas llevan ★ en la cabecera.';
+  const D2=[3,8,15,25],cls=v=>bad(v)?'sr':Math.abs(v)<2?'q0':v>0?(v<D2[0]?'qp1':v<D2[1]?'qp2':v<D2[2]?'qp3':v<D2[3]?'qp4':'qp5'):(-v<D2[0]?'qn1':-v<D2[1]?'qn2':-v<D2[2]?'qn3':'qn4');
+  $('#rlegend').innerHTML='<span>Diferencia:</span>'+[['qn4','≤ −15%'],['qn2','−3 a −8%'],['q0','±2%'],['qp2','+3 a +8%'],['qp4','+15 a +25%'],['qp5','> +25%'],['rb','R reservada'],['sr','s/r sin referencia']].map(x=>'<span><span class="sq '+x[0]+'"></span>'+x[1]+'</span>').join('');
   let h='<thead><tr><th class="rh">Ciudad / tipología / unidad</th>';
-  for(let q=0;q<H;q++){const d=CUT+q;h+='<th class="'+(DW[d]===5||DW[d]===6?'we':'')+'">'+DOW[DW[d]]+'<br>'+String(DD[d]).padStart(2,'0')+'<br>'+MES[DM[d]]+'</th>'}
+  for(let q=0;q<H;q++){const d=CUT+q,fx=RM.fix.has(d);h+='<th class="'+(DW[d]===5||DW[d]===6?'we':'')+'" title="'+(fx?'Fecha fija: se compara con '+dlabY(RM.dlq[q]):'Se compara con '+dlabY(RM.dlq[q]))+'">'+DOW[DW[d]]+(fx?' ★':'')+'<br>'+String(DD[d]).padStart(2,'0')+'<br>'+MES[DM[d]]+'</th>'}
   h+='</tr></thead><tbody>';
   const rows=[];
   DIST.forEach((dst,di)=>{const du=us.filter(i=>units[i].di===di);if(!du.length)return;rows.push({cls:'l0',depth:0,label:dst.name,us:du});
@@ -1027,44 +1093,57 @@ function renderRates(){
       rows.push({cls:'l1',depth:0,label:TYP[ti],count:tu.length,key,us:tu});
       if(S.open.has(key))tu.forEach(i=>rows.push({cls:'l2',depth:1,label:units[i].name,us:[i],unit:i}))})});
   rows.forEach(r=>{h+='<tr class="'+r.cls+'">'+rowHead(r);
-    for(let q=0;q<H;q++){const d=CUT+q,head='<b>'+esc(r.label)+'</b> · '+dlab(d)+' · antelación '+q+' días';
-      if(r.unit!=null){const j=r.unit*RM.H+q;
-        if(RM.nowBk[j]>=0){const b=RM.nowBk[j];h+='<td class="c rb" data-tip="'+head+'<br><b>Reservada</b>: ADR '+nf0.format(bAdr[b])+' € · '+chanOf(b)+' · antelación '+(bCi[b]-bCr[b])+' días<br>Año pasado: '+lyBkTxt(j)+'">R</td>';continue}
-        const dr=(RM.rNow[j]/RM.rLY[j]-1)*100;
-        h+='<td class="c '+cls(dr)+'" data-tip="'+head+'<br><b>Tarifa ofertada hoy: '+nf0.format(RM.rNow[j])+' €</b><br>Año pasado ('+dlab(d-LYS)+' '+dt(d-LYS).getUTCFullYear()+'): '+nf0.format(RM.rLY[j])+' € ('+(dr>=0?'+':'−')+nf0.format(Math.abs(dr))+'%)'+(RM.lyAt[j]?' · tarifa del día en que se reservó':' · tarifa publicada a la misma antelación')+'<br>'+lyBkTxt(j)+'">'+(dr>=0?'+':'−')+nf0.format(Math.abs(dr))+'</td>';}
-      else{let n=0,sn=0,sl=0,bk=0;for(const u of r.us){const j=u*RM.H+q;if(RM.nowBk[j]>=0){bk++;continue}n++;sn+=RM.rNow[j];sl+=RM.rLY[j]}
-        const go=rGroupOcc(r.us,q);
+    for(let q=0;q<H;q++){const d=CUT+q,head='<b>'+esc(r.label)+'</b> · '+dlab(d)+' · antelación '+q+' días<br>Se compara con '+dlabY(RM.dlq[q])+(RM.fix.has(d)?' (fecha fija)':' (mismo día de la semana)');
+      if(r.unit!=null){const u=r.unit,j=u*RB.H+q,mk=RM.mk[units[u].di+'|'+units[u].ti][q];
+        if(RB.nowBk[j]>=0){const b=RB.nowBk[j];h+='<td class="c rb" data-tip="'+head+'<br><b>Reservada</b>: ADR '+nf0.format(bAdr[b])+' € · '+chanOf(b)+' · antelación '+(bCi[b]-bCr[b])+' días<br>Año pasado: '+lyBkTxt(j)+'">R</td>';continue}
+        const rl=RM.rLY[j], dr=isNaN(rl)?null:(RB.rNow[j]/rl-1)*100, dm=(RB.rNow[j]/mk-1)*100, v=vsMk?dm:dr, g=RB.gap[j];
+        const lyTxt=isNaN(rl)?'Sin referencia del año pasado (no se vendió y no hay histórico)':nf0.format(rl)+' € ('+(dr>=0?'+':'−')+nf0.format(Math.abs(dr))+'%) · '+(RM.lyAt[j]?'tarifa del día en que se reservó':'tarifa publicada a la misma antelación');
+        h+='<td class="c '+cls(v)+(g?' gp':'')+'" data-tip="'+head+'<br><b>Tarifa ofertada hoy: '+nf0.format(RB.rNow[j])+' €</b> · mínimo '+uMin[u]+' € · base '+uBase[u]+' € · estancia mín. '+uMS[u]+'<br>Año pasado: '+lyTxt+'<br>Mercado hoy: '+nf0.format(mk)+' € ('+(dm>=0?'+':'−')+nf0.format(Math.abs(dm))+'%)<br>'+lyBkTxt(j)+(g?'<br><b>Hueco de '+g+' noche'+(g>1?'s':'')+'</b> más corto que la estancia mínima':'')+'">'+(bad(v)?'s/r':(v>=0?'+':'−')+nf0.format(Math.abs(v)))+'</td>';}
+      else{let n=0,sn=0,sl=0,nl=0,sm=0;for(const u of r.us){const j=u*RB.H+q;if(RB.nowBk[j]>=0)continue;n++;sn+=RB.rNow[j];sm+=RM.mk[units[u].di+'|'+units[u].ti][q];if(!isNaN(RM.rLY[j])){sl+=RM.rLY[j];nl++}}
         if(!n){h+='<td class="c rb" data-tip="'+head+'<br>Todas las unidades reservadas">R</td>';continue}
-        const dr=(sn/sl-1)*100;
-        h+='<td class="c '+cls(dr)+'" data-tip="'+head+'<br><b>Tarifa media hoy: '+nf0.format(sn/n)+' €</b> vs año pasado '+nf0.format(sl/n)+' € ('+(dr>=0?'+':'−')+nf0.format(Math.abs(dr))+'%)<br>Noches libres: '+n+' de '+r.us.length+'<br>Ocupación de la noche: hoy '+nf0.format(go.o)+'% · año pasado a esta antelación '+nf0.format(go.ol)+'%">'+(dr>=0?'+':'−')+nf0.format(Math.abs(dr))+'</td>';}}
+        let sn2=0;for(const u of r.us){const j=u*RB.H+q;if(RB.nowBk[j]<0&&!isNaN(RM.rLY[j]))sn2+=RB.rNow[j]}
+        const dr=nl?(sn2/sl-1)*100:null, dm=(sn/sm-1)*100, v=vsMk?dm:dr, go=rGroupOcc(r.us,q);
+        h+='<td class="c '+cls(v)+'" data-tip="'+head+'<br><b>Tarifa media hoy: '+nf0.format(sn/n)+' €</b> · mercado '+nf0.format(sm/n)+' € ('+(dm>=0?'+':'−')+nf0.format(Math.abs(dm))+'%)<br>Año pasado: '+(nl?nf0.format(sl/nl)+' € en '+nl+' noches comparables ('+(dr>=0?'+':'−')+nf0.format(Math.abs(dr))+'%)':'sin referencia')+'<br>Noches libres: '+n+' de '+r.us.length+'<br>Ocupación de esas fechas: hoy '+nf0.format(go.o)+'% · año pasado a esta antelación '+nf0.format(go.ol)+'%">'+(bad(v)?'s/r':(v>=0?'+':'−')+nf0.format(Math.abs(v)))+'</td>';}}
     h+='</tr>'});
   $('#rheat').innerHTML=h+'</tbody>';
   // acciones
-  const acts=rActions(us);rLast=acts.slice(0,60);
-  const nB=acts.filter(a=>a.a==='Bajar').length,nS=acts.length-nB;
-  $('#ract-title').textContent='Acciones sugeridas · '+nB+' para bajar · '+nS+' para subir';
-  $('#rr-expl').textContent='Bajar: tarifa '+S.rr.rate+'% o más sobre el año pasado y ocupación '+S.rr.occ+' pts o más por debajo; o el año pasado ya estaba vendida, faltan '+S.rr.lead+' días o menos, y hoy está más cara y con menos ocupación. Subir: tarifa '+S.rr.rate+'% o más bajo el año pasado y ocupación '+S.rr.occ+' pts o más por encima; o ocupación '+(2*S.rr.occ)+' pts o más por encima con tarifa igual o menor. La ocupación es la del grupo (ciudad y tipología) en ±3 días. Se muestran las 60 más relevantes.';
-  const keyOf=a=>a.u+'|'+a.d;
-  let t='<thead><tr><th></th><th>Unidad</th><th>Noche</th><th class="n">Antelación</th><th class="n">Tarifa hoy</th><th class="n">Año pasado</th><th class="n">Dif.</th><th class="n">Ocup. noche hoy / AP</th><th>Reserva del año pasado</th><th>Acción</th><th class="n">Nueva tarifa</th><th>Motivo</th></tr></thead><tbody>';
-  t+=rLast.length?rLast.map((a,i)=>{const j=a.u*RM.H+a.q,kk=keyOf(a);return '<tr><td><input type="checkbox" data-ri="'+i+'" aria-label="Seleccionar" '+(S.rsel.has(kk)?'checked':'')+'></td><td>'+esc(units[a.u].name)+'</td><td>'+dlab(a.d)+'</td><td class="n">'+a.q+' d</td><td class="n">'+nf0.format(a.rn)+' €</td><td class="n">'+nf0.format(a.rl)+' €</td><td class="n '+(a.dr>=0?'up':'dn')+'">'+(a.dr>=0?'+':'−')+nf0.format(Math.abs(a.dr))+'%</td><td class="n">'+nf0.format(a.go.o)+'% / '+nf0.format(a.go.ol)+'%</td><td>'+(RM.lyBk[j]>=0?'ADR '+nf0.format(bAdr[RM.lyBk[j]])+' € · '+(bCi[RM.lyBk[j]]-bCr[RM.lyBk[j]])+' d · '+chanOf(RM.lyBk[j]):'No se vendió')+'</td><td><span class="act '+(a.a==='Bajar'?'dn':'up')+'">'+a.a+'</span></td><td class="n"><input class="nr" type="number" data-ri="'+i+'" value="'+a.sug+'" aria-label="Nueva tarifa"></td><td class="why">'+a.why+'</td></tr>'}).join(''):'<tr><td colspan="12">No hay acciones con estas reglas y filtros.</td></tr>';
+  const acts=rActions(us), nB=acts.filter(a=>a.a==='Bajar').length, nS=acts.filter(a=>a.a==='Subir').length, nE=acts.length-nB-nS;
+  $('#ract-title').textContent='Acciones sugeridas · '+nB+' bajar · '+nS+' subir · '+nE+' estancia mínima';
+  $('#rr-expl').textContent='Bajar: tarifa '+S.rr.rate+'% o más sobre el año pasado (o el mercado si no hay referencia) y ocupación '+S.rr.occ+' pts o más por debajo del año pasado; o el año pasado ya estaba vendida, faltan '+S.rr.lead+' días o menos y hoy está más cara y con menos ocupación. Nunca por debajo del precio mínimo. Subir: tarifa '+S.rr.rate+'% o más por debajo y ocupación '+S.rr.occ+' pts o más por encima; o ocupación '+(2*S.rr.occ)+' pts o más por encima con tarifa igual o menor. Estancia mínima: huecos entre reservas más cortos que la estancia mínima. Ocupación del grupo (ciudad y tipología) en ±3 días.';
+  const actTag=a=>'<span class="act '+(a==='Bajar'?'dn':a==='Subir'?'up':'ms')+'">'+(a==='Estancia'?'Estancia mín.':a)+'</span>';
+  let t;
+  if(S.rf.lvl==='unit'){
+    rLast=acts.slice(0,60).map(a=>Object.assign(a,{key:'u|'+a.u+'|'+a.d}));
+    t='<thead><tr><th></th><th>Unidad</th><th>Noche</th><th class="n">Antel.</th><th class="n">Hoy</th><th class="n">Año pasado</th><th class="n">Mercado</th><th class="n">Mín / base</th><th class="n">Ocup. hoy / AP</th><th>Reserva del año pasado</th><th>Acción</th><th class="n">Nuevo valor</th><th>Motivo</th></tr></thead><tbody>';
+    t+=rLast.length?rLast.map((a,i)=>{const j=a.u*RB.H+a.q,b=RM.lyBk[j];return '<tr><td><input type="checkbox" data-ri="'+i+'" aria-label="Seleccionar" '+(S.rsel.has(a.key)?'checked':'')+'></td><td>'+esc(units[a.u].name)+'</td><td>'+dlab(a.d)+(RM.fix.has(a.d)?' ★':'')+'</td><td class="n">'+a.q+' d</td><td class="n">'+nf0.format(a.rn)+' €</td><td class="n">'+(isNaN(a.rl)?'s/r':nf0.format(a.rl)+' € <span class="'+(a.dr>=0?'up':'dn')+'">'+(a.dr>=0?'+':'−')+nf0.format(Math.abs(a.dr))+'%</span>')+'</td><td class="n">'+nf0.format(a.mk)+' €</td><td class="n">'+uMin[a.u]+' / '+uBase[a.u]+' €</td><td class="n">'+nf0.format(a.go.o)+'% / '+nf0.format(a.go.ol)+'%</td><td>'+(b>=0?'ADR '+nf0.format(bAdr[b])+' € · '+(bCi[b]-bCr[b])+' d · '+chanOf(b):'No se vendió')+'</td><td>'+actTag(a.a)+'</td><td class="n">'+(a.a==='Estancia'?uMS[a.u]+' → <input class="nr" type="number" min="1" max="7" data-ri="'+i+'" value="'+a.ms+'" aria-label="Nueva estancia mínima"> n':'<input class="nr" type="number" data-ri="'+i+'" value="'+a.sug+'" aria-label="Nueva tarifa"> €')+'</td><td class="why">'+a.why+'</td></tr>'}).join(''):'<tr><td colspan="13">No hay acciones con estas reglas y filtros.</td></tr>';
+  }else{
+    rLast=rRanges(acts).slice(0,60).map(r=>Object.assign(r,{key:'g|'+r.grp+'|'+r.a+'|'+r.q0}));
+    t='<thead><tr><th></th><th>Grupo</th><th>Fechas</th><th class="n">Noches · unidades</th><th class="n">Dif. vs AP</th><th class="n">Ocup. vs AP</th><th>Acción</th><th class="n">Ajuste</th><th>Motivo</th></tr></thead><tbody>';
+    t+=rLast.length?rLast.map((r,i)=>'<tr><td><input type="checkbox" data-ri="'+i+'" aria-label="Seleccionar" '+(S.rsel.has(r.key)?'checked':'')+'></td><td>'+r.label+'</td><td>'+dlab(CUT+r.q0)+(r.q1>r.q0?' – '+dlab(CUT+r.q1):'')+'</td><td class="n">'+r.n+' · '+r.units+'</td><td class="n">'+(r.items.some(x=>x.dr!=null)?pct(r.dr):'s/r')+'</td><td class="n">'+(r.gap>=0?'+':'−')+nf0.format(Math.abs(r.gap))+' pts</td><td>'+actTag(r.a)+'</td><td class="n">'+(r.a==='Estancia'?'Bajar estancia mín.':'<input class="nr" type="number" data-ri="'+i+'" value="'+r.pct+'" aria-label="Ajuste %"> %')+'</td><td class="why">'+r.items[0].why+(r.n>1?' (y '+(r.n-1)+' más)':'')+'</td></tr>').join(''):'<tr><td colspan="9">No hay acciones con estas reglas y filtros.</td></tr>';
+  }
   $('#ractions').innerHTML=t+'</tbody>';
   const upd=()=>{const n=S.rsel.size;$('#ra-count').textContent=n+' seleccionada'+(n===1?'':'s');$('#ra-add').disabled=!n};
-  $('#ractions').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.onchange=()=>{const kk=keyOf(rLast[+cb.dataset.ri]);cb.checked?S.rsel.add(kk):S.rsel.delete(kk);upd()});
-  $('#ractions').querySelectorAll('input.nr').forEach(inp=>inp.oninput=()=>{const v=parseFloat(inp.value);if(!isNaN(v)&&v>0)rLast[+inp.dataset.ri].sug=Math.round(v)});
+  $('#ractions').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.onchange=()=>{const kk=rLast[+cb.dataset.ri].key;cb.checked?S.rsel.add(kk):S.rsel.delete(kk);upd()});
+  $('#ractions').querySelectorAll('input.nr').forEach(inp=>inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;const r=rLast[+inp.dataset.ri];if(S.rf.lvl==='grp')r.pct=Math.round(v);else if(r.a==='Estancia')r.ms=Math.max(1,Math.round(v));else if(v>0)r.sug=Math.round(Math.max(uMin[r.u],v))});
   upd();renderQueue();
 }
-$('#ra-all').onclick=()=>{rLast.forEach(a=>S.rsel.add(a.u+'|'+a.d));render()};
-$('#ra-add').onclick=()=>{const sel=rLast.filter(a=>S.rsel.has(a.u+'|'+a.d));
-  sel.forEach(a=>{const e={unit:units[a.u].name,city:DIST[units[a.u].di].name,date:dt(a.d).toISOString().slice(0,10),from:a.rn,to:a.sug,action:a.a};S.rq=S.rq.filter(x=>!(x.unit===e.unit&&x.date===e.date));S.rq.push(e)});
+$('#ra-all').onclick=()=>{rLast.forEach(a=>S.rsel.add(a.key));render()};
+$('#ra-add').onclick=()=>{const sel=rLast.filter(a=>S.rsel.has(a.key));
+  sel.forEach(a=>{let e;
+    if(S.rf.lvl==='unit'){const u=units[a.u];e={level:'Unidad',name:u.name,city:DIST[u.di].name,from:isoOf(a.d),to:isoOf(a.d),cur:a.rn,nw:a.a==='Estancia'?null:a.sug,pct:a.a==='Estancia'?null:Math.round((a.sug/a.rn-1)*100),ms:a.a==='Estancia'?a.ms:null,action:a.a}}
+    else{const [di]=a.grp.split('|');e={level:'Grupo',name:a.label,city:DIST[+di].name,from:isoOf(CUT+a.q0),to:isoOf(CUT+a.q1),cur:null,nw:null,pct:a.a==='Estancia'?null:a.pct,ms:a.a==='Estancia'?1:null,action:a.a}}
+    S.rq=S.rq.filter(x=>!(x.level===e.level&&x.name===e.name&&x.from===e.from&&x.action===e.action));S.rq.push(e)});
   S.rsel.clear();store.set('rq',S.rq);render();$('#rq-msg').textContent=sel.length+' cambio'+(sel.length===1?'':'s')+' añadido'+(sel.length===1?'':'s')+' a la cola.'};
 function renderQueue(){
+  S.rq=S.rq.filter(e=>e&&e.level);
   $('#rq-title').textContent='Cola de cambios ('+S.rq.length+')';
-  $('#rqueue').innerHTML='<thead><tr><th>Unidad</th><th>Ciudad</th><th>Fecha</th><th class="n">Tarifa actual</th><th class="n">Nueva tarifa</th><th>Acción</th><th></th></tr></thead><tbody>'+
-    (S.rq.length?S.rq.map((e,i)=>'<tr><td>'+esc(e.unit)+'</td><td>'+esc(e.city)+'</td><td>'+e.date+'</td><td class="n">'+nf0.format(e.from)+' €</td><td class="n">'+nf0.format(e.to)+' €</td><td><span class="act '+(e.action==='Bajar'?'dn':'up')+'">'+e.action+'</span></td><td><button class="fclear" data-qi="'+i+'" type="button">Quitar</button></td></tr>').join(''):'<tr><td colspan="7">La cola está vacía. Selecciona acciones arriba y pulsa "Añadir a la cola de cambios".</td></tr>')+'</tbody>';
+  const actTag=a=>'<span class="act '+(a==='Bajar'?'dn':a==='Subir'?'up':'ms')+'">'+(a==='Estancia'?'Estancia mín.':a)+'</span>';
+  $('#rqueue').innerHTML='<thead><tr><th>Nivel</th><th>Unidad / grupo</th><th>Ciudad</th><th>Desde</th><th>Hasta</th><th class="n">Tarifa actual</th><th class="n">Nueva tarifa</th><th class="n">Ajuste</th><th class="n">Estancia mín.</th><th>Acción</th><th></th></tr></thead><tbody>'+
+    (S.rq.length?S.rq.map((e,i)=>'<tr><td>'+e.level+'</td><td>'+esc(e.name)+'</td><td>'+esc(e.city)+'</td><td>'+e.from+'</td><td>'+e.to+'</td><td class="n">'+(e.cur==null?'—':nf0.format(e.cur)+' €')+'</td><td class="n">'+(e.nw==null?'—':nf0.format(e.nw)+' €')+'</td><td class="n">'+(e.pct==null?'—':(e.pct>=0?'+':'')+e.pct+'%')+'</td><td class="n">'+(e.ms==null?'—':e.ms)+'</td><td>'+actTag(e.action)+'</td><td><button class="fclear" data-qi="'+i+'" type="button">Quitar</button></td></tr>').join(''):'<tr><td colspan="11">La cola está vacía. Selecciona acciones arriba y pulsa "Añadir a la cola de cambios".</td></tr>')+'</tbody>';
   $('#rqueue').querySelectorAll('button[data-qi]').forEach(b=>b.onclick=()=>{S.rq.splice(+b.dataset.qi,1);store.set('rq',S.rq);renderQueue()});
 }
 $('#rq-clear').onclick=()=>{S.rq=[];store.set('rq',S.rq);renderQueue();$('#rq-msg').textContent='Cola vaciada.'};
-$('#rq-copy').onclick=()=>{const csv='unidad,ciudad,fecha,tarifa_actual,tarifa_nueva,accion\n'+S.rq.map(e=>['"'+e.unit.replace(/"/g,'""')+'"',e.city,e.date,e.from,e.to,e.action].join(',')).join('\n');
+$('#rq-copy').onclick=()=>{const q2=v=>v==null?'':v;const csv='nivel,unidad_o_grupo,ciudad,fecha_desde,fecha_hasta,tarifa_actual,tarifa_nueva,ajuste_pct,estancia_minima,accion\n'+S.rq.map(e=>[e.level,'"'+String(e.name).replace(/"/g,'""')+'"',e.city,e.from,e.to,q2(e.cur),q2(e.nw),q2(e.pct),q2(e.ms),e.action].join(',')).join('\n');
   const done=()=>$('#rq-msg').textContent='CSV copiado ('+S.rq.length+' filas).';
   try{navigator.clipboard.writeText(csv).then(done,()=>{fallbackCopy(csv);done()})}catch(e){fallbackCopy(csv);done()}};
 function fallbackCopy(txt){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}
@@ -1072,22 +1151,24 @@ let rLastChart=null;
 function drawRChart(us,H){
   rLastChart=[us,H];
   const box=$('#rchart'),W=Math.max(320,box.clientWidth||800),narrow=W<560,Hh=narrow?240:300,mg={l:narrow?46:58,r:14,t:14,b:30};
-  const now=[],ly=[],cnt=[];
-  for(let q=0;q<H;q++){let n=0,a=0,b=0;for(const u of us){const j=u*RM.H+q;if(RM.nowBk[j]>=0)continue;n++;a+=RM.rNow[j];b+=RM.rLY[j]}now.push(n?a/n:null);ly.push(n?b/n:null);cnt.push(n)}
-  const vals=now.concat(ly).filter(v=>v!=null);if(!vals.length){box.innerHTML='<p class="note">No hay noches libres en la selección.</p>';return}
+  const now=[],ly=[],mk=[],cnt=[],cmp=[];
+  for(let q=0;q<H;q++){let n=0,a=0,b=0,nl=0,a2=0,m=0;for(const u of us){const j=u*RB.H+q;if(RB.nowBk[j]>=0)continue;n++;a+=RB.rNow[j];m+=RM.mk[units[u].di+'|'+units[u].ti][q];if(!isNaN(RM.rLY[j])){nl++;b+=RM.rLY[j];a2+=RB.rNow[j]}}
+    now.push(n?a/n:null);ly.push(nl?b/nl:null);mk.push(n?m/n:null);cnt.push(n);cmp.push(nl)}
+  const vals=now.concat(ly,mk).filter(v=>v!=null);if(!vals.length){box.innerHTML='<p class="note">No hay noches libres en la selección.</p>';return}
   const R=niceRange(Math.min(...vals)*.95,Math.max(...vals)),lo=R.lo,top=R.top;
-  const X=q=>mg.l+q/(H-1)*(W-mg.l-mg.r),Y=v=>mg.t+(1-(v-lo)/(top-lo))*(Hh-mg.t-mg.b);
+  const X=q=>mg.l+q/Math.max(1,H-1)*(W-mg.l-mg.r),Y=v=>mg.t+(1-(v-lo)/(top-lo))*(Hh-mg.t-mg.b);
   let g='';
   for(let v=lo;v<=top+1e-9;v+=R.step)g+='<line x1="'+mg.l+'" x2="'+(W-mg.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(mg.l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+nf0.format(v)+' €</text>';
-  for(let q=0;q<H;q++){const d=CUT+q;if(DW[d]===1&&(q%7===0||H<=30||true)){if(H>45&&Math.floor(q/7)%2)continue;g+='<text x="'+X(q)+'" y="'+(Hh-mg.b+16)+'" text-anchor="middle">'+String(DD[d]).padStart(2,'0')+' '+MES[DM[d]]+'</text>'}}
+  let wk=0;for(let q=0;q<H;q++){const d=CUT+q;if(DW[d]===1){if(H<=45||wk%2===0)g+='<text x="'+X(q)+'" y="'+(Hh-mg.b+16)+'" text-anchor="middle">'+String(DD[d]).padStart(2,'0')+' '+MES[DM[d]]+'</text>';wk++}
+    if(RM.fix.has(d))g+='<line x1="'+X(q)+'" x2="'+X(q)+'" y1="'+mg.t+'" y2="'+(Hh-mg.b)+'" stroke="var(--line)" stroke-dasharray="2 3"/>'}
   const path=a=>{let d='',pen=false;a.forEach((v,q)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(q).toFixed(1)+' '+Y(v).toFixed(1);pen=true});return d};
-  g+='<path d="'+path(ly)+'" fill="none" stroke="var(--s2)" stroke-width="2"/><path d="'+path(now)+'" fill="none" stroke="var(--s1)" stroke-width="2.5"/>';
+  g+='<path d="'+path(mk)+'" fill="none" stroke="var(--s3)" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round"/><path d="'+path(ly)+'" fill="none" stroke="var(--s2)" stroke-width="2"/><path d="'+path(now)+'" fill="none" stroke="var(--s1)" stroke-width="2.5"/>';
   g+='<line id="rxh" y1="'+mg.t+'" y2="'+(Hh-mg.b)+'" stroke="var(--ink-2)" visibility="hidden"/><rect id="rhit" x="'+mg.l+'" y="'+mg.t+'" width="'+(W-mg.l-mg.r)+'" height="'+(Hh-mg.t-mg.b)+'" fill="transparent"/>';
-  box.innerHTML='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Tarifa ofertada por noche, hoy vs año pasado">'+g+'</svg>';
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Tarifa ofertada por noche: hoy, año pasado y mercado">'+g+'</svg>';
   const svg=box.querySelector('svg'),xh=svg.querySelector('#rxh');
   svg.querySelector('#rhit').addEventListener('mousemove',e=>{const r=svg.getBoundingClientRect(),sx=(e.clientX-r.left)*W/r.width,q=Math.max(0,Math.min(H-1,Math.round((sx-mg.l)/(W-mg.l-mg.r)*(H-1))));
     xh.setAttribute('x1',X(q));xh.setAttribute('x2',X(q));xh.setAttribute('visibility','visible');const d=CUT+q;
-    showTip('<b>'+dlab(d)+'</b> · antelación '+q+' días<br><span style="color:var(--s1)">●</span> Hoy: '+(now[q]==null?'—':nf0.format(now[q])+' €')+'<br><span style="color:var(--s2)">●</span> Año pasado: '+(ly[q]==null?'—':nf0.format(ly[q])+' €')+'<br>Noches libres: '+cnt[q]+' de '+us.length,e.clientX,e.clientY)});
+    showTip('<b>'+dlab(d)+'</b> · antelación '+q+' días'+(RM.fix.has(d)?' · fecha fija':'')+'<br>Se compara con '+dlabY(RM.dlq[q])+'<br><span style="color:var(--s1)">●</span> Hoy: '+(now[q]==null?'—':nf0.format(now[q])+' €')+'<br><span style="color:var(--s2)">●</span> Año pasado: '+(ly[q]==null?'sin referencia':nf0.format(ly[q])+' € ('+cmp[q]+' noches comparables)')+'<br><span style="color:var(--s3)">●</span> Mercado: '+(mk[q]==null?'—':nf0.format(mk[q])+' €')+'<br>Noches libres: '+cnt[q]+' de '+us.length,e.clientX,e.clientY)});
   svg.querySelector('#rhit').addEventListener('mouseleave',()=>{tip.hidden=true;xh.setAttribute('visibility','hidden')});
 }
 new ResizeObserver(()=>{if(rLastChart&&S.page==='rates')drawRChart(...rLastChart)}).observe($('#rchart'));
