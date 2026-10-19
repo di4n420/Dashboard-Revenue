@@ -17,6 +17,8 @@ st.markdown(
       header[data-testid="stHeader"] {display: none;}
       footer {visibility: hidden;}
       iframe {display: block;}
+      .stApp {background: #F6EFE1;}
+      @media (prefers-color-scheme: dark) {.stApp {background: #111513;}}
     </style>
     """,
     unsafe_allow_html=True,
@@ -39,7 +41,25 @@ pagina = f"""<!doctype html>
 </head>
 <body>
 {cuerpo}
+<script>
+  // Ajusta la altura del marco de Streamlit al contenido, para que no haya doble scroll
+  function avisarAltura() {{
+    const alto = document.body.scrollHeight;
+    try {{
+      const marco = window.frameElement;
+      marco.style.height = alto + "px";
+      marco.setAttribute("height", alto);
+      if (marco.parentElement) marco.parentElement.style.height = "auto";
+    }} catch (e) {{
+      window.parent.postMessage({{isStreamlitMessage: true, type: "streamlit:setFrameHeight", height: alto}}, "*");
+    }}
+  }}
+  new ResizeObserver(avisarAltura).observe(document.body);
+  document.addEventListener("click", () => setTimeout(avisarAltura, 60));
+  window.addEventListener("load", avisarAltura);
+  avisarAltura();
+</script>
 </body>
 </html>"""
 
-components.html(pagina, height=2600, scrolling=True)
+components.html(pagina, height=1800, scrolling=False)
