@@ -131,13 +131,27 @@ td.gp{box-shadow:inset 0 -3px 0 var(--s3)}
 .mixrows .tot{text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums;font-size:12.5px}
 @media (max-width:640px){.mixrows{grid-template-columns:90px minmax(0,1fr)}.mixrows .tot{display:none}}
 .chdot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:middle}
-.pubars{display:grid;grid-template-columns:130px minmax(0,1fr) 110px 120px;gap:8px 12px;align-items:center;font-size:13px}
+.pubars{display:grid;grid-template-columns:170px minmax(0,1fr) 110px 130px;gap:8px 12px;align-items:center;font-size:13px}
 .pubars .h{font-family:var(--display);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
 .pubars .bar{position:relative;height:16px;background:var(--surface-2)}
 .pubars .bar i{position:absolute;top:0;bottom:0;border-radius:2px}
 .pubars .bar b{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
 .pubars .n{text-align:right;font-variant-numeric:tabular-nums}
-@media (max-width:640px){.pubars{grid-template-columns:90px minmax(0,1fr) 80px}.pubars .ly{display:none}}
+@media (max-width:640px){.pubars{grid-template-columns:120px minmax(0,1fr) 90px}.pubars .nb{display:none}}
+.pubars .det{grid-column:1/-1;border-left:3px solid var(--line);margin:0 0 8px 6px;overflow-x:auto}
+.pubars .det table{width:100%}
+.pies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:900px){.pies{grid-template-columns:minmax(0,1fr)}}
+.pie{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pie h4{margin:0 0 6px;font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);width:100%}
+.pie svg{width:170px;height:170px;flex:none}
+.pie ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:220px;flex:1}
+.pie li{display:grid;grid-template-columns:12px minmax(90px,1fr) 44px 66px;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.pie li>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pie li .pv,.pie li .gv{text-align:right}
+.pie li .sw2{width:12px;height:12px;border-radius:2px}
+.pie li .pv{font-weight:700}.pie li .gv{color:var(--ink-2);font-size:12px}
+:root{--t1:#9ec5f4;--t2:#5598e7;--t3:#2a78d6;--t4:#1c5cab;--t5:#0d366b;--g1:#2D6B5A;--g2:#4A8C78;--g3:#7fb5a3;--g4:#b5d6ca;--g5:#d9ebe4;--g6:#9aa39f}
 .comm{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
 .comm label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);font-family:var(--display);font-weight:600}
 .comm input{width:76px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
@@ -420,13 +434,20 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
       <div class="tscroll"><table class="grid" id="chtable"></table></div>
       <div class="body"><p class="note" id="chnote"></p></div>
     </div>
-    <div class="card" id="c-chpu">
-      <div class="band"><span id="chpu-title">Pick-up por canal</span><small>GBV que entró en la ventana elegida, neto de cancelaciones</small></div>
-      <div class="body"><div class="pubars" id="chpu"></div></div>
-    </div>
     <div class="card" id="c-chmon">
       <div class="band"><span>Mix por mes de estancia</span><small>Participación de cada canal en el GBV en cartera</small></div>
       <div class="body"><div class="mixrows" id="chmon"></div></div>
+    </div>
+    <div class="card" id="c-chpie">
+      <div class="band"><span id="chpie-title">Composición del GBV</span><small>Proporción del GBV en cartera del periodo</small></div>
+      <div class="body" style="display:flex;flex-direction:column;gap:14px">
+        <div class="hrow"><div class="fg"><span class="fl">Canal</span><div class="seg" id="ch-pie-ch"></div></div></div>
+        <div class="pies"><div class="pie" id="pie-typ"></div><div class="pie" id="pie-loc"></div></div>
+      </div>
+    </div>
+    <div class="card" id="c-chpu">
+      <div class="band"><span id="chpu-title">Pick-up por canal</span><small>Clic en un canal para ver las reservas que entraron</small></div>
+      <div class="body"><div class="pubars" id="chpu"></div></div>
     </div>
     <div class="card" id="c-chcom">
       <div class="band"><span>Comisiones por canal (%)</span><small>Supuestos editables; con datos reales vendrán de la PMS</small></div>
@@ -1354,7 +1375,7 @@ new ResizeObserver(()=>{if(rLastChart&&S.page==='alerts'&&S.atab==='rates')drawR
 // Modelo: el canal de cada reserva y las comisiones son simulados. Con datos reales: canal y comisión desde la PMS.
 const CH_NAMES=CHN.map(c=>c[0]);
 const COMM_DEF={'Airbnb':15.5,'Booking.com':17,'Directo':2,'Expedia':18,'Vrbo':8};
-S.comm=Object.assign({},COMM_DEF,store.get('comm',{}));S.chper=store.get('chper','n90');
+S.comm=Object.assign({},COMM_DEF,store.get('comm',{}));S.chper=store.get('chper','n90');S.chpie=store.get('chpie','ALL');
 const chColor=c=>'var(--ch'+(CH_NAMES.indexOf(c)+1)+')';
 const bChan=new Array(bCi.length);for(let i=0;i<bCi.length;i++)bChan[i]=chanOf(i);
 function chPeriod(){const k=S.chper;if(k==='n30'||k==='n90'){const n=k==='n30'?30:90;return{a:CUT,b:CUT+n,la:CUT-LYS,lb:CUT+n-LYS,lab:'próximos '+n+' días'}}
@@ -1394,12 +1415,41 @@ function renderChannels(){
   $('#chtable').innerHTML='<thead><tr><th>Canal</th><th>Reservas</th><th>Noches</th><th>GBV en cartera</th><th>% del GBV</th><th>Var. % vs AP</th><th>ADR bruto</th><th>Comisión</th><th>ADR neto</th><th>ADR neto vs AP</th><th>Antelación media</th><th>Estancia media</th><th>Cancelación</th></tr></thead><tbody>'+
     CH_NAMES.slice().sort((a,b)=>ty[b].g-ty[a].g).map(row).join('')+tot+'</tbody>';
   $('#chnote').textContent='Cancelación = reservas canceladas antes de hoy sobre todas las creadas para el periodo (en verde si es menor que el año pasado). Var. % vs AP = cambio de la participación en puntos frente al año pasado al mismo día.';
-  // pick-up por canal
+  // composición del GBV (dona por tipología y por ciudad o barrio), para todos o un canal
+  const pc=$('#ch-pie-ch');pc.innerHTML='';[['ALL','Todos']].concat(CH_NAMES.map(n=>[n,n])).forEach(([kk,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',S.chpie===kk);b.onclick=()=>{S.chpie=kk;store.set('chpie',kk);render()};pc.appendChild(b)});
+  if(!CH_NAMES.includes(S.chpie))S.chpie='ALL';
+  const gT={},gC={},gB={};let gTot=0;
+  for(const u of us)for(let i=uS[u];i<uE[u];i++){if(S.chpie!=='ALL'&&bChan[i]!==S.chpie)continue;const s0=Math.max(bCi[i],P.a),e0=Math.min(bCi[i]+bN[i],P.b);if(e0<=s0||!act(i,CUT))continue;
+    const g=(e0-s0)*bAdr[i],uu=units[u];gTot+=g;gT[uu.ti]=(gT[uu.ti]||0)+g;gC[uu.di]=(gC[uu.di]||0)+g;if(uu.bar)gB[uu.bar]=(gB[uu.bar]||0)+g}
+  $('#chpie-title').textContent='Composición del GBV · '+(S.chpie==='ALL'?'todos los canales':S.chpie)+' · '+P.lab;
+  const donut=(el,title,items)=>{const tot=items.reduce((t,x)=>t+x.v,0);if(!tot){$(el).innerHTML='<h4>'+title+'</h4><p class="note">Sin GBV en cartera para esta selección.</p>';return}
+    let a0=-Math.PI/2,paths='';const R=80,r=50,cx=85,cy=85;
+    items.forEach(x=>{const fr=x.v/tot,a1=a0+fr*2*Math.PI;if(fr>=.9999){paths+='<circle cx="'+cx+'" cy="'+cy+'" r="'+((R+r)/2)+'" fill="none" stroke="'+x.c+'" stroke-width="'+(R-r)+'" data-tip="<b>'+esc(x.l)+'</b><br>100% · '+money(x.v)+'"/>'}
+      else{const lg=a1-a0>Math.PI?1:0,p=(a,rad)=>(cx+rad*Math.cos(a)).toFixed(2)+' '+(cy+rad*Math.sin(a)).toFixed(2);
+        paths+='<path d="M'+p(a0,R)+' A'+R+' '+R+' 0 '+lg+' 1 '+p(a1,R)+' L'+p(a1,r)+' A'+r+' '+r+' 0 '+lg+' 0 '+p(a0,r)+' Z" fill="'+x.c+'" stroke="var(--surface)" stroke-width="2" data-tip="<b>'+esc(x.l)+'</b><br>'+nf1.format(fr*100)+'% · '+money(x.v)+'"/>'}a0=a1});
+    $(el).innerHTML='<h4>'+title+'</h4><svg viewBox="0 0 170 170" role="img" aria-label="'+title+'">'+paths+'<text x="85" y="82" text-anchor="middle" style="font-family:var(--display);font-weight:700;font-size:15px;fill:var(--ink)">'+kmoney(tot)+'</text><text x="85" y="99" text-anchor="middle" style="font-size:10.5px;fill:var(--ink-2)">GBV</text></svg>'+
+      '<ul>'+items.map(x=>'<li><span class="sw2" style="background:'+x.c+'"></span><span>'+esc(x.l)+'</span><span class="pv">'+nf0.format(x.v/tot*100)+'%</span><span class="gv">'+kmoney(x.v)+'</span></li>').join('')+'</ul>'};
+  donut('#pie-typ','GBV por tipología',TYP.map((t,ti)=>({l:t,v:gT[ti]||0,c:'var(--t'+(ti+1)+')'})).filter(x=>x.v>0));
+  const nCities=Object.keys(gC).length;
+  if(nCities>1)donut('#pie-loc','GBV por ciudad',DIST.map((d,di)=>({l:d.name,v:gC[di]||0,c:'var(--g'+(di+1)+')'})).filter(x=>x.v>0));
+  else if(Object.keys(gB).length){const arr=Object.entries(gB).sort((a,b)=>b[1]-a[1]),top=arr.slice(0,5).map(([l,v],q)=>({l,v,c:'var(--g'+(q+1)+')'})),rest=arr.slice(5).reduce((t,x)=>t+x[1],0);if(rest>0)top.push({l:'Otros',v:rest,c:'var(--g6)'});donut('#pie-loc','GBV por barrio',top)}
+  else $('#pie-loc').innerHTML='<h4>GBV por ciudad</h4><p class="note">Hay una sola ciudad en el filtro y no tiene barrios definidos.</p>';
+  // pick-up por canal, con desglose de las reservas que entraron
   $('#chpu-title').textContent='Pick-up por canal · '+WL()+' · '+P.lab;
-  const pu=CH_NAMES.map(n=>({n,v:ty[n].g-tyW[n].g,l:ly[n].g-lyW[n].g})).sort((a,b)=>b.v-a.v), mx=Math.max(1,...pu.map(x=>Math.abs(x.v)),...pu.map(x=>Math.abs(x.l)));
+  const nb={},nc={};CH_NAMES.forEach(n=>{nb[n]=[];nc[n]=0});
+  for(const u of us)for(let i=uS[u];i<uE[u];i++){const s0=Math.max(bCi[i],P.a),e0=Math.min(bCi[i]+bN[i],P.b);if(e0<=s0)continue;
+    if(bCr[i]>CUT-S.win&&bCr[i]<=CUT&&act(i,CUT))nb[bChan[i]].push(i);
+    else if(act(i,CUT-S.win)&&!act(i,CUT))nc[bChan[i]]++}
+  const pu=CH_NAMES.map(n=>({n,v:ty[n].g-tyW[n].g,l:ly[n].g-lyW[n].g})).sort((a,b)=>b.v-a.v), mx=Math.max(1,...pu.map(x=>Math.abs(x.v)));
   const hasNeg=pu.some(x=>x.v<0), zero=hasNeg?50:0, sc=hasNeg?50:100;
-  $('#chpu').innerHTML='<span class="h">Canal</span><span class="h">Pick-up '+WS()+'</span><span class="h n">Hoy</span><span class="h n ly">Año pasado</span>'+
-    pu.map(x=>{const w=Math.abs(x.v)/mx*sc,left=x.v>=0?zero:zero-w;return '<span><span class="chdot" style="background:'+chColor(x.n)+'"></span>'+x.n+'</span><span class="bar" data-tip="<b>'+x.n+'</b><br>Pick-up '+WS()+': '+ck(x.v)+' €<br>Año pasado en la misma ventana: '+ck(x.l)+' €"><i style="left:'+left+'%;width:'+w.toFixed(2)+'%;background:'+chColor(x.n)+'"></i>'+(hasNeg?'<b style="left:50%"></b>':'')+'</span><span class="n '+(x.v-x.l>=0?'up':'dn')+'">'+ck(x.v)+' €</span><span class="n ly">'+ck(x.l)+' €</span>'}).join('');
+  const ovl=(i)=>{const s0=Math.max(bCi[i],P.a),e0=Math.min(bCi[i]+bN[i],P.b);return e0-s0};
+  $('#chpu').innerHTML='<span class="h">Canal</span><span class="h">Pick-up '+WS()+'</span><span class="h n">Pick-up</span><span class="h n nb">Reservas nuevas</span>'+
+    pu.map(x=>{const w=Math.abs(x.v)/mx*sc,left=x.v>=0?zero:zero-w,key='CHPU|'+x.n,o=S.open.has(key),list=nb[x.n].slice().sort((a,b)=>bCr[b]-bCr[a]||bCi[a]-bCi[b]);
+      const tipTxt='<b>'+x.n+'</b><br>Pick-up '+WS()+': '+ck(x.v)+' €<br>Año pasado en la misma ventana: '+ck(x.l)+' €<br>Reservas nuevas: '+list.length+' · canceladas: '+nc[x.n];
+      let det='';
+      if(o){det='<div class="det"><table class="list"><thead><tr><th>Creada</th><th>Unidad</th><th>Edificio</th><th>Tipología</th><th>Check-in</th><th class="n">Noches</th><th class="n">Antelación</th><th class="n">ADR</th><th class="n">GBV en el periodo</th></tr></thead><tbody>'+
+        (list.length?list.slice(0,60).map(i=>{const uu=units[bU[i]];return '<tr><td>'+dd(bCr[i])+'</td><td>'+esc(uu.name)+'</td><td>'+esc(uBld[bU[i]])+'</td><td>'+TYP[uu.ti]+'</td><td>'+dd(bCi[i])+'</td><td class="n">'+bN[i]+'</td><td class="n">'+(bCi[i]-bCr[i])+' d</td><td class="n">'+nf0.format(bAdr[i])+' €</td><td class="n">'+money(ovl(i)*bAdr[i])+'</td></tr>'}).join('')+(list.length>60?'<tr><td colspan="9">… y '+(list.length-60)+' más</td></tr>':''):'<tr><td colspan="9">No entraron reservas de este canal en la ventana.</td></tr>')+'</tbody></table></div>'}
+      return '<span><button class="xbtn" data-k="'+key+'" aria-expanded="'+o+'"><span class="pm">'+(o?'−':'+')+'</span><span class="chdot" style="background:'+chColor(x.n)+'"></span>'+x.n+'</button></span><span class="bar" data-tip="'+tipTxt+'"><i style="left:'+left+'%;width:'+w.toFixed(2)+'%;background:'+chColor(x.n)+'"></i>'+(hasNeg?'<b style="left:50%"></b>':'')+'</span><span class="n '+(x.v-x.l>=0?'up':'dn')+'" data-tip="'+tipTxt+'">'+ck(x.v)+' €</span><span class="n nb">'+list.length+(nc[x.n]?' <span class="note">(−'+nc[x.n]+' canc.)</span>':'')+'</span>'+det}).join('');
   // mix por mes
   $('#chmon').innerHTML=MONTHS.map(M=>{const o=chAgg(us,M.a,M.b,CUT),t=sum(o,x=>x.g);return '<span class="lab">'+MESL[M.m]+' '+M.y+'</span>'+stack(o,t)+'<span class="tot">'+kmoney(t)+'</span>'}).join('');
   // comisiones
