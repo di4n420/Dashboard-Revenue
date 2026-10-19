@@ -230,6 +230,9 @@ table.list td.n{text-align:right}
 .ddp .chip[aria-pressed="true"]::before{background:var(--navy);border-color:var(--navy);box-shadow:inset 0 0 0 2px var(--surface)}
 .ddp .seg{display:flex}
 .ddp .seg button{flex:1;padding:7px 10px;font-size:13px;white-space:nowrap}
+.uq{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);margin-bottom:6px}
+.ddp.wide{min-width:320px}
+.ddp .more{font-size:12px;color:var(--muted);padding:6px 8px}
 .fclear{font:inherit;font-size:13px;background:none;border:0;color:var(--s1);cursor:pointer;padding:7px 4px}
 .side-foot{margin-top:auto;padding:14px 18px;font-size:12px;color:var(--muted)}
 .main{margin-left:272px;min-width:0;padding-inline:24px;padding-block:0 48px}
@@ -330,6 +333,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
     <details class="dd"><summary>Ciudad <span class="sv" id="sv-dist"></span></summary><div class="ddp"><div class="fg" id="f-dist"></div></div></details>
     <details class="dd" id="g-bar" hidden><summary>Barrio <span class="sv" id="sv-bar"></span></summary><div class="ddp"><div class="fg" id="f-bar"></div></div></details>
     <details class="dd"><summary>Tipología <span class="sv" id="sv-typ"></span></summary><div class="ddp"><div class="fg" id="f-typ"></div></div></details>
+    <details class="dd"><summary>Unidad <span class="sv" id="sv-unit"></span></summary><div class="ddp wide"><input type="search" class="uq" id="f-unit-q" placeholder="Buscar unidad o edificio…" aria-label="Buscar unidad"><div class="fg" id="f-unit"></div></div></details>
     <details class="dd"><summary>Pick-up de <span class="sv" id="sv-win"></span></summary><div class="ddp"><div class="seg" id="f-win"><button data-w="1">Ayer</button><button data-w="3">3 días</button><button data-w="7">7 días</button></div></div></details>
     <button class="fclear" id="f-clear" type="button">Limpiar filtros</button>
   </div>
@@ -639,7 +643,7 @@ const store={get(k,d){try{const v=localStorage.getItem('su-pu-'+k);return v==nul
 const MONTHS=[];for(let k=0;k<9;k++){const y=2026+Math.floor((9+k)/12), m=(9+k)%12;MONTHS.push({y,m,a:idx(y,m,1),b:idx(m===11?y+1:y,(m+1)%12,1),la:idx(y-1,m,1),lb:idx(m===11?y:y-1,(m+1)%12,1)})}
 const META_DEF=[{l:'S1',f:1,t:1,v:85},{l:'S2',f:2,t:2,v:70},{l:'S3',f:3,t:3,v:55},{l:'S4',f:4,t:4,v:45},{l:'S5',f:5,t:5,v:38},{l:'S6',f:6,t:6,v:34},{l:'S7–8',f:7,t:8,v:30},{l:'S9–12',f:9,t:12,v:25},{l:'S13–16',f:13,t:16,v:18},{l:'S17–24',f:17,t:24,v:12},{l:'S25–40',f:25,t:40,v:6}];
 const TH_DEF={f:10,m:5,b:5,w:4};
-const S={page:'cover',tab:store.get('tab','pickup'),pais:store.get('pais2',['ES']),reg:store.get('reg2',['CAT']),dist:store.get('dist2',['BCN']),bar:store.get('bar2',[]),typ:store.get('typ',[0,1,2,3,4]),month:store.get('month',1),metric:'g',
+const S={page:'cover',unit:store.get('unit2',[]),tab:store.get('tab','pickup'),pais:store.get('pais2',['ES']),reg:store.get('reg2',['CAT']),dist:store.get('dist2',['BCN']),bar:store.get('bar2',[]),typ:store.get('typ',[0,1,2,3,4]),month:store.get('month',1),metric:'g',
   ov:store.get('ov',[]),win:store.get('win',7),metaPct:store.get('metaPct',5),metaOcc:store.get('metaOcc',85),metaAdr:store.get('metaAdr',3),hview:store.get('hview','bar'),
   meta:store.get('meta',META_DEF.map(x=>x.v)),th:Object.assign({},TH_DEF,store.get('th',{})),open:new Set()};
 if(!['pickup','ocupacion'].includes(S.tab))S.tab='pickup';
@@ -652,7 +656,7 @@ const regOk=r=>!S.pais.length||S.pais.includes(r.pais);
 const cityOk=d=>(!S.pais.length||S.pais.includes(d.pais))&&(!S.reg.length||S.reg.includes(d.reg));
 const inLoc=d=>cityOk(d)&&(!S.dist.length||S.dist.includes(d.id));
 const barSel=d=>S.bar.filter(x=>x.startsWith(d.id+'|')).map(x=>x.slice(d.id.length+1));
-function prune(){S.reg=S.reg.filter(id=>regOk(REGS.find(r=>r.id===id)));S.dist=S.dist.filter(id=>cityOk(cityById(id)));S.bar=S.bar.filter(x=>S.dist.includes(x.split('|')[0]))}
+function prune(){S.reg=S.reg.filter(id=>regOk(REGS.find(r=>r.id===id)));S.dist=S.dist.filter(id=>cityOk(cityById(id)));S.bar=S.bar.filter(x=>S.dist.includes(x.split('|')[0]));if(S.unit&&S.unit.length&&Array.isArray(S.typ)){const sc=new Set(scopeUnits().map(i=>units[i].name));S.unit=S.unit.filter(n=>sc.has(n))}}
 prune();
 if(!Array.isArray(S.typ)||!S.typ.length||S.typ.some(t=>!(t>=0&&t<5)))S.typ=[0,1,2,3,4];
 if(!Array.isArray(S.meta)||S.meta.length!==META_DEF.length)S.meta=META_DEF.map(x=>x.v);
@@ -663,8 +667,10 @@ $('#cutlbl').textContent='Corte: '+ddy(CUT)+' · '+NU+' unidades';
 $('#cv-cut').textContent='Corte: '+ddy(CUT);
 $('#ph-cut').textContent='Corte: '+ddy(CUT);
 
-function selUnits(){const ok=DIST.map(d=>inLoc(d)),bs=DIST.map(d=>barSel(d));const out=[];units.forEach((u,i)=>{if(ok[u.di]&&(!bs[u.di].length||bs[u.di].includes(u.bar))&&S.typ.includes(u.ti))out.push(i)});return out}
-const isOpen=k=>S.hview==='units'||S.open.has(k);
+// unidades dentro de los filtros de ubicación y tipología (sin el filtro de unidad)
+function scopeUnits(){const ok=DIST.map(d=>inLoc(d)),bs=DIST.map(d=>barSel(d));const out=[];units.forEach((u,i)=>{if(ok[u.di]&&(!bs[u.di].length||bs[u.di].includes(u.bar))&&S.typ.includes(u.ti))out.push(i)});return out}
+function selUnits(){const sc=scopeUnits();if(!S.unit||!S.unit.length)return sc;const set=new Set(S.unit);return sc.filter(i=>set.has(units[i].name))}
+const isOpen=k=>S.hview==='units'||S.open.has(k)||(S.page!=='alerts'||S.atab==='occ')&&Array.isArray(S.unit)&&S.unit.length>0&&S.unit.length<=20;
 function typRows(all,prefix,depth,out){
   S.typ.slice().sort().forEach(ti=>{const us=all.filter(i=>units[i].ti===ti);if(!us.length)return;const key=prefix+'|'+ti;
     out.push({cls:'l1',depth,label:TYP[ti],count:us.length,key,us,typ:true});
@@ -691,7 +697,7 @@ function rowHead(r){
 
 // ---------- filtros ----------
 function buildFilters(){
-  const save=()=>{prune();store.set('pais2',S.pais);store.set('reg2',S.reg);store.set('dist2',S.dist);store.set('bar2',S.bar);buildFilters();render()};
+  const save=()=>{prune();store.set('unit2',S.unit);store.set('pais2',S.pais);store.set('reg2',S.reg);store.set('dist2',S.dist);store.set('bar2',S.bar);buildFilters();render()};
   const multi=(sel,opts,key,allLabel)=>{const g=$(sel);g.querySelectorAll('.chip').forEach(n=>n.remove());
     const all=document.createElement('button');all.className='chip';all.textContent=allLabel;all.setAttribute('aria-pressed',S[key].length===0);all.onclick=()=>{S[key]=[];save()};g.appendChild(all);
     opts.forEach(o=>{const b=document.createElement('button');b.className='chip';b.textContent=o.name;const on=S[key].includes(o.id);b.setAttribute('aria-pressed',on);
@@ -705,9 +711,10 @@ function buildFilters(){
   sv('pais','pais',PAISES,'Todos');sv('reg','reg',REGS,'Todas');sv('dist','dist',DIST,'Todas');sv('bar','bar',[],'Todos');
   $('#sv-typ').textContent=S.typ.length===TYP.length?'Todas':S.typ.slice().sort().map(t=>TYP[t]).join(', ');
   $('#sv-win').textContent=S.win===1?'Ayer':S.win+' días';
+  buildUnitList();
   const ft=$('#f-typ');ft.querySelectorAll('.chip').forEach(n=>n.remove());
   TYP.forEach((t,ti)=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',S.typ.includes(ti));
-    b.onclick=()=>{if(S.typ.includes(ti)){if(S.typ.length===1)return;S.typ=S.typ.filter(x=>x!==ti)}else S.typ=S.typ.concat(ti);store.set('typ',S.typ);buildFilters();render()};ft.appendChild(b)});
+    b.onclick=()=>{if(S.typ.includes(ti)){if(S.typ.length===1)return;S.typ=S.typ.filter(x=>x!==ti)}else S.typ=S.typ.concat(ti);store.set('typ',S.typ);prune();store.set('unit2',S.unit);buildFilters();render()};ft.appendChild(b)});
   const fm=$('#f-month');fm.querySelectorAll('.chip').forEach(n=>n.remove());
   MONTHS.forEach((m,k)=>{const b=document.createElement('button');b.className='chip';b.textContent=MES[m.m].charAt(0)+MES[m.m].slice(1).toLowerCase()+' '+String(m.y).slice(2);b.setAttribute('aria-pressed',S.month===k);b.onclick=()=>{S.month=k;store.set('month',k);buildFilters();renderPickup()};fm.appendChild(b)});
 }
@@ -739,7 +746,22 @@ if(store.get('sideCollapsed',false))document.body.classList.add('side-collapsed'
 $('#menu-btn').onclick=()=>{if(wide())setCollapsed(false);else document.body.classList.add('side-open')};
 $('#side-hide').onclick=()=>{if(wide())setCollapsed(true);else document.body.classList.remove('side-open')};
 $('#scrim').onclick=()=>document.body.classList.remove('side-open');
-$('#f-clear').onclick=()=>{S.pais=[];S.reg=[];S.dist=[];S.bar=[];S.typ=[0,1,2,3,4];['pais2','reg2','dist2','bar2'].forEach(k=>store.set(k,[]));store.set('typ',S.typ);buildFilters();render()};
+// filtro de unidad: buscador + casillas, solo con las unidades que entran en los demás filtros
+function buildUnitList(){
+  if(!Array.isArray(S.unit))S.unit=[];
+  const q=($('#f-unit-q').value||'').trim().toLowerCase(), sel=new Set(S.unit), g=$('#f-unit');
+  $('#sv-unit').textContent=S.unit.length===0?'Todas':S.unit.length===1?S.unit[0]:S.unit.length+' unidades';
+  const sc=scopeUnits().map(i=>units[i].name).sort((a,b)=>a.localeCompare(b));
+  const match=sc.filter(n=>!q||n.toLowerCase().includes(q)), list=match.filter(n=>sel.has(n)).concat(match.filter(n=>!sel.has(n))).slice(0,150);
+  g.innerHTML='';
+  const mk=(txt,on,fn)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=txt;b.setAttribute('aria-pressed',on);b.onclick=fn;g.appendChild(b)};
+  mk('Todas ('+sc.length+')',S.unit.length===0,()=>{S.unit=[];store.set('unit2',S.unit);buildUnitList();render()});
+  list.forEach(n=>mk(n,sel.has(n),()=>{S.unit=sel.has(n)?S.unit.filter(x=>x!==n):S.unit.concat(n);store.set('unit2',S.unit);buildUnitList();render()}));
+  if(match.length>list.length){const m=document.createElement('div');m.className='more';m.textContent='y '+(match.length-list.length)+' más: escribe para buscar';g.appendChild(m)}
+  if(!match.length){const m=document.createElement('div');m.className='more';m.textContent='No hay unidades con ese nombre en los filtros actuales';g.appendChild(m)}
+}
+$('#f-unit-q').addEventListener('input',buildUnitList);
+$('#f-clear').onclick=()=>{S.unit=[];store.set('unit2',[]);$('#f-unit-q').value='';S.pais=[];S.reg=[];S.dist=[];S.bar=[];S.typ=[0,1,2,3,4];['pais2','reg2','dist2','bar2'].forEach(k=>store.set(k,[]));store.set('typ',S.typ);buildFilters();render()};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 document.addEventListener('click',e=>{const x=e.target.closest('.xbtn');if(!x)return;const k=x.dataset.k;S.open.has(k)?S.open.delete(k):S.open.add(k);render()});
 
