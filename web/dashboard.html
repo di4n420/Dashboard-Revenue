@@ -1,4 +1,4 @@
-<title>Tracker Pick-up Stay U-nique</title>
+<title>Revenue Dashboard Stay U-nique</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Public+Sans:wght@400;500;600&display=swap">
 <style>
@@ -130,28 +130,143 @@ table.list td.n{text-align:right}
 .seg{display:inline-flex;border:1px solid var(--line)}
 .seg button{font:inherit;font-size:13px;border:0;background:var(--surface);color:var(--ink-2);padding:6px 12px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink)}
+/* ---- portada ---- */
+.cover{min-height:100vh;display:flex;align-items:center;padding:48px 16px;background:var(--bg)}
+.cv-in{max-width:980px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:18px}
+.cv-brand{font-family:var(--display);font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--navy);font-size:14px}
+.cover h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,7vw,76px);line-height:.95;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.cv-sub{font-size:17px;color:var(--ink-2);margin:0;max-width:60ch}
+.cv-meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.cv-meta .pill{border-color:var(--line);color:var(--ink-2)}
+.cv-index{margin-top:18px;border-top:2px solid var(--ink)}
+.cv-index h2{font-family:var(--display);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:14px 0 4px;font-weight:700}
+.cv-item{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding:18px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.cv-item:hover .t{color:var(--navy)}
+.cv-item:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.cv-item .n{font-family:var(--display);font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.cv-item .t{font-family:var(--display);font-weight:800;font-size:26px;text-transform:none}
+.cv-item .d{grid-column:2;color:var(--ink-2);font-size:14px}
+.cv-item .st{grid-row:1;grid-column:3;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.cv-item .st.on{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
+/* ---- app con barra lateral fija ---- */
+.side{position:fixed;top:0;left:0;bottom:0;width:272px;background:var(--surface);border-right:1px solid var(--line);overflow-y:auto;z-index:20;display:flex;flex-direction:column}
+.brand{all:unset;cursor:pointer;display:block;padding:18px 18px 16px;background:var(--navy);color:var(--navy-ink);font-family:var(--display);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:15px}
+.brand small{display:block;font-family:var(--body);font-weight:500;letter-spacing:0;text-transform:none;font-size:12.5px;opacity:.85;margin-top:2px}
+.brand:focus-visible{outline:2px solid var(--s1);outline-offset:-2px}
+.nav{display:flex;flex-direction:column;padding:10px 10px 12px;gap:2px;border-bottom:1px solid var(--line)}
+.nav button{all:unset;cursor:pointer;padding:9px 12px;border-radius:4px;font-family:var(--display);font-weight:600;font-size:14.5px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.nav button:hover{background:var(--surface-2)}
+.nav button[aria-current="page"]{background:var(--navy);color:var(--navy-ink)}
+.nav button:focus-visible{outline:2px solid var(--s1)}
+.nav .soon{font-family:var(--body);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.fhead{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px}
+.fhead span{font-family:var(--display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fhead button{font:inherit;font-size:12.5px;background:none;border:0;color:var(--s1);cursor:pointer;padding:2px 0}
+.fgrp{border-bottom:1px solid var(--line);padding:0 10px}
+.fgrp>summary{list-style:none;cursor:pointer;padding:10px 8px;display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:13.5px}
+.fgrp>summary::-webkit-details-marker{display:none}
+.fgrp>summary::after{content:"+";font-family:var(--display);color:var(--muted)}
+.fgrp[open]>summary::after{content:"−"}
+.fgrp .sv{margin-left:auto;color:var(--ink-2);font-weight:400;font-size:12.5px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+.side .fg{flex-direction:column;align-items:stretch;gap:0;padding:0 0 10px}
+.side .chip{border:0;background:none;border-radius:4px;padding:5px 8px;text-align:left;display:flex;gap:9px;align-items:center;font-size:13.5px;color:var(--ink)}
+.side .chip::before{content:"";flex:none;width:14px;height:14px;border:1.5px solid var(--muted);border-radius:3px;box-sizing:border-box}
+.side .chip:hover{background:var(--surface-2)}
+.side .chip[aria-pressed="true"]{background:none;color:var(--ink);font-weight:600}
+.side .chip[aria-pressed="true"]::before{background:var(--navy);border-color:var(--navy);box-shadow:inset 0 0 0 2px var(--surface)}
+.side .seg{display:flex;margin:2px 0 12px}
+.side .seg button{flex:1;padding:6px 4px;font-size:12.5px}
+.side-foot{margin-top:auto;padding:14px 18px;font-size:12px;color:var(--muted)}
+.main{margin-left:272px;min-width:0;padding-inline:24px;padding-block:0 48px}
+.ph{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;padding-block:22px 6px;border-bottom:2px solid var(--navy)}
+.ph h1{font-family:var(--display);font-weight:800;font-size:28px;margin:0}
+.ph .meta{font-size:12.5px;color:var(--ink-2);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ph .pill{border-color:var(--line);color:var(--ink-2)}
+.menu-btn{display:none}
+.scrim{display:none}
+@media (max-width:900px){
+  .side{transform:translateX(-100%);transition:transform .2s ease;box-shadow:0 0 30px rgba(0,0,0,.25)}
+  body.side-open .side{transform:none}
+  body.side-open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15}
+  .main{margin-left:0;padding-inline:16px;padding-top:52px}
+  .menu-btn{display:block;position:fixed;top:10px;left:16px;z-index:14;font:inherit;font-weight:600;font-size:13px;background:var(--navy);color:var(--navy-ink);border:0;padding:8px 14px;border-radius:4px;cursor:pointer}
+}
+/* ---- páginas en construcción ---- */
+.wip{border:1.5px dashed var(--line);padding:18px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.wip h3{margin:0;font-family:var(--display);font-size:15px}
+.wip p{margin:0;color:var(--ink-2);font-size:13px}
+.wip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.wip-grid{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:14.5px;color:var(--ink-2);max-width:72ch;margin:0}
+.shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.shortcuts{grid-template-columns:minmax(0,1fr)}}
+.sc{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:4px}
+.sc:hover{border-color:var(--navy)}
+.sc:focus-visible{outline:2px solid var(--s1)}
+.sc b{font-family:var(--display);font-size:17px}
+.sc span{color:var(--ink-2);font-size:13px}
+.chips-plan{display:flex;flex-wrap:wrap;gap:6px}
+.chips-plan span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--ink-2)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
-<header class="top"><div class="in">
-  <h1>Tracker de Pick-up · Stay U-nique</h1>
-  <div class="meta"><span class="pill">Datos de ejemplo</span><span id="cutlbl"></span></div>
-</div></header>
-
-<div class="wrap">
-  <div class="filters">
-    <div class="fg" id="f-pais"><span class="fl">País</span></div>
-    <div class="fg" id="f-reg"><span class="fl">Comunidad / región</span></div>
-    <div class="fg" id="f-dist"><span class="fl">Ciudad</span></div>
-    <div class="fg" id="f-bar" hidden><span class="fl">Barrio</span></div>
-    <div class="fg" id="f-typ"><span class="fl">Tipología</span></div>
-    <div class="fg"><span class="fl">Pick-up de</span><div class="seg" id="f-win"><button data-w="1">Ayer</button><button data-w="3">Últimos 3 días</button><button data-w="7">Últimos 7 días</button></div></div>
+<div class="cover" id="cover">
+  <div class="cv-in">
+    <div class="cv-brand">Stay U-nique</div>
+    <h1>Revenue Dashboard</h1>
+    <p class="cv-sub">Pick-up, ocupación, canales de venta y alertas de precio del portafolio, por mercado, barrio y tipología.</p>
+    <div class="cv-meta"><span class="pill">Datos de ejemplo</span><span id="cv-cut"></span></div>
+    <nav class="cv-index" aria-label="Índice">
+      <h2>Índice</h2>
+      <button class="cv-item" data-go="home"><span class="n">01</span><span class="t">Home</span><span class="st">Borrador</span><span class="d">Resumen del portafolio y accesos rápidos a cada sección.</span></button>
+      <button class="cv-item" data-go="gbv"><span class="n">02</span><span class="t">GBV Tracker</span><span class="st on">Disponible</span><span class="d">Curva de pick-up, pick-up por mes de estancia y ocupación semanal a 40 semanas.</span></button>
+      <button class="cv-item" data-go="channels"><span class="n">03</span><span class="t">Channel Distribution</span><span class="st">Próximamente</span><span class="d">Mix de GBV, ADR y comisión por canal de venta.</span></button>
+      <button class="cv-item" data-go="alerts"><span class="n">04</span><span class="t">Action Alerts</span><span class="st on">Disponible</span><span class="d">Ocupación vs meta por semana, códigos de acción y reservas nuevas lejanas.</span></button>
+    </nav>
   </div>
+</div>
 
+<div id="app" hidden>
+<aside class="side" id="side" aria-label="Menú y filtros">
+  <button class="brand" data-go="cover">Stay U-nique<small>Revenue Dashboard · ver índice</small></button>
+  <nav class="nav" aria-label="Secciones">
+    <button data-go="home">Home</button>
+    <button data-go="gbv">GBV Tracker</button>
+    <button data-go="channels">Channel Distribution <span class="soon">Pronto</span></button>
+    <button data-go="alerts">Action Alerts</button>
+  </nav>
+  <div class="fhead"><span>Filtros</span><button id="f-clear" type="button">Limpiar filtros</button></div>
+  <details class="fgrp" open><summary>País <span class="sv" id="sv-pais"></span></summary><div class="fg" id="f-pais"></div></details>
+  <details class="fgrp" open><summary>Comunidad / región <span class="sv" id="sv-reg"></span></summary><div class="fg" id="f-reg"></div></details>
+  <details class="fgrp" open><summary>Ciudad <span class="sv" id="sv-dist"></span></summary><div class="fg" id="f-dist"></div></details>
+  <details class="fgrp" id="g-bar" hidden><summary>Barrio <span class="sv" id="sv-bar"></span></summary><div class="fg" id="f-bar"></div></details>
+  <details class="fgrp" open><summary>Tipología <span class="sv" id="sv-typ"></span></summary><div class="fg" id="f-typ"></div></details>
+  <details class="fgrp" open><summary>Pick-up de <span class="sv" id="sv-win"></span></summary><div class="seg" id="f-win"><button data-w="1">Ayer</button><button data-w="3">3 días</button><button data-w="7">7 días</button></div></details>
+  <p class="side-foot" id="cutlbl"></p>
+</aside>
+<div class="scrim" id="scrim"></div>
+<button class="menu-btn" id="menu-btn" type="button">Menú y filtros</button>
+
+<main class="main">
+  <header class="ph"><h1 id="ph-title">GBV Tracker</h1><div class="meta"><span class="pill">Datos de ejemplo</span><span id="ph-cut"></span></div></header>
+
+  <!-- HOME -->
+  <section class="panel" id="pg-home" hidden>
+    <p class="lead">Vista rápida de lo que hay en cartera para los próximos 90 días con los filtros de la barra lateral. Esta página está en borrador.</p>
+    <div class="kpis" id="hkpis"></div>
+    <div class="shortcuts">
+      <button class="sc" data-go="gbv"><b>GBV Tracker</b><span>Curva de pick-up por mes de estancia y ocupación semanal.</span></button>
+      <button class="sc" data-go="alerts"><b>Action Alerts</b><span>Semanas sobre o bajo la meta y qué acción tomar.</span></button>
+      <button class="sc" data-go="channels"><b>Channel Distribution</b><span>Próximamente: mix y rentabilidad por canal.</span></button>
+    </div>
+    <div class="wip"><h3>Por construir en Home</h3><p>Resumen por mercado, semanas críticas de las próximas 8 semanas y cambios más grandes del pick-up.</p></div>
+  </section>
+
+  <!-- GBV TRACKER -->
+  <section id="pg-gbv" hidden>
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="t-pickup" data-tab="pickup">1 · Pick-up GBV</button>
-    <button class="tab" role="tab" id="t-ocupacion" data-tab="ocupacion">2 · Ocupación semanal</button>
-    <button class="tab" role="tab" id="t-alertas" data-tab="alertas">3 · Alertas de acción</button>
+    <button class="tab" role="tab" id="t-pickup" data-tab="pickup">Pick-up GBV</button>
+    <button class="tab" role="tab" id="t-ocupacion" data-tab="ocupacion">Ocupación semanal</button>
   </div>
 
   <!-- TAB 1 -->
@@ -197,8 +312,23 @@ table.list td.n{text-align:right}
     </div>
   </section>
 
-  <!-- TAB 3 -->
-  <section class="panel" id="p-alertas" role="tabpanel" hidden>
+  </section>
+
+  <!-- CHANNEL DISTRIBUTION -->
+  <section class="panel" id="pg-channels" hidden>
+    <p class="lead">Esta sección mostrará cómo se reparte el GBV entre los canales de venta y cuánto deja cada uno después de comisión. Todavía no tiene datos.</p>
+    <div class="chips-plan"><span>Airbnb</span><span>Booking.com</span><span>Directo / web</span><span>Expedia</span><span>Vrbo</span><span>Otros</span></div>
+    <div class="wip-grid">
+      <div class="wip"><h3>Mix de GBV por canal</h3><p>Participación de cada canal en el GBV en cartera, por mes de estancia y vs año pasado.</p></div>
+      <div class="wip"><h3>ADR y comisión por canal</h3><p>ADR bruto, comisión y ADR neto para comparar la rentabilidad real de cada canal.</p></div>
+      <div class="wip"><h3>Lead time y cancelación</h3><p>Anticipación media de reserva y tasa de cancelación por canal.</p></div>
+      <div class="wip"><h3>Pick-up por canal</h3><p>Qué canal está trayendo el pick-up de la ventana elegida.</p></div>
+    </div>
+    <p class="note">Para construirla hace falta el canal de cada reserva en el export de reservas.</p>
+  </section>
+
+  <!-- ACTION ALERTS -->
+  <section class="panel" id="pg-alerts" hidden>
     <div class="card">
       <div class="band alert"><span id="al-title">Alerta · código de acción</span><small id="al-sub">Ocupación vs meta + pick-up de los últimos 7 días</small></div>
       <div class="body" style="display:flex;flex-direction:column;gap:16px">
@@ -228,6 +358,7 @@ table.list td.n{text-align:right}
       </div>
     </div>
   </section>
+</main>
 </div>
 <div class="tip" id="tip" hidden></div>
 
@@ -378,11 +509,10 @@ const store={get(k,d){try{const v=localStorage.getItem('su-pu-'+k);return v==nul
 const MONTHS=[];for(let k=0;k<9;k++){const y=2026+Math.floor((9+k)/12), m=(9+k)%12;MONTHS.push({y,m,a:idx(y,m,1),b:idx(m===11?y+1:y,(m+1)%12,1),la:idx(y-1,m,1),lb:idx(m===11?y:y-1,(m+1)%12,1)})}
 const META_DEF=[{l:'S1',f:1,t:1,v:85},{l:'S2',f:2,t:2,v:70},{l:'S3',f:3,t:3,v:55},{l:'S4',f:4,t:4,v:45},{l:'S5',f:5,t:5,v:38},{l:'S6',f:6,t:6,v:34},{l:'S7–8',f:7,t:8,v:30},{l:'S9–12',f:9,t:12,v:25},{l:'S13–16',f:13,t:16,v:18},{l:'S17–24',f:17,t:24,v:12},{l:'S25–40',f:25,t:40,v:6}];
 const TH_DEF={f:10,m:5,b:5,w:4};
-const S={tab:store.get('tab','pickup'),pais:store.get('pais2',['ES']),reg:store.get('reg2',['CAT']),dist:store.get('dist2',['BCN']),bar:store.get('bar2',[]),typ:store.get('typ',[0,1,2,3,4]),month:store.get('month',1),metric:'g',
+const S={page:'cover',tab:store.get('tab','pickup'),pais:store.get('pais2',['ES']),reg:store.get('reg2',['CAT']),dist:store.get('dist2',['BCN']),bar:store.get('bar2',[]),typ:store.get('typ',[0,1,2,3,4]),month:store.get('month',1),metric:'g',
   ov:store.get('ov',[]),win:store.get('win',7),metaPct:store.get('metaPct',5),
   meta:store.get('meta',META_DEF.map(x=>x.v)),th:Object.assign({},TH_DEF,store.get('th',{})),open:new Set()};
-if(!['pickup','ocupacion','alertas'].includes(S.tab))S.tab='pickup';
-const h=location.hash.replace('#','');if(['pickup','ocupacion','alertas'].includes(h))S.tab=h;
+if(!['pickup','ocupacion'].includes(S.tab))S.tab='pickup';
 const arrOk=(v,ok)=>Array.isArray(v)?v.filter(ok):[];
 const cityById=id=>DIST.find(d=>d.id===id);
 S.pais=arrOk(S.pais,x=>PAISES.some(p=>p.id===x));S.reg=arrOk(S.reg,x=>REGS.some(r=>r.id===x));S.dist=arrOk(S.dist,x=>!!cityById(x));
@@ -400,6 +530,8 @@ if(!Array.isArray(S.meta)||S.meta.length!==META_DEF.length)S.meta=META_DEF.map(x
 const $=s=>document.querySelector(s);
 const WL=()=>S.win===1?'ayer':'últimos '+S.win+' días', WS=()=>S.win===1?'1d':S.win+'d', PN=()=>WP[S.win].N, HACE=()=>S.win===1?'Ayer':'Hace '+S.win+' días';
 $('#cutlbl').textContent='Corte: '+ddy(CUT)+' · '+NU+' unidades';
+$('#cv-cut').textContent='Corte: '+ddy(CUT);
+$('#ph-cut').textContent='Corte: '+ddy(CUT);
 
 function selUnits(){const ok=DIST.map(d=>inLoc(d)),bs=DIST.map(d=>barSel(d));const out=[];units.forEach((u,i)=>{if(ok[u.di]&&(!bs[u.di].length||bs[u.di].includes(u.bar))&&S.typ.includes(u.ti))out.push(i)});return out}
 function typRows(all,prefix,depth,out){
@@ -436,8 +568,12 @@ function buildFilters(){
   multi('#f-pais',PAISES,'pais','Todos');
   multi('#f-reg',REGS.filter(regOk).map(r=>({id:r.id,name:r.name,after:on=>{if(on&&S.pais.length&&!S.pais.includes(r.pais))S.pais.push(r.pais)}})),'reg','Todas');
   multi('#f-dist',DIST.filter(cityOk).map(d=>({id:d.id,name:d.name})),'dist','Todas');
-  const bcs=S.dist.map(cityById).filter(d=>d.barrios);$('#f-bar').hidden=!bcs.length;
+  const bcs=S.dist.map(cityById).filter(d=>d.barrios);$('#g-bar').hidden=!bcs.length;if(bcs.length)$('#g-bar').open=true;
   multi('#f-bar',bcs.flatMap(d=>d.barrios.filter(b=>units.some(u=>u.di===DIST.indexOf(d)&&u.bar===b)).map(b=>({id:d.id+'|'+b,name:(bcs.length>1?d.name+' · ':'')+b}))),'bar','Todos');
+  const sv=(id,key,list,all)=>{const n=S[key].map(x=>(list.find(o=>o.id===x)||{}).name||x.split('|').pop());$('#sv-'+id).textContent=n.length?n.join(', '):all};
+  sv('pais','pais',PAISES,'Todos');sv('reg','reg',REGS,'Todas');sv('dist','dist',DIST,'Todas');sv('bar','bar',[],'Todos');
+  $('#sv-typ').textContent=S.typ.length===TYP.length?'Todas':S.typ.slice().sort().map(t=>TYP[t]).join(', ');
+  $('#sv-win').textContent=S.win===1?'Ayer':S.win+' días';
   const ft=$('#f-typ');ft.querySelectorAll('.chip').forEach(n=>n.remove());
   TYP.forEach((t,ti)=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',S.typ.includes(ti));
     b.onclick=()=>{if(S.typ.includes(ti)){if(S.typ.length===1)return;S.typ=S.typ.filter(x=>x!==ti)}else S.typ=S.typ.concat(ti);store.set('typ',S.typ);buildFilters();render()};ft.appendChild(b)});
@@ -448,7 +584,18 @@ document.querySelectorAll('.ovl input[data-ov]').forEach(cb=>{cb.checked=S.ov.in
 $('#meta-pct').value=S.metaPct;$('#meta-pct').oninput=e=>{const v=parseFloat(e.target.value);if(isNaN(v))return;S.metaPct=v;store.set('metaPct',v);renderPickup()};
 document.querySelectorAll('#f-win button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.w===S.win);b.onclick=()=>{S.win=+b.dataset.w;store.set('win',S.win);document.querySelectorAll('#f-win button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}});
 document.querySelectorAll('#f-metric button').forEach(b=>b.onclick=()=>{S.metric=b.dataset.m;document.querySelectorAll('#f-metric button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPickup()});
-function setTab(t){S.tab=t;store.set('tab',t);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['pickup','ocupacion','alertas'].forEach(p=>$('#p-'+p).hidden=p!==t);render()}
+function setTab(t,quiet){S.tab=t;store.set('tab',t);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['pickup','ocupacion'].forEach(p=>$('#p-'+p).hidden=p!==t);if(!quiet)render()}
+const TITLES={home:'Home',gbv:'GBV Tracker',channels:'Channel Distribution',alerts:'Action Alerts'};
+function go(page){if(!(page in TITLES))page='cover';S.page=page;
+  $('#cover').hidden=page!=='cover';$('#app').hidden=page==='cover';
+  Object.keys(TITLES).forEach(p=>$('#pg-'+p).hidden=p!==page);
+  document.querySelectorAll('.nav [data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===page?'page':'false'));
+  if(page!=='cover')$('#ph-title').textContent=TITLES[page];
+  document.body.classList.remove('side-open');window.scrollTo(0,0);render()}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
+$('#menu-btn').onclick=()=>document.body.classList.add('side-open');
+$('#scrim').onclick=()=>document.body.classList.remove('side-open');
+$('#f-clear').onclick=()=>{S.pais=[];S.reg=[];S.dist=[];S.bar=[];S.typ=[0,1,2,3,4];['pais2','reg2','dist2','bar2'].forEach(k=>store.set(k,[]));store.set('typ',S.typ);buildFilters();render()};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 document.addEventListener('click',e=>{const x=e.target.closest('.xbtn');if(!x)return;const k=x.dataset.k;S.open.has(k)?S.open.delete(k):S.open.add(k);render()});
 
@@ -562,7 +709,7 @@ function drawChart(us,M,m){
   });
   svg.querySelector('#hit').addEventListener('mouseleave',()=>{tip.hidden=true;[xh,p1,p2].forEach(n=>n.setAttribute('visibility','hidden'))});
 }
-let rzT;new ResizeObserver(()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(lastChart&&S.tab==='pickup')drawChart(...lastChart)},120)}).observe($('#chart'));
+let rzT;new ResizeObserver(()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(lastChart&&S.page==='gbv'&&S.tab==='pickup')drawChart(...lastChart)},120)}).observe($('#chart'));
 
 // ================= TAB 2 =================
 const OB=[[0,'b0','0%'],[1,'b1','1–9%'],[10,'b2','10–24%'],[25,'b3','25–39%'],[40,'b4','40–54%'],[55,'b5','55–69%'],[70,'b6','70–84%'],[85,'b7','85+%']];
@@ -601,11 +748,13 @@ function renderAlerts(){
   let H=weekHead(from,'Mercado / tipología / unidad')+'<tbody>', cnt={2:0,1:0,'-1':0,'-2':0};
   rowsTree().forEach(r=>{H+='<tr class="'+r.cls+'">'+rowHead(r);
     for(let w=from;w<NW;w++){const cap=r.us.length*7,o=sumW(wNowN,r.us,w)/cap*100,p=o-sumW(PN(),r.us,w)/cap*100,{c,weak,gap}=codeOf(o,p,w);
-      if(r.typ&&r.depth===0&&c&&!weak)cnt[c]++;
       const cc=c===2?'cp2':c===1?'cp1':c===-1?'cn1':c===-2?'cn2':'';
       H+='<td class="c ac '+cc+(weak?' weak':'')+'" data-tip="<b>'+esc(r.label)+' · S'+(w+1)+'</b><br>'+dd(W0+w*7)+' – '+dd(W0+w*7+6)+'<br>Ocupación: '+nf1.format(o)+'% · meta '+metaW(w)+'%<br>Brecha: '+(gap>=0?'+':'−')+nf1.format(Math.abs(gap))+' pts<br>Pick-up '+WS()+': '+(p>=0?'+':'−')+nf1.format(Math.abs(p))+' pts'+(c?'<br>Código '+cTxt(c)+(weak?' (en observación)':''):'')+'">'+cTxt(c)+'</td>'}
     H+='</tr>'});
   $('#alheat').innerHTML=H+'</tbody>';
+  // conteo por ciudad x tipología (independiente de qué filas estén abiertas)
+  DIST.filter(inLoc).forEach(d=>{const di=DIST.indexOf(d);S.typ.forEach(ti=>{const gu=us.filter(i=>units[i].di===di&&units[i].ti===ti);if(!gu.length)return;const cap=gu.length*7;
+    for(let w=from;w<NW;w++){const o=sumW(wNowN,gu,w)/cap*100,p=o-sumW(PN(),gu,w)/cap*100,{c,weak}=codeOf(o,p,w);if(c&&!weak)cnt[c]++}})});
   const k=(t,v,d)=>'<div class="kpi"><div class="k">'+t+'</div><div class="v">'+v+'</div><div class="d">'+d+'</div></div>';
   $('#akpis').innerHTML=k('Subir fuerte (+2)',cnt[2],'semanas × tipología')+k('Subir (+1)',cnt[1],'semanas × tipología')+k('Bajar (−1)',cnt[-1],'semanas × tipología')+k('Bajar fuerte (−2)',cnt[-2],'semanas × tipología');
   $('#codes').innerHTML='<thead><tr><th>Código</th><th>Acción recomendada</th><th>Gatillo</th></tr></thead><tbody>'+CODES.map(x=>'<tr><td><span class="code '+(x[0]>0?'p':x[0]<0?'n':'z')+'">'+(x[0]?cTxt(x[0]):'0')+'</span></td><td>'+x[1]+'</td><td>'+x[2]+'</td></tr>').join('')+'</tbody>';
@@ -619,7 +768,24 @@ function renderAlerts(){
     (list.length>40?'<tr><td colspan="8">… y '+(list.length-40)+' más</td></tr>':'')+'</tbody>';
 }
 
-function render(){if(S.tab==='pickup')renderPickup();else if(S.tab==='ocupacion')renderOcc();else renderAlerts()}
-buildFilters();buildMeta();setTab(S.tab);
+function renderHome(){
+  const us=selUnits(), a=CUT, b=CUT+90, cap=us.length*90;
+  const [g0,gw]=otbMulti(us,a,b,[CUT,CUT-S.win],'g'), [gl]=otbMulti(us,a-LYS,b-LYS,[CUT-LYS],'g');
+  const [n0,nw]=otbMulti(us,a,b,[CUT,CUT-S.win],'n'), [nl]=otbMulti(us,a-LYS,b-LYS,[CUT-LYS],'n');
+  const o0=cap?n0/cap*100:0, ol=cap?nl/cap*100:0, adr=n0?g0/n0:0, adrl=nl?gl/nl:0;
+  const cl=v=>v>=0?'up':'dn';
+  const k=(t,v,d)=>'<div class="kpi"><div class="k">'+t+'</div><div class="v">'+v+'</div><div class="d">'+d+'</div></div>';
+  $('#hkpis').innerHTML=
+    k('GBV en cartera · 90 días',kmoney(g0),'<span class="'+cl(g0-gl)+'">'+pct(gl?(g0/gl-1)*100:0)+'</span> vs año pasado')+
+    k('Ocupación · 90 días',nf1.format(o0)+'%','<span class="'+cl(o0-ol)+'">'+(o0-ol>=0?'+':'−')+nf1.format(Math.abs(o0-ol))+' pts</span> vs año pasado')+
+    k('ADR en cartera · 90 días',money(adr),'<span class="'+cl(adr-adrl)+'">'+pct(adrl?(adr/adrl-1)*100:0)+'</span> vs año pasado')+
+    k('Pick-up '+WL(),ck(g0-gw)+' €',sgn(n0-nw)+' noches para los próximos 90 días');
+}
+function render(){
+  if(S.page==='home')renderHome();
+  else if(S.page==='gbv'){if(S.tab==='pickup')renderPickup();else renderOcc()}
+  else if(S.page==='alerts')renderAlerts();
+}
+buildFilters();buildMeta();setTab(S.tab,true);go('cover');
 })();
 </script>

@@ -1,14 +1,17 @@
-# Tracker de Pick-up · Stay U-nique
+# Revenue Dashboard · Stay U-nique
 
-Dashboard de pick-up de GBV y ocupación por mercado, barrio y tipología.
+Dashboard de revenue de Stay U-nique: pick-up de GBV, ocupación, canales y alertas por mercado, barrio y tipología.
 
 ## Qué muestra
 
-1. **Pick-up GBV**: curva de cartera (OTB) del mes de estancia elegido, en GBV o en ocupación. Se pueden añadir el año pasado al mismo día, el cierre del año pasado, la proyección de cierre y el avance de la meta. Incluye la tabla por mes de estancia y el mapa de calor de pick-up a 40 semanas.
-2. **Ocupación semanal**: ocupación en cartera de domingo a sábado para las próximas 40 semanas.
-3. **Alertas de acción**: ocupación vs meta por semana, códigos de acción y reservas nuevas lejanas.
+Se abre en una portada con el índice. Desde ahí, una barra lateral fija permite navegar y filtrar:
 
-Filtros: país, comunidad/región, ciudad, barrio (Barcelona, Málaga y Sevilla), tipología y ventana de pick-up (ayer, 3 días o 7 días).
+1. **Home** (borrador): GBV, ocupación y ADR en cartera de los próximos 90 días, y el pick-up de la ventana elegida.
+2. **GBV Tracker**: curva de pick-up por mes de estancia (GBV u ocupación), tabla por mes y mapas de calor de pick-up y ocupación a 40 semanas.
+3. **Channel Distribution** (próximamente): mix de GBV, ADR y comisión por canal.
+4. **Action Alerts**: ocupación vs meta por semana, códigos de acción y reservas nuevas lejanas.
+
+Filtros en la barra lateral: país, comunidad/región, ciudad, barrio (Barcelona, Málaga y Sevilla), tipología y ventana de pick-up (ayer, 3 días o 7 días).
 
 **Pick-up** = GBV en cartera en el corte de hoy − GBV en cartera en el corte anterior, para el mismo periodo de estancia, neto de cancelaciones. El año pasado se compara a −364 días.
 
@@ -26,5 +29,5 @@ streamlit run app.py
 ## Estructura
 
 - `app.py`: página de Streamlit que carga el dashboard.
-- `web/tracker_pickup.html`: el dashboard (HTML, CSS y JavaScript).
+- `web/dashboard.html`: el dashboard (HTML, CSS y JavaScript).
 - `requirements.txt`: dependencias.

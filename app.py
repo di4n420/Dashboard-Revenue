@@ -4,12 +4,12 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 st.set_page_config(
-    page_title="Tracker de Pick-up · Stay U-nique",
+    page_title="Revenue Dashboard · Stay U-nique",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
 
-# Quitar los márgenes de Streamlit para que el dashboard use todo el ancho
+# Quitar los márgenes de Streamlit para que el dashboard use toda la pantalla
 st.markdown(
     """
     <style>
@@ -17,6 +17,8 @@ st.markdown(
       header[data-testid="stHeader"] {display: none;}
       footer {visibility: hidden;}
       iframe {display: block;}
+      [data-testid="stVerticalBlock"] {gap: 0 !important;}
+      html, body, .stApp, [data-testid="stMain"], [data-testid="stAppViewContainer"] {overflow: hidden !important;}
       .stApp {background: #F6EFE1;}
       @media (prefers-color-scheme: dark) {.stApp {background: #111513;}}
     </style>
@@ -25,7 +27,7 @@ st.markdown(
 )
 
 carpeta = Path(__file__).parent
-cuerpo = (carpeta / "web" / "tracker_pickup.html").read_text(encoding="utf-8")
+cuerpo = (carpeta / "web" / "dashboard.html").read_text(encoding="utf-8")
 
 # El HTML del dashboard no trae <head> propio: se envuelve aquí con la misma base mínima
 pagina = f"""<!doctype html>
@@ -42,24 +44,23 @@ pagina = f"""<!doctype html>
 <body>
 {cuerpo}
 <script>
-  // Ajusta la altura del marco de Streamlit al contenido, para que no haya doble scroll
-  function avisarAltura() {{
-    const alto = document.body.scrollHeight;
+  // El marco ocupa exactamente la pantalla: así la barra lateral queda fija y solo hay un scroll
+  function ajustarMarco() {{
     try {{
       const marco = window.frameElement;
+      const alto = window.parent.innerHeight;
       marco.style.height = alto + "px";
       marco.setAttribute("height", alto);
-      if (marco.parentElement) marco.parentElement.style.height = "auto";
+      if (marco.parentElement) marco.parentElement.style.height = alto + "px";
     }} catch (e) {{
-      window.parent.postMessage({{isStreamlitMessage: true, type: "streamlit:setFrameHeight", height: alto}}, "*");
+      window.parent.postMessage({{isStreamlitMessage: true, type: "streamlit:setFrameHeight", height: 900}}, "*");
     }}
   }}
-  new ResizeObserver(avisarAltura).observe(document.body);
-  document.addEventListener("click", () => setTimeout(avisarAltura, 60));
-  window.addEventListener("load", avisarAltura);
-  avisarAltura();
+  try {{ window.parent.addEventListener("resize", ajustarMarco); }} catch (e) {{}}
+  window.addEventListener("load", ajustarMarco);
+  ajustarMarco();
 </script>
 </body>
 </html>"""
 
-components.html(pagina, height=1800, scrolling=False)
+components.html(pagina, height=900, scrolling=True)
