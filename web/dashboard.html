@@ -196,6 +196,26 @@ table.heat tr.l2 td.c{font-weight:500;font-size:11.5px}
 .cp2,.cp1{color:var(--good)} .cn1,.cn2{color:var(--bad)}
 .cp2,.cn2{font-weight:800}
 .weak{opacity:.38}
+td.sg-2{background:var(--n4);color:#fff;font-weight:800}td.sg-1{background:var(--n1);color:var(--bad);font-weight:700}
+td.sg1{background:var(--good-bg);color:var(--good);font-weight:700}td.sg2{background:var(--good);color:#fff;font-weight:800}
+td.sgx{cursor:pointer}td.sgx:hover{outline:2px solid var(--ink);outline-offset:-2px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+@media (max-width:860px){.scale{grid-template-columns:minmax(0,1fr)}}
+.scale>div{padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.scale .t{font-family:var(--display);font-weight:800;font-size:15px}
+.scale .w{font-size:12.5px;font-weight:600}
+.scale .a{font-size:12.5px;opacity:.9}
+.scale .s-2{background:var(--n4);color:#fff}.scale .s-1{background:var(--n1);color:var(--bad)}.scale .s0{background:var(--surface-2);color:var(--ink)}.scale .s1{background:var(--good-bg);color:var(--good)}.scale .s2{background:var(--good);color:#fff}
+.howto{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--ink-2)}
+.howto b{color:var(--ink)}
+table.list.prio td{vertical-align:middle}
+.sig{display:inline-block;font-family:var(--display);font-weight:800;font-size:12px;padding:3px 9px;border-radius:3px;white-space:nowrap}
+.sig.s-2{background:var(--n4);color:#fff}.sig.s-1{background:var(--n1);color:var(--bad)}.sig.s1{background:var(--good-bg);color:var(--good)}.sig.s2{background:var(--good);color:#fff}
+table.madj input{width:58px;font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:right}
+table.madj th,table.madj td{padding:4px 8px;text-align:center;font-size:12.5px}
+table.madj th:first-child,table.madj td:first-child{text-align:left}
+th.foc{box-shadow:inset 0 -4px 0 var(--s3)}
+#rfocus{border-left-color:var(--s1)}
 .meta-grid{display:flex;flex-wrap:wrap;gap:14px 10px;align-items:flex-end}
 .meta-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);font-family:var(--display);font-weight:600;letter-spacing:.04em}
 .mrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
@@ -466,29 +486,19 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
       <details class="dd"><summary>Horizonte <span class="sv" id="rsv-h"></span></summary><div class="ddp"><div class="seg" id="rf-h"><button data-h="30">30 días</button><button data-h="60">60 días</button><button data-h="90">90 días</button></div></div></details>
       <details class="dd"><summary>Referencia año pasado <span class="sv" id="rsv-ref"></span></summary><div class="ddp"><div class="seg" id="rf-ref"><button data-r="snap">Histórico de tarifas</button><button data-r="bk">Solo reservas</button></div></div></details>
     </div>
+    <div class="status" id="rfocus" hidden></div>
     <div class="status" id="rstatus"></div>
     <p class="lead">Compara la tarifa publicada hoy en cada noche <b>libre</b> con la tarifa a la que se ofertó esa noche el año pasado y con el mercado. Por defecto se compara con el mismo día de la semana (−364 días); en las fechas fijas de abajo, con la misma fecha.</p>
-    <div class="card"><div class="body" style="display:flex;flex-direction:column;gap:8px">
-      <span class="fl">Fechas fijas (se comparan con la misma fecha del año pasado)</span>
-      <div class="fixchips" id="rfix"></div>
-    </div></div>
     <div class="kpis" id="rkpis"></div>
-    <div class="card">
-      <div class="band"><span>Tarifa ofertada por noche</span><small>Media de las noches libres de la selección</small></div>
-      <div class="body" style="display:flex;flex-direction:column;gap:10px">
-        <div class="legend"><span><span class="sw" style="background:var(--s1)"></span>Tarifa ofertada hoy</span><span><span class="sw" style="background:var(--s2)"></span>Tarifa ofertada año pasado</span><span><span class="sw dot"></span>Mercado hoy (AirROI · en prueba)</span></div>
-        <div id="rchart"></div>
-      </div>
+    <div class="card" id="c-rhow">
+      <div class="band"><span>Cómo usar esta página</span><small>Tres pasos</small></div>
+      <div class="body"><ol class="howto">
+        <li><b>Revisa las acciones sugeridas.</b> Cada fila dice qué noche subir o bajar, a qué tarifa y por qué. Puedes cambiar la tarifa propuesta.</li>
+        <li><b>Mira el calendario si quieres contexto.</b> Azul = más cara que la referencia, rojo = más barata, R = ya reservada.</li>
+        <li><b>Marca las que vas a aplicar y añádelas a la cola.</b> Desde la cola se copian como CSV para PriceLabs.</li>
+      </ol></div>
     </div>
-    <div class="card">
-      <div class="band"><span id="rcal-title">Calendario de tarifas</span><small>Clic en una tipología para ver sus unidades</small></div>
-      <div class="body" style="display:flex;flex-direction:column;gap:8px">
-        <div class="hrow"><div class="fg"><span class="fl">Agrupar por</span><div class="seg" id="rf-gcal"><button data-g="ct">Ciudad y tipología</button><button data-g="bld">Edificio y BR</button></div></div><div class="fg"><span class="fl">Comparar contra</span><div class="seg" id="rf-cmp"><button data-c="ly">Año pasado</button><button data-c="max">Precio más alto alcanzado</button><button data-c="mk">Mercado (en prueba)</button></div></div></div>
-        <p class="expl" id="rcal-expl"></p><div class="legend" id="rlegend"></div>
-      </div>
-      <div class="tscroll"><table class="heat rcal" id="rheat"></table></div>
-    </div>
-    <div class="card">
+    <div class="card" id="c-ract">
       <div class="band alert"><span id="ract-title">Acciones sugeridas</span><small>Tarifa vs año pasado y mercado + ocupación vs año pasado + huecos de estancia mínima</small></div>
       <div class="body" style="display:flex;flex-direction:column;gap:12px">
         <div class="hrow"><div class="fg"><span class="fl">Ver</span><div class="seg" id="rf-lvl"><button data-l="unit">Por unidad y noche</button><button data-l="grp">Por grupo y rango de fechas</button></div></div><div class="fg"><span class="fl">Agrupar por</span><div class="seg" id="rf-gact"><button data-g="ct">Ciudad y tipología</button><button data-g="bld">Edificio y BR</button></div></div></div>
@@ -504,17 +514,35 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
       <div class="tscroll"><table class="list" id="ractions"></table></div>
       <div class="body actbar"><span id="ra-count">0 seleccionadas</span><button class="btn" id="ra-add" type="button" disabled>Añadir a la cola de cambios</button><button class="btn ghost" id="ra-all" type="button">Seleccionar todas</button></div>
     </div>
-    <div class="card">
+    <div class="card" id="c-rq">
       <div class="band"><span id="rq-title">Cola de cambios</span><small>Ajustes por fecha para PriceLabs</small></div>
       <div class="tscroll"><table class="list" id="rqueue"></table></div>
       <div class="body actbar"><button class="btn" id="rq-send" type="button" disabled title="Pendiente de conectar con PriceLabs">Enviar a PriceLabs</button><button class="btn ghost" id="rq-copy" type="button">Copiar como CSV</button><button class="btn ghost" id="rq-clear" type="button">Vaciar cola</button><span class="note" id="rq-msg">Enviar a PriceLabs se activará cuando conectemos la cuenta: mandará cada fila como ajuste por fecha (date override) al listing o grupo.</span></div>
     </div>
+    <div class="card" id="c-rcal">
+      <div class="band"><span id="rcal-title">Calendario de tarifas</span><small>Clic en una tipología para ver sus unidades</small></div>
+      <div class="body" style="display:flex;flex-direction:column;gap:8px">
+        <div class="hrow"><div class="fg"><span class="fl">Agrupar por</span><div class="seg" id="rf-gcal"><button data-g="ct">Ciudad y tipología</button><button data-g="bld">Edificio y BR</button></div></div><div class="fg"><span class="fl">Comparar contra</span><div class="seg" id="rf-cmp"><button data-c="ly">Año pasado</button><button data-c="max">Precio más alto alcanzado</button><button data-c="mk">Mercado (en prueba)</button></div></div></div>
+        <p class="expl" id="rcal-expl"></p><div class="legend" id="rlegend"></div>
+      </div>
+      <div class="tscroll"><table class="heat rcal" id="rheat"></table></div>
+    </div>
+    <div class="card" id="c-rchart">
+      <div class="band"><span>Tarifa ofertada por noche</span><small>Media de las noches libres de la selección</small></div>
+      <div class="body" style="display:flex;flex-direction:column;gap:10px">
+        <div class="legend"><span><span class="sw" style="background:var(--s1)"></span>Tarifa ofertada hoy</span><span><span class="sw" style="background:var(--s2)"></span>Tarifa ofertada año pasado</span><span><span class="sw dot"></span>Mercado hoy (AirROI · en prueba)</span></div>
+        <div id="rchart"></div>
+      </div>
+    </div>
+    <div class="card" id="c-rfix"><div class="band"><span>Fechas fijas</span><small>Se comparan con la misma fecha del año pasado</small></div><div class="body" style="display:flex;flex-direction:column;gap:8px">
+      <div class="fixchips" id="rfix"></div>
+    </div></div>
   </section>
 
   <!-- ACTION ALERTS -->
   <section class="panel" id="pg-alerts" hidden>
     <div class="card" id="c-alcfg">
-      <div class="band alert"><span id="al-title">Alerta · código de acción</span><small id="al-sub">Ocupación vs meta + pick-up de los últimos 7 días</small></div>
+      <div class="band"><span id="al-title">Metas y umbrales</span><small id="al-sub">Ocupación vs meta + pick-up de los últimos 7 días</small></div>
       <div class="body" style="display:flex;flex-direction:column;gap:16px">
         <div class="meta-sec"><div class="t">Meta de ocupación por semana (%)</div><div style="display:flex;flex-direction:column;gap:12px" id="meta-inputs"></div></div>
         <div class="meta-sec"><div class="t">Umbrales</div><div class="meta-grid">
@@ -524,16 +552,21 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
           <label for="th-w">Alertar desde semana<input id="th-w" type="number" min="1" max="40"></label>
           <button class="chip" id="th-reset" type="button">Restaurar valores</button>
         </div></div>
+        <div class="meta-sec"><div class="t">Ajuste por ciudad y tipología (pts)</div><div style="display:flex;flex-direction:column;gap:6px;min-width:0"><div class="tscroll"><table class="list madj" id="madj"></table></div><p class="note">Se suma a la meta base de cada semana. Ejemplo: −6 en 4BR+ de Barcelona = la meta de 4BR+ en Barcelona es 6 puntos más baja.</p></div></div>
       </div>
     </div>
     <div class="card" id="c-codes">
-      <div class="band"><span>Código · acción recomendada</span><small>Para recordar qué significa cada código</small></div>
-      <div class="tscroll"><table class="list" id="codes"></table></div>
-      <div class="body"><p class="note">Código tenue: la señal existe pero el pick-up de la ventana elegida ya va en la dirección correcta (sube si estás bajo meta, o se frenó si estás sobre meta). Conviene observar una semana más antes de mover precio.</p></div>
+      <div class="band"><span>Qué significa cada señal</span><small>Ocupación de la semana comparada con su meta</small></div>
+      <div class="body" style="display:flex;flex-direction:column;gap:10px"><div class="scale" id="sigscale"></div>
+        <p class="note">Las señales en <b>tono claro</b> están <b>en observación</b>: la ocupación ya se mueve en la dirección correcta (sube si está bajo la meta, o se frenó si está sobre la meta). Mejor esperar una semana antes de cambiar el precio.</p></div>
+    </div>
+    <div class="card" id="c-prio">
+      <div class="band alert"><span id="prio-title">Qué hacer primero</span><small>Grupos y semanas fuera de meta, de más a menos urgente</small></div>
+      <div class="tscroll"><table class="list prio" id="prio"></table></div>
     </div>
     <div class="kpis" id="akpis"></div>
     <div class="card" id="c-almx">
-      <div class="band"><span id="almx-title">Código de acción por semana</span><small>Clic en una tipología para ver sus unidades</small></div>
+      <div class="band"><span id="almx-title">Señal por semana</span><small>Clic en una señal para ver sus tarifas en Rate Monitoring</small></div>
       <div class="body"><div class="hrow"><div class="fg"><span class="fl">Mostrar</span><div class="seg hview"><button data-h="tb">Tipología › Edificio</button><button data-h="bar">Barrio › Tipología</button></div></div><div class="fg"><span class="fl">Noches</span><div class="seg" id="f-aday"><button data-d="all">Todas</button><button data-d="wd">Entre semana (dom–jue)</button><button data-d="we">Fin de semana (vie–sáb)</button></div></div></div></div>
       <div class="tscroll"><table class="heat" id="alheat"></table></div>
     </div>
@@ -1048,7 +1081,15 @@ S.metaWd=store.get('metaWd',MWD_DEF);S.metaWe=store.get('metaWe',MWE_DEF);
 if(!Array.isArray(S.metaWd)||S.metaWd.length!==META_DEF.length)S.metaWd=MWD_DEF.slice();
 if(!Array.isArray(S.metaWe)||S.metaWe.length!==META_DEF.length)S.metaWe=MWE_DEF.slice();
 const metaW=w=>{const i=META_DEF.findIndex(x=>w+1>=x.f&&w+1<=x.t),a=+S.metaWd[i],b=+S.metaWe[i];return S.aday==='wd'?a:S.aday==='we'?b:Math.round((a*5+b*2)/7*10)/10};
-function codeOf(o,p,w){const T=S.th,gap=o-metaW(w);let c=0;
+// ajuste de meta por ciudad y tipología (pts), sobre la meta base de la semana
+const MADJ_CITY={BCN:0,HOS:-5,MAL:3,SEV:0,ATH:-8}, MADJ_TYP=[-3,0,0,-2,-6];
+const MADJ_DEF={};DIST.forEach(d=>TYP.forEach((t,ti)=>{MADJ_DEF[d.id+'|'+ti]=(MADJ_CITY[d.id]||0)+MADJ_TYP[ti]}));
+S.madj=Object.assign({},MADJ_DEF,store.get('madj',{}));
+const metaU=(di,ti,w)=>Math.max(0,Math.min(100,metaW(w)+(+S.madj[DIST[di].id+'|'+ti]||0)));
+function metaFor(us,w){if(!us||!us.length)return metaW(w);const c={};for(const u of us){const k=units[u].di*5+units[u].ti;c[k]=(c[k]||0)+1}let t=0,n=0;for(const k in c){t+=metaU(Math.floor(k/5),k%5,w)*c[k];n+=c[k]}return t/n}
+const SIG={'-2':['▼▼ Bajar mucho','s-2'],'-1':['▼ Bajar','s-1'],'0':['Mantener','s0'],'1':['▲ Subir','s1'],'2':['▲▲ Subir mucho','s2']};
+const SIG_ACT={'-2':'Bajar tarifa 10–15% y activar promoción','-1':'Bajar tarifa ~5% o abrir estancia mínima','0':'Mantener la tarifa','1':'Subir tarifa ~5%','2':'Subir tarifa 10–15% y cerrar descuentos'};
+function codeOf(o,p,w,us){const T=S.th,gap=o-metaFor(us,w);let c=0;
   if(gap>=T.f)c=2;else if(gap>=T.m)c=1;else if(gap<=-T.f)c=-2;else if(gap<-T.b)c=-1;
   const weak=(c<0&&p>=T.m*S.win/7)||(c>0&&p<=0);return{c,weak,gap}}
 const cTxt=c=>c>0?'+'+c:c<0?'−'+(-c):'';
@@ -1056,9 +1097,11 @@ function buildMeta(){
   const row=(lab,key,pre)=>'<div class="mrow"><span class="ml">'+lab+'</span>'+META_DEF.map((x,i)=>'<label for="'+pre+i+'" class="meta-grid" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);font-family:var(--display);font-weight:600">'+x.l+'<input id="'+pre+i+'" data-k="'+key+'" data-i="'+i+'" type="number" min="0" max="100" value="'+S[key][i]+'"></label>').join('')+'</div>';
   $('#meta-inputs').innerHTML=row('Entre semana (dom–jue)','metaWd','mwd-')+row('Fin de semana (vie–sáb)','metaWe','mwe-')+'<p class="note">Con "Todas las noches" se usa el promedio ponderado: 5 noches entre semana y 2 de fin de semana.</p>';
   $('#meta-inputs').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;const k=inp.dataset.k;S[k][+inp.dataset.i]=v;store.set(k,S[k]);render()});
+  $('#madj').innerHTML='<thead><tr><th>Ciudad</th>'+TYP.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+DIST.map(d=>'<tr><td>'+d.name+'</td>'+TYP.map((t,ti)=>'<td><input type="number" step="1" min="-50" max="50" data-mk="'+d.id+'|'+ti+'" value="'+S.madj[d.id+'|'+ti]+'" aria-label="Ajuste '+d.name+' '+t+'"></td>').join('')+'</tr>').join('')+'</tbody>';
+  $('#madj').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;S.madj[inp.dataset.mk]=v;store.set('madj',S.madj);render()});
   [['f','th-f'],['m','th-m'],['b','th-b'],['w','th-w']].forEach(([k,id])=>{const inp=$('#'+id);inp.value=S.th[k];inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;S.th[k]=k==='w'?Math.min(40,Math.max(1,Math.round(v))):v;store.set('th',S.th);render()}});
 }
-$('#th-reset').onclick=()=>{S.metaWd=MWD_DEF.slice();S.metaWe=MWE_DEF.slice();S.th=Object.assign({},TH_DEF);store.set('metaWd',S.metaWd);store.set('metaWe',S.metaWe);store.set('th',S.th);buildMeta();render()};
+$('#th-reset').onclick=()=>{S.madj=Object.assign({},MADJ_DEF);store.set('madj',S.madj);S.metaWd=MWD_DEF.slice();S.metaWe=MWE_DEF.slice();S.th=Object.assign({},TH_DEF);store.set('metaWd',S.metaWd);store.set('metaWe',S.metaWe);store.set('th',S.th);buildMeta();render()};
 S.aday=store.get('aday','all');if(!['all','wd','we'].includes(S.aday))S.aday='all';
 document.querySelectorAll('#f-aday button').forEach(b=>b.onclick=()=>{S.aday=b.dataset.d;store.set('aday',S.aday);render()});
 // ocupación y pick-up de la semana según el tipo de noche (todas, entre semana dom–jue, fin de semana vie–sáb)
@@ -1067,23 +1110,41 @@ function aOcc(us,w){const n=sumW(wNowN,us,w),pv=sumW(PN(),us,w),we=sumW(WEn,us,w
   const cap=us.length*c;return cap?[a/cap*100,(a-b)/cap*100]:[0,0]}
 function renderAlerts(){
   syncHview();document.querySelectorAll('#f-aday button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===S.aday));
-  $('#almx-title').textContent='Código de acción por semana · '+(S.aday==='we'?'fin de semana (vie–sáb)':S.aday==='wd'?'entre semana (dom–jue)':'todas las noches');
-  const us=selUnits(), from=S.th.w-1;
-  $('#al-sub').textContent='Ocupación vs meta + pick-up de '+(S.win===1?'ayer':'los '+WL());
-  $('#al-title').textContent='Alerta · código de acción desde la semana '+S.th.w;
+  const dayLab=S.aday==='we'?'fin de semana (vie–sáb)':S.aday==='wd'?'entre semana (dom–jue)':'todas las noches';
+  $('#almx-title').textContent='Señal por semana · '+dayLab;
+  const us=selUnits(), from=S.th.w-1, T=S.th;
+  $('#al-sub').textContent='Señales desde la semana '+T.w+' · pick-up de '+(S.win===1?'ayer':'los '+WL());
+  $('#al-title').textContent='Metas y umbrales';
+  // escala explicada con los umbrales actuales
+  const f=nf0.format(T.f),m=nf0.format(T.m),b=nf0.format(T.b);
+  const sc=[['-2',f+' pts o más bajo la meta'],['-1','Más de '+b+' pts bajo la meta'],['0','Entre −'+b+' y +'+m+' pts de la meta'],['1',m+' pts o más sobre la meta'],['2',f+' pts o más sobre la meta']];
+  $('#sigscale').innerHTML=sc.map(([c,w])=>'<div class="'+SIG[c][1]+'"><span class="t">'+SIG[c][0]+'</span><span class="w">'+w+'</span><span class="a">'+SIG_ACT[c]+'</span></div>').join('');
+  // matriz
   let H=weekHead(from,rowsHead())+'<tbody>', cnt={2:0,1:0,'-1':0,'-2':0};
-  rowsTree().forEach(r=>{H+='<tr class="'+r.cls+'">'+rowHead(r);
-    for(let w=from;w<NW;w++){const [o,p]=aOcc(r.us,w),{c,weak,gap}=codeOf(o,p,w);
-      const cc=c===2?'cp2':c===1?'cp1':c===-1?'cn1':c===-2?'cn2':'';
-      H+='<td class="c ac '+cc+(weak?' weak':'')+'" data-tip="<b>'+esc(r.label)+' · S'+(w+1)+'</b><br>'+dd(W0+w*7)+' – '+dd(W0+w*7+6)+'<br>Ocupación: '+nf1.format(o)+'% · meta '+nf1.format(metaW(w))+'%<br>Brecha: '+(gap>=0?'+':'−')+nf1.format(Math.abs(gap))+' pts<br>Pick-up '+WS()+': '+(p>=0?'+':'−')+nf1.format(Math.abs(p))+' pts'+(c?'<br>Código '+cTxt(c)+(weak?' (en observación)':''):'')+'">'+cTxt(c)+'</td>'}
+  const rws=rowsTree();window.__alRows=rws;
+  rws.forEach((r,ri)=>{H+='<tr class="'+r.cls+'">'+rowHead(r);
+    for(let w=from;w<NW;w++){const [o,p]=aOcc(r.us,w),{c,weak,gap}=codeOf(o,p,w,r.us),mt=metaFor(r.us,w);
+      const tip='<b>'+esc(r.label)+' · S'+(w+1)+'</b> · '+dd(W0+w*7)+' – '+dd(W0+w*7+6)+'<br>Ocupación '+nf1.format(o)+'% · meta '+nf1.format(mt)+'% · '+(gap>=0?'+':'−')+nf1.format(Math.abs(gap))+' pts<br>Pick-up '+WS()+': '+(p>=0?'+':'−')+nf1.format(Math.abs(p))+' pts'+(c?'<br><b>'+SIG[c][0]+'</b>'+(weak?' · en observación':'')+'<br>'+SIG_ACT[c]+(W0+w*7-CUT<90?'<br>Clic para ver sus tarifas':''):'');
+      H+='<td class="c'+(c?' sg'+c+' sgx':'')+(weak?' weak':'')+'" data-tip="'+tip+'"'+(c?' data-jr="'+ri+'" data-jw="'+w+'"':'')+'>'+(c?(c===2?'▲▲':c===1?'▲':c===-1?'▼':'▼▼'):'')+'</td>'}
     H+='</tr>'});
   $('#alheat').innerHTML=H+'</tbody>';
-  // conteo por ciudad x tipología (independiente de qué filas estén abiertas)
-  DIST.filter(inLoc).forEach(d=>{const di=DIST.indexOf(d);S.typ.forEach(ti=>{const gu=us.filter(i=>units[i].di===di&&units[i].ti===ti);if(!gu.length)return;
-    for(let w=from;w<NW;w++){const [o,p]=aOcc(gu,w),{c,weak}=codeOf(o,p,w);if(c&&!weak)cnt[c]++}})});
+  // conteo y prioridades por ciudad × tipología (independiente de qué filas estén abiertas)
+  const prios=[];
+  DIST.filter(inLoc).forEach(d=>{const di=DIST.indexOf(d);S.typ.slice().sort().forEach(ti=>{const gu=us.filter(i=>units[i].di===di&&units[i].ti===ti);if(!gu.length)return;let cur=null;
+    for(let w=from;w<NW;w++){const [o,p]=aOcc(gu,w),{c,weak,gap}=codeOf(o,p,w,gu);if(c&&!weak)cnt[c]++;
+      const sgn=c&&!weak?Math.sign(c):0;
+      if(sgn&&cur&&cur.sgn===sgn&&cur.w1===w-1){cur.w1=w;cur.gaps.push(gap);cur.pus.push(p);cur.worst=Math.abs(c)>Math.abs(cur.worst)?c:cur.worst}
+      else{cur=null;if(sgn){cur={di,ti,gu,sgn,w0:w,w1:w,gaps:[gap],pus:[p],worst:c};prios.push(cur)}}}})});
+  prios.forEach(x=>{x.gap=x.gaps.reduce((t,v)=>t+v,0)/x.gaps.length;x.pu=x.pus.reduce((t,v)=>t+v,0)/x.pus.length;x.score=Math.abs(x.gaps.reduce((t,v)=>t+v,0))*Math.sqrt(x.gu.length)*(x.w0<4?2:x.w0<13?1.5:1)});
+  prios.sort((a,b2)=>b2.score-a.score);
   const k=(t,v,d)=>'<div class="kpi"><div class="k">'+t+'</div><div class="v">'+v+'</div><div class="d">'+d+'</div></div>';
-  $('#akpis').innerHTML=k('Subir fuerte (+2)',cnt[2],'semanas × tipología')+k('Subir (+1)',cnt[1],'semanas × tipología')+k('Bajar (−1)',cnt[-1],'semanas × tipología')+k('Bajar fuerte (−2)',cnt[-2],'semanas × tipología');
-  $('#codes').innerHTML='<thead><tr><th>Código</th><th>Acción recomendada</th><th>Gatillo</th></tr></thead><tbody>'+CODES.map(x=>'<tr><td><span class="code '+(x[0]>0?'p':x[0]<0?'n':'z')+'">'+(x[0]?cTxt(x[0]):'0')+'</span></td><td>'+x[1]+'</td><td>'+x[2]+'</td></tr>').join('')+'</tbody>';
+  $('#akpis').innerHTML=k('▲▲ Subir mucho',cnt[2],'semanas × tipología')+k('▲ Subir',cnt[1],'semanas × tipología')+k('▼ Bajar',cnt[-1],'semanas × tipología')+k('▼▼ Bajar mucho',cnt[-2],'semanas × tipología');
+  const top=prios.slice(0,12);
+  $('#prio-title').textContent='Qué hacer primero · '+prios.length+' rango'+(prios.length===1?'':'s')+' fuera de meta';
+  $('#prio').innerHTML='<thead><tr><th>Grupo</th><th>Semanas</th><th class="n">Ocupación vs meta</th><th class="n">Pick-up '+WS()+'</th><th>Señal</th><th>Qué hacer</th><th></th></tr></thead><tbody>'+
+    (top.length?top.map((x,i)=>{const q0=W0+x.w0*7-CUT,inR=q0<90;return '<tr><td><b>'+DIST[x.di].name+' · '+TYP[x.ti]+'</b> <span class="note">('+x.gu.length+' u.)</span></td><td>S'+(x.w0+1)+(x.w1>x.w0?'–S'+(x.w1+1):'')+' · '+dd(W0+x.w0*7).toLowerCase()+' – '+dd(W0+x.w1*7+6).toLowerCase()+'</td><td class="n '+(x.gap>=0?'up':'dn')+'">'+(x.gap>=0?'+':'−')+nf1.format(Math.abs(x.gap))+' pts</td><td class="n">'+(x.pu>=0?'+':'−')+nf1.format(Math.abs(x.pu))+' pts</td><td><span class="sig '+SIG[x.worst][1]+'">'+SIG[x.worst][0]+'</span></td><td>'+SIG_ACT[x.worst]+'</td><td>'+(inR?'<button class="btn ghost" type="button" data-pj="'+i+'">Ver tarifas</button>':'<span class="note">Fuera de los 90 días de Rate Monitoring</span>')+'</td></tr>'}).join(''):'<tr><td colspan="7">Todo dentro de meta con estos filtros. </td></tr>')+'</tbody>';
+  $('#prio').querySelectorAll('button[data-pj]').forEach(bt=>bt.onclick=()=>{const x=top[+bt.dataset.pj];jumpToRates(x.gu,x.w0,x.w1,DIST[x.di].name+' · '+TYP[x.ti],false)});
+  $('#alheat').querySelectorAll('td[data-jr]').forEach(td=>td.onclick=()=>{const r=rws[+td.dataset.jr],w=+td.dataset.jw;if(W0+w*7-CUT>=90)return;jumpToRates(r.us,w,w,r.label,r.cls==='lb')});
   // reservas lejanas
   const ws=W0+from*7, list=[];
   for(const u of us)for(let i=uS[u];i<uE[u];i++){if(bCr[i]>CUT-S.win&&bCr[i]<=CUT&&bCa[i]>CUT&&bCi[i]>=ws&&bCi[i]<W0+NW*7)list.push(i)}
@@ -1094,6 +1155,14 @@ function renderAlerts(){
     (list.length>40?'<tr><td colspan="8">… y '+(list.length-40)+' más</td></tr>':'')+'</tbody>';
 }
 
+// salto desde Ocupación vs meta: filtra Rate Monitoring al grupo y enfoca esas semanas
+function jumpToRates(us,w0,w1,label,isBld){
+  const ds=[...new Set(us.map(u=>DIST[units[u].di].id))], ts=[...new Set(us.map(u=>units[u].ti))].sort(), bs=[...new Set(us.map(u=>uBld[u]))];
+  const q0=Math.max(0,W0+w0*7-CUT), q1=Math.min(89,W0+w1*7+6-CUT);
+  S.rf.dist=ds;S.rf.bar=[];S.rf.typ=ts;S.rf.bld=isBld&&bs.length===1?bs:[];S.rf.h=q1<30?30:q1<60?60:90;
+  S.rfocus={q0,q1,label:label+' · '+dlab(CUT+q0)+' – '+dlab(CUT+q1)};store.set('rf',S.rf);S.rsel.clear();
+  S.atab='rates';store.set('atab','rates');syncAtabs();render();window.scrollTo(0,0);
+}
 // ================= RATE MONITORING =================
 // Modelo con tarifas simuladas. Con datos reales: rateOf = snapshot diario de tarifas publicadas
 // (PriceLabs/PMS guardado en BigQuery), mkt = precio de mercado (PriceLabs/AirROI), min/base = PriceLabs.
@@ -1170,7 +1239,7 @@ const rUnits=()=>{const b=rBase();if(!Array.isArray(S.rf.bld)||!S.rf.bld.length)
 const rPrune=()=>{if(Array.isArray(S.rf.bld)&&S.rf.bld.length){const bs=new Set(rBase().map(i=>uBld[i]));S.rf.bld=S.rf.bld.filter(n=>bs.has(n))}};
 const segBind=(sel,attr,key,cast)=>document.querySelectorAll(sel+' button').forEach(b=>{b.setAttribute('aria-pressed',cast(b.dataset[attr])===S.rf[key]);b.onclick=()=>{S.rf[key]=cast(b.dataset[attr]);store.set('rf',S.rf);S.rsel.clear();render()}});
 function buildRFilters(){
-  const save=()=>{S.rf.bar=S.rf.bar.filter(x=>S.rf.dist.includes(x.split('|')[0]));rPrune();store.set('rf',S.rf);S.rsel.clear();render()};
+  const save=()=>{S.rfocus=null;S.rf.bar=S.rf.bar.filter(x=>S.rf.dist.includes(x.split('|')[0]));rPrune();store.set('rf',S.rf);S.rsel.clear();render()};
   const multi=(sel,opts,key,allLabel)=>{const g=$(sel);g.innerHTML='';
     const all=document.createElement('button');all.className='chip';all.textContent=allLabel;all.setAttribute('aria-pressed',S.rf[key].length===0);all.onclick=()=>{S.rf[key]=[];save()};g.appendChild(all);
     opts.forEach(o=>{const b=document.createElement('button');b.className='chip';b.textContent=o.name;const on=S.rf[key].includes(o.id);b.setAttribute('aria-pressed',on);b.onclick=()=>{S.rf[key]=on?S.rf[key].filter(x=>x!==o.id):S.rf[key].concat(o.id);save()};g.appendChild(b)})};
@@ -1237,6 +1306,7 @@ function renderRates(){
   buildRFilters();
   if(!RM||RM.key!==S.rf.ref+'|'+S.rfix.join(','))buildRM();
   const us=rUnits(), H=S.rf.h, snap=S.rf.ref==='snap';
+  const fo=$('#rfocus');fo.hidden=!S.rfocus;if(S.rfocus){fo.innerHTML='<b>Enfocado en '+esc(S.rfocus.label)+'</b><p>Vienes de Ocupación vs meta. Las acciones sugeridas muestran solo esas fechas, marcadas en el calendario. <button class="fclear" id="rfocus-x" type="button">Quitar foco</button></p>';$('#rfocus-x').onclick=()=>{S.rfocus=null;render()}}
   $('#rstatus').innerHTML=snap
     ?'<b>Vista con histórico de tarifas (simulado)</b><p>Así se verá cuando guardemos cada día las tarifas publicadas por unidad y noche. Ese histórico todavía no existe: hay que empezar a guardarlo ya (por ejemplo, un export diario de PriceLabs a BigQuery) para tener la comparación completa dentro de un año.</p>'
     :'<b>Vista solo con reservas (lo disponible hoy)</b><p>Sin histórico, la tarifa del año pasado solo se conoce en las noches que se vendieron (tarifa por noche de la reserva). Las noches no vendidas aparecen como "s/r" y no reciben sugerencia de tarifa.</p>';
@@ -1258,7 +1328,7 @@ function renderRates(){
   const D2=[3,8,15,25],cls=v=>bad(v)?'sr':Math.abs(v)<2?'q0':v>0?(v<D2[0]?'qp1':v<D2[1]?'qp2':v<D2[2]?'qp3':v<D2[3]?'qp4':'qp5'):(-v<D2[0]?'qn1':-v<D2[1]?'qn2':-v<D2[2]?'qn3':'qn4');
   $('#rlegend').innerHTML='<span>Diferencia:</span>'+[['qn4','≤ −15%'],['qn2','−3 a −8%'],['q0','±2%'],['qp2','+3 a +8%'],['qp4','+15 a +25%'],['qp5','> +25%'],['rb','R reservada'],['sr','s/r sin referencia']].map(x=>'<span><span class="sq '+x[0]+'"></span>'+x[1]+'</span>').join('');
   let h='<thead><tr><th class="rh">'+(S.rf.gcal==='bld'?(S.rf.typ.length>1?'Ciudad / edificio / tipología / unidad':'Ciudad / edificio / unidad'):'Ciudad / tipología / unidad')+'</th>';
-  for(let q=0;q<H;q++){const d=CUT+q,fx=RM.fix.has(d);h+='<th class="'+(DW[d]===5||DW[d]===6?'we':'')+'" title="'+(fx?'Fecha fija: se compara con '+dlabY(RM.dlq[q]):'Se compara con '+dlabY(RM.dlq[q]))+'">'+DOW[DW[d]]+(fx?' ★':'')+'<br>'+String(DD[d]).padStart(2,'0')+'<br>'+MES[DM[d]]+'</th>'}
+  for(let q=0;q<H;q++){const d=CUT+q,fx=RM.fix.has(d);h+='<th class="'+(DW[d]===5||DW[d]===6?'we':'')+(S.rfocus&&q>=S.rfocus.q0&&q<=S.rfocus.q1?' foc':'')+'" title="'+(fx?'Fecha fija: se compara con '+dlabY(RM.dlq[q]):'Se compara con '+dlabY(RM.dlq[q]))+'">'+DOW[DW[d]]+(fx?' ★':'')+'<br>'+String(DD[d]).padStart(2,'0')+'<br>'+MES[DM[d]]+'</th>'}
   h+='</tr></thead><tbody>';
   const rows=[];
   DIST.forEach((dst,di)=>{const du=us.filter(i=>units[i].di===di);if(!du.length)return;rows.push({cls:'l0',depth:0,label:dst.name,us:du});
@@ -1288,7 +1358,8 @@ function renderRates(){
     h+='</tr>'});
   $('#rheat').innerHTML=h+'</tbody>';
   // acciones
-  const acts=rActions(us), nB=acts.filter(a=>a.a==='Bajar').length, nS=acts.filter(a=>a.a==='Subir').length, nE=acts.length-nB-nS;
+  let acts=rActions(us);if(S.rfocus)acts=acts.filter(a=>a.q>=S.rfocus.q0&&a.q<=S.rfocus.q1);
+  const nB=acts.filter(a=>a.a==='Bajar').length, nS=acts.filter(a=>a.a==='Subir').length, nE=acts.length-nB-nS;
   $('#ract-title').textContent='Acciones sugeridas · '+nB+' bajar · '+nS+' subir · '+nE+' estancia mínima';
   $('#rr-expl').textContent='Bajar: tarifa '+S.rr.rate+'% o más sobre el año pasado y ocupación '+S.rr.occ+' pts o más por debajo del año pasado; o el año pasado ya estaba vendida, faltan '+S.rr.lead+' días o menos y hoy está más cara y con menos ocupación. Subir: tarifa '+S.rr.rate+'% o más por debajo y ocupación '+S.rr.occ+' pts o más por encima; o ocupación '+(2*S.rr.occ)+' pts o más por encima con tarifa igual o menor. Estancia mínima: huecos entre reservas más cortos que la estancia mínima. La ocupación se mide en el grupo ciudad y tipología en ±3 días. Sin referencia del año pasado no se sugiere tarifa; el mercado (AirROI) está en prueba y no entra en las reglas.';
   const actTag=a=>'<span class="act '+(a==='Bajar'?'dn':a==='Subir'?'up':'ms')+'">'+(a==='Estancia'?'Estancia mín.':a)+'</span>';
