@@ -8,8 +8,9 @@ Se abre en una portada con el índice. Desde ahí, una barra lateral fija (que s
 
 1. **Home** (borrador): GBV, ocupación y ADR en cartera de los próximos 90 días, y el pick-up de la ventana elegida.
 2. **GBV Tracker**: métricas GBV, ocupación y ADR. Curva de pick-up por mes de estancia con año pasado, cierre, proyección y meta (línea fija), tabla por mes y mapas de calor de pick-up (GBV, OCC o ADR) y ocupación a 40 semanas, con vista por tipología, barrio o todas las unidades.
-3. **Channel Distribution** (próximamente): mix de GBV, ADR y comisión por canal.
-4. **Action Alerts**: ocupación vs meta por semana, códigos de acción y reservas nuevas lejanas.
+3. **Rate Monitoring** (modelo): tarifa ofertada hoy en noches libres vs la tarifa a la que se ofertó la misma noche el año pasado (−364 días), calendario de diferencias, reserva del año pasado (ADR, antelación, plataforma), acciones sugeridas de subir o bajar y cola de cambios exportable a CSV.
+4. **Channel Distribution** (próximamente): mix de GBV, ADR y comisión por canal.
+5. **Action Alerts**: ocupación vs meta por semana, códigos de acción y reservas nuevas lejanas.
 
 Los filtros están solo en el GBV Tracker, en una barra fija arriba de la página: país, región, ciudad, barrio (Barcelona, Málaga y Sevilla), tipología y ventana de pick-up (ayer, 3 días o 7 días). Home y Action Alerts muestran todo el portafolio con pick-up de 7 días.
 
@@ -17,7 +18,7 @@ Los filtros están solo en el GBV Tracker, en una barra fija arriba de la págin
 
 ## Datos
 
-Las reservas son **simuladas** (corte fijo al 12 de octubre de 2026). Barcelona usa los nombres y habitaciones reales de las unidades; el resto de mercados es ilustrativo.
+Las reservas y las tarifas publicadas son **simuladas** (corte fijo al 12 de octubre de 2026). Barcelona usa los nombres y habitaciones reales de las unidades; el resto de mercados es ilustrativo.
 
 ## Cómo correrlo en local
 
