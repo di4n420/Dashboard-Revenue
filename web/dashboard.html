@@ -102,6 +102,8 @@ td.rb{background:var(--surface-2);color:var(--muted)}
 table.list td .act{display:inline-block;font-family:var(--display);font-weight:800;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px}
 .act.dn{background:var(--bad-bg);color:var(--bad)}.act.up{background:var(--good-bg);color:var(--good)}
 table.list td input.nr{width:78px;font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+table.list tr.ahead td{background:var(--surface-2);padding-block:9px}
+table.list tr.ahead .ct{color:var(--ink-2);font-weight:400}
 table.list td.why{white-space:normal;min-width:220px;color:var(--ink-2)}
 table.list input[type=checkbox]{accent-color:var(--navy);width:15px;height:15px}
 .actbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
@@ -164,6 +166,8 @@ table.heat tr.l2 td.c{font-weight:500;font-size:11.5px}
 .weak{opacity:.38}
 .meta-grid{display:flex;flex-wrap:wrap;gap:14px 10px;align-items:flex-end}
 .meta-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);font-family:var(--display);font-weight:600;letter-spacing:.04em}
+.mrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.mrow .ml{font-family:var(--display);font-size:12.5px;font-weight:700;min-width:170px;padding-bottom:8px}
 .meta-grid input{width:66px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-variant-numeric:tabular-nums}
 .meta-sec{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-start}
 .meta-sec>.t{font-family:var(--display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);font-weight:700;min-width:180px;padding-top:22px}
@@ -420,7 +424,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
     <div class="card">
       <div class="band"><span id="rcal-title">Calendario de tarifas</span><small>Clic en una tipología para ver sus unidades</small></div>
       <div class="body" style="display:flex;flex-direction:column;gap:8px">
-        <div class="hrow"><div class="fg"><span class="fl">Agrupar por</span><div class="seg" id="rf-gcal"><button data-g="ct">Ciudad y tipología</button><button data-g="bld">Edificio y BR</button></div></div><div class="fg"><span class="fl">Comparar contra</span><div class="seg" id="rf-cmp"><button data-c="ly">Año pasado</button><button data-c="max">Precio más alto publicado</button><button data-c="mk">Mercado (en prueba)</button></div></div></div>
+        <div class="hrow"><div class="fg"><span class="fl">Agrupar por</span><div class="seg" id="rf-gcal"><button data-g="ct">Ciudad y tipología</button><button data-g="bld">Edificio y BR</button></div></div><div class="fg"><span class="fl">Comparar contra</span><div class="seg" id="rf-cmp"><button data-c="ly">Año pasado</button><button data-c="max">Precio más alto alcanzado</button><button data-c="mk">Mercado (en prueba)</button></div></div></div>
         <p class="expl" id="rcal-expl"></p><div class="legend" id="rlegend"></div>
       </div>
       <div class="tscroll"><table class="heat rcal" id="rheat"></table></div>
@@ -453,7 +457,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
     <div class="card" id="c-alcfg">
       <div class="band alert"><span id="al-title">Alerta · código de acción</span><small id="al-sub">Ocupación vs meta + pick-up de los últimos 7 días</small></div>
       <div class="body" style="display:flex;flex-direction:column;gap:16px">
-        <div class="meta-sec"><div class="t">Meta de ocupación por semana (%)</div><div class="meta-grid" id="meta-inputs"></div></div>
+        <div class="meta-sec"><div class="t">Meta de ocupación por semana (%)</div><div style="display:flex;flex-direction:column;gap:12px" id="meta-inputs"></div></div>
         <div class="meta-sec"><div class="t">Umbrales</div><div class="meta-grid">
           <label for="th-f">Fuerte (pts)<input id="th-f" type="number" min="1" max="50"></label>
           <label for="th-m">Media (pts)<input id="th-m" type="number" min="1" max="50"></label>
@@ -930,17 +934,24 @@ function renderOcc(){
 
 // ================= TAB 3 =================
 const CODES=[[2,'Subir tarifa 10–15% y cerrar descuentos','Ocupación ≥ meta + Fuerte'],[1,'Subir tarifa 5%','Ocupación ≥ meta + Media'],[0,'Mantener','Dentro de la banda de la meta'],[-1,'Bajar tarifa 5% o abrir estadía mínima','Ocupación < meta − Bajo meta'],[-2,'Bajar tarifa 10–15% y activar promo','Ocupación ≤ meta − Fuerte']];
-const metaW=w=>{const i=META_DEF.findIndex(x=>w+1>=x.f&&w+1<=x.t);return +S.meta[i]};
+// metas por tipo de noche; "todas las noches" = promedio ponderado (5 noches entre semana + 2 de fin de semana)
+const META_GAP=[10,14,16,16,14,13,12,10,8,6,4];
+const MWD_DEF=META_DEF.map((x,i)=>Math.round(x.v-META_GAP[i]*2/7)), MWE_DEF=META_DEF.map((x,i)=>Math.round(x.v+META_GAP[i]*5/7));
+S.metaWd=store.get('metaWd',MWD_DEF);S.metaWe=store.get('metaWe',MWE_DEF);
+if(!Array.isArray(S.metaWd)||S.metaWd.length!==META_DEF.length)S.metaWd=MWD_DEF.slice();
+if(!Array.isArray(S.metaWe)||S.metaWe.length!==META_DEF.length)S.metaWe=MWE_DEF.slice();
+const metaW=w=>{const i=META_DEF.findIndex(x=>w+1>=x.f&&w+1<=x.t),a=+S.metaWd[i],b=+S.metaWe[i];return S.aday==='wd'?a:S.aday==='we'?b:Math.round((a*5+b*2)/7*10)/10};
 function codeOf(o,p,w){const T=S.th,gap=o-metaW(w);let c=0;
   if(gap>=T.f)c=2;else if(gap>=T.m)c=1;else if(gap<=-T.f)c=-2;else if(gap<-T.b)c=-1;
   const weak=(c<0&&p>=T.m*S.win/7)||(c>0&&p<=0);return{c,weak,gap}}
 const cTxt=c=>c>0?'+'+c:c<0?'−'+(-c):'';
 function buildMeta(){
-  $('#meta-inputs').innerHTML=META_DEF.map((x,i)=>'<label for="mt-'+i+'">'+x.l+'<input id="mt-'+i+'" type="number" min="0" max="100" value="'+S.meta[i]+'"></label>').join('');
-  $('#meta-inputs').querySelectorAll('input').forEach((inp,i)=>inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;S.meta[i]=v;store.set('meta',S.meta);render()});
+  const row=(lab,key,pre)=>'<div class="mrow"><span class="ml">'+lab+'</span>'+META_DEF.map((x,i)=>'<label for="'+pre+i+'" class="meta-grid" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);font-family:var(--display);font-weight:600">'+x.l+'<input id="'+pre+i+'" data-k="'+key+'" data-i="'+i+'" type="number" min="0" max="100" value="'+S[key][i]+'"></label>').join('')+'</div>';
+  $('#meta-inputs').innerHTML=row('Entre semana (dom–jue)','metaWd','mwd-')+row('Fin de semana (vie–sáb)','metaWe','mwe-')+'<p class="note">Con "Todas las noches" se usa el promedio ponderado: 5 noches entre semana y 2 de fin de semana.</p>';
+  $('#meta-inputs').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;const k=inp.dataset.k;S[k][+inp.dataset.i]=v;store.set(k,S[k]);render()});
   [['f','th-f'],['m','th-m'],['b','th-b'],['w','th-w']].forEach(([k,id])=>{const inp=$('#'+id);inp.value=S.th[k];inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;S.th[k]=k==='w'?Math.min(40,Math.max(1,Math.round(v))):v;store.set('th',S.th);render()}});
 }
-$('#th-reset').onclick=()=>{S.meta=META_DEF.map(x=>x.v);S.th=Object.assign({},TH_DEF);store.set('meta',S.meta);store.set('th',S.th);buildMeta();render()};
+$('#th-reset').onclick=()=>{S.metaWd=MWD_DEF.slice();S.metaWe=MWE_DEF.slice();S.th=Object.assign({},TH_DEF);store.set('metaWd',S.metaWd);store.set('metaWe',S.metaWe);store.set('th',S.th);buildMeta();render()};
 S.aday=store.get('aday','all');if(!['all','wd','we'].includes(S.aday))S.aday='all';
 document.querySelectorAll('#f-aday button').forEach(b=>b.onclick=()=>{S.aday=b.dataset.d;store.set('aday',S.aday);render()});
 // ocupación y pick-up de la semana según el tipo de noche (todas, entre semana dom–jue, fin de semana vie–sáb)
@@ -957,7 +968,7 @@ function renderAlerts(){
   rowsTree().forEach(r=>{H+='<tr class="'+r.cls+'">'+rowHead(r);
     for(let w=from;w<NW;w++){const [o,p]=aOcc(r.us,w),{c,weak,gap}=codeOf(o,p,w);
       const cc=c===2?'cp2':c===1?'cp1':c===-1?'cn1':c===-2?'cn2':'';
-      H+='<td class="c ac '+cc+(weak?' weak':'')+'" data-tip="<b>'+esc(r.label)+' · S'+(w+1)+'</b><br>'+dd(W0+w*7)+' – '+dd(W0+w*7+6)+'<br>Ocupación: '+nf1.format(o)+'% · meta '+metaW(w)+'%<br>Brecha: '+(gap>=0?'+':'−')+nf1.format(Math.abs(gap))+' pts<br>Pick-up '+WS()+': '+(p>=0?'+':'−')+nf1.format(Math.abs(p))+' pts'+(c?'<br>Código '+cTxt(c)+(weak?' (en observación)':''):'')+'">'+cTxt(c)+'</td>'}
+      H+='<td class="c ac '+cc+(weak?' weak':'')+'" data-tip="<b>'+esc(r.label)+' · S'+(w+1)+'</b><br>'+dd(W0+w*7)+' – '+dd(W0+w*7+6)+'<br>Ocupación: '+nf1.format(o)+'% · meta '+nf1.format(metaW(w))+'%<br>Brecha: '+(gap>=0?'+':'−')+nf1.format(Math.abs(gap))+' pts<br>Pick-up '+WS()+': '+(p>=0?'+':'−')+nf1.format(Math.abs(p))+' pts'+(c?'<br>Código '+cTxt(c)+(weak?' (en observación)':''):'')+'">'+cTxt(c)+'</td>'}
     H+='</tr>'});
   $('#alheat').innerHTML=H+'</tbody>';
   // conteo por ciudad x tipología (independiente de qué filas estén abiertas)
@@ -989,8 +1000,8 @@ function rateOf(ui,d,asOf){const u=units[ui],D=DIST[u.di],o=seasonO(u.di,u.ti,d)
 function mktOf(di,ti,d,asOf){const D=DIST[di],o=seasonO(di,ti,d),yr=d>=TYSTART?1.02:1;return Math.round(TYPP[ti]*D.p*(.7+.6*o)*leadF(d-asOf)*yr*(1+(hsh(di*10+ti,d,5)-.5)*.12))}
 const uMS=units.map((u,i)=>hsh(i,3,9)<.55?2:3);
 const uBld=units.map(u=>(u.name.match(/^[^_\-|(#]+/)||[u.name])[0].trim());
-const grpKey=u=>S.rf.gact==='bld'?units[u].di+'|'+uBld[u]+'|'+units[u].ti:units[u].di+'|'+units[u].ti;
-const grpLabel=u=>S.rf.gact==='bld'?uBld[u]+' · '+TYP[units[u].ti]:DIST[units[u].di].name+' · '+TYP[units[u].ti];
+const grpKey=u=>S.rf.gact==='bld'?units[u].di+'|'+uBld[u]+(S.rf.typ.length>1?'|'+units[u].ti:''):units[u].di+'|'+units[u].ti;
+const grpLabel=u=>S.rf.gact==='bld'?uBld[u]+(S.rf.typ.length>1?' · '+TYP[units[u].ti]:''):DIST[units[u].di].name+' · '+TYP[units[u].ti];
 const isoOf=d=>dt(d).toISOString().slice(0,10), fromIso=x=>{const [y,m,dd2]=x.split('-').map(Number);return idx(y,m-1,dd2)};
 let RB=null; // índices base (se calculan una vez)
 function buildRB(){
@@ -1019,7 +1030,13 @@ function buildRM(){
     else if(S.rf.ref==='snap')rLY[j]=rateOf(u,dl,dl-q); // tarifa publicada a la misma antelación (requiere histórico)
   }
   const mk={},mkL={};DIST.forEach((D,di)=>TYP.forEach((t,ti)=>{const a=new Float64Array(H),b=new Float64Array(H);for(let q=0;q<H;q++){a[q]=mktOf(di,ti,CUT+q,CUT);b[q]=mktOf(di,ti,dlq[q],dlq[q]-q)}mk[di+'|'+ti]=a;mkL[di+'|'+ti]=b}));
-  RM={dlq,fix,rLY,lyAt,lyBk,mk,mkL,key:S.rf.ref+'|'+S.rfix.join(',')};
+  // precio más alto alcanzado para la noche: historial propio de tarifas (solo con histórico) o tarifa de la reserva del año pasado
+  const rMx=new Float64Array(NU*H).fill(NaN), rMxS=new Uint8Array(NU*H), rMxD=new Int32Array(NU*H);
+  for(let u=0;u<NU;u++)for(let q=0;q<H;q++){const j=u*H+q,b=lyBk[j];let mx=NaN,src=0,md=0;
+    if(S.rf.ref==='snap'){mx=RB.rMax[j];src=1;md=RB.rMaxD[j]}
+    if(b>=0){const v=rateOf(u,dlq[q],bCr[b]);if(isNaN(mx)||v>mx){mx=v;src=2;md=bCr[b]}}
+    rMx[j]=mx;rMxS[j]=src;rMxD[j]=md}
+  RM={dlq,fix,rLY,lyAt,lyBk,mk,mkL,rMx,rMxS,rMxD,key:S.rf.ref+'|'+S.rfix.join(',')};
 }
 const RR_DEF={rate:10,occ:10,down:10,up:8,lead:21};
 const FIX_DEF=['2026-10-12','2026-11-01','2026-12-06','2026-12-08','2026-12-24','2026-12-25','2026-12-31','2027-01-01','2027-01-06'];
@@ -1110,19 +1127,23 @@ function renderRates(){
   drawRChart(us,H);
   // calendario
   const vsMk=S.rf.cmp==='mk', vsMx=S.rf.cmp==='max';
-  $('#rcal-title').textContent='Calendario de tarifas · diferencia vs '+(vsMk?'mercado':vsMx?'precio más alto publicado':'año pasado');
-  $('#rcal-expl').textContent='Cada celda es cuánto más cara (azul) o más barata (rojo) está la tarifa de hoy frente '+(vsMk?'al mercado de AirROI (en prueba: nuestra tarifa es neta por noche y el mercado puede incluir limpieza u otros extras)':vsMx?'al precio más alto que se publicó para esa noche (siempre igual o más barata: muestra cuánto se ha bajado)':'a la del año pasado')+'. "R": noche reservada. "s/r": sin referencia del año pasado. Subrayado violeta: hueco más corto que la estancia mínima. Las fechas fijas llevan ★ en la cabecera.';
+  $('#rcal-title').textContent='Calendario de tarifas · diferencia vs '+(vsMk?'mercado':vsMx?'precio más alto alcanzado':'año pasado');
+  $('#rcal-expl').textContent='Cada celda es cuánto más cara (azul) o más barata (rojo) está la tarifa de hoy frente '+(vsMk?'al mercado de AirROI (en prueba: nuestra tarifa es neta por noche y el mercado puede incluir limpieza u otros extras)':vsMx?'al precio más alto al que llegó esa noche: el máximo de nuestro historial de tarifas (solo con histórico) o la tarifa de la reserva del año pasado. Muestra cuánto se ha bajado':'a la del año pasado')+'. "R": noche reservada. "s/r": sin referencia del año pasado. Subrayado violeta: hueco más corto que la estancia mínima. Las fechas fijas llevan ★ en la cabecera.';
   const D2=[3,8,15,25],cls=v=>bad(v)?'sr':Math.abs(v)<2?'q0':v>0?(v<D2[0]?'qp1':v<D2[1]?'qp2':v<D2[2]?'qp3':v<D2[3]?'qp4':'qp5'):(-v<D2[0]?'qn1':-v<D2[1]?'qn2':-v<D2[2]?'qn3':'qn4');
   $('#rlegend').innerHTML='<span>Diferencia:</span>'+[['qn4','≤ −15%'],['qn2','−3 a −8%'],['q0','±2%'],['qp2','+3 a +8%'],['qp4','+15 a +25%'],['qp5','> +25%'],['rb','R reservada'],['sr','s/r sin referencia']].map(x=>'<span><span class="sq '+x[0]+'"></span>'+x[1]+'</span>').join('');
-  let h='<thead><tr><th class="rh">'+(S.rf.gcal==='bld'?'Ciudad / edificio · BR / unidad':'Ciudad / tipología / unidad')+'</th>';
+  let h='<thead><tr><th class="rh">'+(S.rf.gcal==='bld'?(S.rf.typ.length>1?'Ciudad / edificio / tipología / unidad':'Ciudad / edificio / unidad'):'Ciudad / tipología / unidad')+'</th>';
   for(let q=0;q<H;q++){const d=CUT+q,fx=RM.fix.has(d);h+='<th class="'+(DW[d]===5||DW[d]===6?'we':'')+'" title="'+(fx?'Fecha fija: se compara con '+dlabY(RM.dlq[q]):'Se compara con '+dlabY(RM.dlq[q]))+'">'+DOW[DW[d]]+(fx?' ★':'')+'<br>'+String(DD[d]).padStart(2,'0')+'<br>'+MES[DM[d]]+'</th>'}
   h+='</tr></thead><tbody>';
   const rows=[];
   DIST.forEach((dst,di)=>{const du=us.filter(i=>units[i].di===di);if(!du.length)return;rows.push({cls:'l0',depth:0,label:dst.name,us:du});
-    if(S.rf.gcal==='bld'){const gm={};du.forEach(i=>{const k=uBld[i]+'|'+units[i].ti;(gm[k]=gm[k]||[]).push(i)});
-      Object.keys(gm).sort((x,y)=>{const [bx,tx]=x.split('|'),[by,ty]=y.split('|');return bx.localeCompare(by)||tx-ty}).forEach(k=>{const tu=gm[k],key='RB|'+dst.id+'|'+k;
-        rows.push({cls:'l1',depth:0,label:uBld[tu[0]]+' · '+TYP[units[tu[0]].ti],count:tu.length,key,us:tu});
-        if(S.open.has(key))tu.forEach(i=>rows.push({cls:'l2',depth:1,label:units[i].name,us:[i],unit:i}))})}
+    if(S.rf.gcal==='bld'){const gm={};du.forEach(i=>{(gm[uBld[i]]=gm[uBld[i]]||[]).push(i)});const multiT=S.rf.typ.length>1;
+      Object.keys(gm).sort((x,y)=>x.localeCompare(y)).forEach(bn=>{const bu=gm[bn],key='RB|'+dst.id+'|'+bn;
+        rows.push({cls:'lb',depth:0,label:bn,count:bu.length,key,us:bu});
+        if(!S.open.has(key))return;
+        if(multiT){S.rf.typ.slice().sort().forEach(ti=>{const tu=bu.filter(i=>units[i].ti===ti);if(!tu.length)return;const k2=key+'|'+ti;
+            rows.push({cls:'l1',depth:1,label:TYP[ti],count:tu.length,key:k2,us:tu});
+            if(S.open.has(k2))tu.forEach(i=>rows.push({cls:'l2',depth:2,label:units[i].name,us:[i],unit:i}))})}
+        else bu.forEach(i=>rows.push({cls:'l2',depth:1,label:units[i].name,us:[i],unit:i}))})}
     else S.rf.typ.slice().sort().forEach(ti=>{const tu=du.filter(i=>units[i].ti===ti);if(!tu.length)return;const key='R|'+dst.id+'|'+ti;
       rows.push({cls:'l1',depth:0,label:TYP[ti],count:tu.length,key,us:tu});
       if(S.open.has(key))tu.forEach(i=>rows.push({cls:'l2',depth:1,label:units[i].name,us:[i],unit:i}))})});
@@ -1130,14 +1151,14 @@ function renderRates(){
     for(let q=0;q<H;q++){const d=CUT+q,head='<b>'+esc(r.label)+'</b> · '+dlab(d)+' · antelación '+q+' días<br>Se compara con '+dlabY(RM.dlq[q])+(RM.fix.has(d)?' (fecha fija)':' (mismo día de la semana)');
       if(r.unit!=null){const u=r.unit,j=u*RB.H+q,mk=RM.mk[units[u].di+'|'+units[u].ti][q];
         if(RB.nowBk[j]>=0){const b=RB.nowBk[j];h+='<td class="c rb" data-tip="'+head+'<br><b>Reservada</b>: ADR '+nf0.format(bAdr[b])+' € · '+chanOf(b)+' · antelación '+(bCi[b]-bCr[b])+' días<br>Año pasado: '+lyBkTxt(j)+'">R</td>';continue}
-        const rl=RM.rLY[j], dr=isNaN(rl)?null:(RB.rNow[j]/rl-1)*100, dm=(RB.rNow[j]/mk-1)*100, dx=(RB.rNow[j]/RB.rMax[j]-1)*100, v=vsMk?dm:vsMx?dx:dr, g=RB.gap[j];
+        const rl=RM.rLY[j], dr=isNaN(rl)?null:(RB.rNow[j]/rl-1)*100, dm=(RB.rNow[j]/mk-1)*100, dx=isNaN(RM.rMx[j])?null:(RB.rNow[j]/RM.rMx[j]-1)*100, v=vsMk?dm:vsMx?dx:dr, g=RB.gap[j];
         const lyTxt=isNaN(rl)?'Sin referencia del año pasado (no se vendió y no hay histórico)':nf0.format(rl)+' € ('+(dr>=0?'+':'−')+nf0.format(Math.abs(dr))+'%) · '+(RM.lyAt[j]?'tarifa del día en que se reservó':'tarifa publicada a la misma antelación');
-        h+='<td class="c '+cls(v)+(g?' gp':'')+'" data-tip="'+head+'<br><b>Tarifa ofertada hoy: '+nf0.format(RB.rNow[j])+' €</b> · estancia mín. '+uMS[u]+'<br>Año pasado: '+lyTxt+'<br>Precio más alto publicado: '+nf0.format(RB.rMax[j])+' € (el '+dd(RB.rMaxD[j]).toLowerCase()+', a '+(CUT+q-RB.rMaxD[j])+' días) · hoy '+(dx>=0?'+':'−')+nf0.format(Math.abs(dx))+'%<br>Mercado AirROI (en prueba): '+nf0.format(mk)+' € ('+(dm>=0?'+':'−')+nf0.format(Math.abs(dm))+'%)<br>'+lyBkTxt(j)+(g?'<br><b>Hueco de '+g+' noche'+(g>1?'s':'')+'</b> más corto que la estancia mínima':'')+'">'+(bad(v)?'s/r':(v>=0?'+':'−')+nf0.format(Math.abs(v)))+'</td>';}
-      else{let n=0,sn=0,sl=0,nl=0,sm=0,sx=0;for(const u of r.us){const j=u*RB.H+q;if(RB.nowBk[j]>=0)continue;n++;sn+=RB.rNow[j];sx+=RB.rMax[j];sm+=RM.mk[units[u].di+'|'+units[u].ti][q];if(!isNaN(RM.rLY[j])){sl+=RM.rLY[j];nl++}}
+        h+='<td class="c '+cls(v)+(g?' gp':'')+'" data-tip="'+head+'<br><b>Tarifa ofertada hoy: '+nf0.format(RB.rNow[j])+' €</b> · estancia mín. '+uMS[u]+'<br>Año pasado: '+lyTxt+'<br>Precio más alto alcanzado: '+(dx==null?'sin dato (no hay histórico ni reserva del año pasado)':nf0.format(RM.rMx[j])+' € ('+(RM.rMxS[j]===1?'historial de tarifas, el '+dd(RM.rMxD[j]).toLowerCase()+' a '+(CUT+q-RM.rMxD[j])+' días':'reserva del año pasado del '+ddy(RM.rMxD[j]))+') · hoy '+(dx>=0?'+':'−')+nf0.format(Math.abs(dx))+'%')+'<br>Mercado AirROI (en prueba): '+nf0.format(mk)+' € ('+(dm>=0?'+':'−')+nf0.format(Math.abs(dm))+'%)<br>'+lyBkTxt(j)+(g?'<br><b>Hueco de '+g+' noche'+(g>1?'s':'')+'</b> más corto que la estancia mínima':'')+'">'+(bad(v)?'s/r':(v>=0?'+':'−')+nf0.format(Math.abs(v)))+'</td>';}
+      else{let n=0,sn=0,sl=0,nl=0,sm=0,sx=0,sxn=0,nx=0;for(const u of r.us){const j=u*RB.H+q;if(RB.nowBk[j]>=0)continue;n++;sn+=RB.rNow[j];if(!isNaN(RM.rMx[j])){sx+=RM.rMx[j];sxn+=RB.rNow[j];nx++}sm+=RM.mk[units[u].di+'|'+units[u].ti][q];if(!isNaN(RM.rLY[j])){sl+=RM.rLY[j];nl++}}
         if(!n){h+='<td class="c rb" data-tip="'+head+'<br>Todas las unidades reservadas">R</td>';continue}
         let sn2=0;for(const u of r.us){const j=u*RB.H+q;if(RB.nowBk[j]<0&&!isNaN(RM.rLY[j]))sn2+=RB.rNow[j]}
-        const dr=nl?(sn2/sl-1)*100:null, dm=(sn/sm-1)*100, dx=(sn/sx-1)*100, v=vsMk?dm:vsMx?dx:dr, go=rGroupOcc(r.us,q);
-        h+='<td class="c '+cls(v)+'" data-tip="'+head+'<br><b>Tarifa media hoy: '+nf0.format(sn/n)+' €</b> · más alta publicada '+nf0.format(sx/n)+' € ('+(dx>=0?'+':'−')+nf0.format(Math.abs(dx))+'%) · mercado '+nf0.format(sm/n)+' € ('+(dm>=0?'+':'−')+nf0.format(Math.abs(dm))+'%)<br>Año pasado: '+(nl?nf0.format(sl/nl)+' € en '+nl+' noches comparables ('+(dr>=0?'+':'−')+nf0.format(Math.abs(dr))+'%)':'sin referencia')+'<br>Noches libres: '+n+' de '+r.us.length+'<br>Ocupación de esas fechas: hoy '+nf0.format(go.o)+'% · año pasado a esta antelación '+nf0.format(go.ol)+'%">'+(bad(v)?'s/r':(v>=0?'+':'−')+nf0.format(Math.abs(v)))+'</td>';}}
+        const dr=nl?(sn2/sl-1)*100:null, dm=(sn/sm-1)*100, dx=nx?(sxn/sx-1)*100:null, v=vsMk?dm:vsMx?dx:dr, go=rGroupOcc(r.us,q);
+        h+='<td class="c '+cls(v)+'" data-tip="'+head+'<br><b>Tarifa media hoy: '+nf0.format(sn/n)+' €</b> · más alta alcanzada '+(nx?nf0.format(sx/nx)+' € ('+(dx>=0?'+':'−')+nf0.format(Math.abs(dx))+'%)':'sin dato')+' · mercado '+nf0.format(sm/n)+' € ('+(dm>=0?'+':'−')+nf0.format(Math.abs(dm))+'%)<br>Año pasado: '+(nl?nf0.format(sl/nl)+' € en '+nl+' noches comparables ('+(dr>=0?'+':'−')+nf0.format(Math.abs(dr))+'%)':'sin referencia')+'<br>Noches libres: '+n+' de '+r.us.length+'<br>Ocupación de esas fechas: hoy '+nf0.format(go.o)+'% · año pasado a esta antelación '+nf0.format(go.ol)+'%">'+(bad(v)?'s/r':(v>=0?'+':'−')+nf0.format(Math.abs(v)))+'</td>';}}
     h+='</tr>'});
   $('#rheat').innerHTML=h+'</tbody>';
   // acciones
@@ -1145,16 +1166,22 @@ function renderRates(){
   $('#ract-title').textContent='Acciones sugeridas · '+nB+' bajar · '+nS+' subir · '+nE+' estancia mínima';
   $('#rr-expl').textContent='Bajar: tarifa '+S.rr.rate+'% o más sobre el año pasado y ocupación '+S.rr.occ+' pts o más por debajo del año pasado; o el año pasado ya estaba vendida, faltan '+S.rr.lead+' días o menos y hoy está más cara y con menos ocupación. Subir: tarifa '+S.rr.rate+'% o más por debajo y ocupación '+S.rr.occ+' pts o más por encima; o ocupación '+(2*S.rr.occ)+' pts o más por encima con tarifa igual o menor. Estancia mínima: huecos entre reservas más cortos que la estancia mínima. La ocupación se mide en el grupo ciudad y tipología en ±3 días. Sin referencia del año pasado no se sugiere tarifa; el mercado (AirROI) está en prueba y no entra en las reglas.';
   const actTag=a=>'<span class="act '+(a==='Bajar'?'dn':a==='Subir'?'up':'ms')+'">'+(a==='Estancia'?'Estancia mín.':a)+'</span>';
-  let t;
-  if(S.rf.lvl==='unit'){
-    rLast=acts.slice(0,60).map(a=>Object.assign(a,{key:'u|'+a.u+'|'+a.d}));
-    t='<thead><tr><th></th><th>Unidad</th><th>Noche</th><th class="n">Antel.</th><th class="n">Hoy</th><th class="n">Año pasado</th><th class="n">Mercado (prueba)</th><th class="n">Ocup. hoy / AP</th><th>Reserva del año pasado</th><th>Acción</th><th class="n">Nuevo valor</th><th>Motivo</th></tr></thead><tbody>';
-    t+=rLast.length?rLast.map((a,i)=>{const j=a.u*RB.H+a.q,b=RM.lyBk[j];return '<tr><td><input type="checkbox" data-ri="'+i+'" aria-label="Seleccionar" '+(S.rsel.has(a.key)?'checked':'')+'></td><td>'+esc(units[a.u].name)+'</td><td>'+dlab(a.d)+(RM.fix.has(a.d)?' ★':'')+'</td><td class="n">'+a.q+' d</td><td class="n">'+nf0.format(a.rn)+' €</td><td class="n">'+(isNaN(a.rl)?'s/r':nf0.format(a.rl)+' € <span class="'+(a.dr>=0?'up':'dn')+'">'+(a.dr>=0?'+':'−')+nf0.format(Math.abs(a.dr))+'%</span>')+'</td><td class="n">'+nf0.format(a.mk)+' €</td><td class="n">'+nf0.format(a.go.o)+'% / '+nf0.format(a.go.ol)+'%</td><td>'+(b>=0?'ADR '+nf0.format(bAdr[b])+' € · '+(bCi[b]-bCr[b])+' d · '+chanOf(b):'No se vendió')+'</td><td>'+actTag(a.a)+'</td><td class="n">'+(a.a==='Estancia'?uMS[a.u]+' → <input class="nr" type="number" min="1" max="7" data-ri="'+i+'" value="'+a.ms+'" aria-label="Nueva estancia mínima"> n':'<input class="nr" type="number" data-ri="'+i+'" value="'+a.sug+'" aria-label="Nueva tarifa"> €')+'</td><td class="why">'+a.why+'</td></tr>'}).join(''):'<tr><td colspan="13">No hay acciones con estas reglas y filtros.</td></tr>';
-  }else{
-    rLast=rRanges(acts).slice(0,60).map(r=>Object.assign(r,{key:'g|'+r.grp+'|'+r.a+'|'+r.q0}));
-    t='<thead><tr><th></th><th>Grupo</th><th>Fechas</th><th class="n">Noches · unidades</th><th class="n">Dif. vs AP</th><th class="n">Ocup. vs AP</th><th>Acción</th><th class="n">Ajuste</th><th>Motivo</th></tr></thead><tbody>';
-    t+=rLast.length?rLast.map((r,i)=>'<tr><td><input type="checkbox" data-ri="'+i+'" aria-label="Seleccionar" '+(S.rsel.has(r.key)?'checked':'')+'></td><td>'+r.label+'</td><td>'+dlab(CUT+r.q0)+(r.q1>r.q0?' – '+dlab(CUT+r.q1):'')+'</td><td class="n">'+r.n+' · '+r.units+'</td><td class="n">'+(r.items.some(x=>x.dr!=null)?pct(r.dr):'s/r')+'</td><td class="n">'+(r.gap>=0?'+':'−')+nf0.format(Math.abs(r.gap))+' pts</td><td>'+actTag(r.a)+'</td><td class="n">'+(r.a==='Estancia'?'Bajar estancia mín.':'<input class="nr" type="number" data-ri="'+i+'" value="'+r.pct+'" aria-label="Ajuste %"> %')+'</td><td class="why">'+r.items[0].why+(r.n>1?' (y '+(r.n-1)+' más)':'')+'</td></tr>').join(''):'<tr><td colspan="9">No hay acciones con estas reglas y filtros.</td></tr>';
-  }
+  let t;const isB=S.rf.gact==='bld';
+  const UROW=(a,i)=>{const j=a.u*RB.H+a.q,b=RM.lyBk[j];return '<tr><td><input type="checkbox" data-ri="'+i+'" aria-label="Seleccionar" '+(S.rsel.has(a.key)?'checked':'')+'></td><td>'+esc(units[a.u].name)+'</td><td>'+dlab(a.d)+(RM.fix.has(a.d)?' ★':'')+'</td><td class="n">'+a.q+' d</td><td class="n">'+nf0.format(a.rn)+' €</td><td class="n">'+(isNaN(a.rl)?'s/r':nf0.format(a.rl)+' € <span class="'+(a.dr>=0?'up':'dn')+'">'+(a.dr>=0?'+':'−')+nf0.format(Math.abs(a.dr))+'%</span>')+'</td><td class="n">'+nf0.format(a.mk)+' €</td><td class="n">'+nf0.format(a.go.o)+'% / '+nf0.format(a.go.ol)+'%</td><td>'+(b>=0?'ADR '+nf0.format(bAdr[b])+' € · '+(bCi[b]-bCr[b])+' d · '+chanOf(b):'No se vendió')+'</td><td>'+actTag(a.a)+'</td><td class="n">'+(a.a==='Estancia'?uMS[a.u]+' → <input class="nr" type="number" min="1" max="7" data-ri="'+i+'" value="'+a.ms+'" aria-label="Nueva estancia mínima"> n':'<input class="nr" type="number" data-ri="'+i+'" value="'+a.sug+'" aria-label="Nueva tarifa"> €')+'</td><td class="why">'+a.why+'</td></tr>'};
+  const GROW=(r,i)=>'<tr><td><input type="checkbox" data-ri="'+i+'" aria-label="Seleccionar" '+(S.rsel.has(r.key)?'checked':'')+'></td><td>'+r.label+'</td><td>'+dlab(CUT+r.q0)+(r.q1>r.q0?' – '+dlab(CUT+r.q1):'')+'</td><td class="n">'+r.n+' · '+r.units+'</td><td class="n">'+(r.items.some(x=>x.dr!=null)?pct(r.dr):'s/r')+'</td><td class="n">'+(r.gap>=0?'+':'−')+nf0.format(Math.abs(r.gap))+' pts</td><td>'+actTag(r.a)+'</td><td class="n">'+(r.a==='Estancia'?'Bajar estancia mín.':'<input class="nr" type="number" data-ri="'+i+'" value="'+r.pct+'" aria-label="Ajuste %"> %')+'</td><td class="why">'+r.items[0].why+(r.n>1?' (y '+(r.n-1)+' más)':'')+'</td></tr>';
+  let items,rowF,ncol;
+  if(S.rf.lvl==='unit'){items=acts.map(a=>Object.assign(a,{key:'u|'+a.u+'|'+a.d}));t='<thead><tr><th></th><th>Unidad</th><th>Noche</th><th class="n">Antel.</th><th class="n">Hoy</th><th class="n">Año pasado</th><th class="n">Mercado (prueba)</th><th class="n">Ocup. hoy / AP</th><th>Reserva del año pasado</th><th>Acción</th><th class="n">Nuevo valor</th><th>Motivo</th></tr></thead><tbody>';rowF=UROW;ncol=12}
+  else{items=rRanges(acts).map(r=>Object.assign(r,{key:'g|'+r.grp+'|'+r.a+'|'+r.q0}));t='<thead><tr><th></th><th>Grupo</th><th>Fechas</th><th class="n">Noches · unidades</th><th class="n">Dif. vs AP</th><th class="n">Ocup. vs AP</th><th>Acción</th><th class="n">Ajuste</th><th>Motivo</th></tr></thead><tbody>';rowF=GROW;ncol=9}
+  rLast=[];
+  if(isB){
+    // primero el edificio; al abrirlo aparecen sus acciones (por tipología si se filtró más de una)
+    const by={};items.forEach(it=>{const u=it.u!=null?it.u:it.items[0].u,b=units[u].di+'|'+uBld[u];(by[b]=by[b]||{b,u,list:[],score:0});by[b].list.push(it);by[b].score+=it.score});
+    const bs=Object.values(by).sort((x,y)=>y.score-x.score).slice(0,40);
+    bs.forEach(g=>{const key='RA|'+S.rf.lvl+'|'+g.b,o=S.open.has(key),cnt=a=>g.list.filter(x=>x.a===a).length;
+      t+='<tr class="ahead"><td></td><td colspan="'+(ncol-1)+'"><button class="xbtn" data-k="'+esc(key)+'" aria-expanded="'+o+'"><span class="pm">'+(o?'−':'+')+'</span><b>'+esc(uBld[g.u])+'</b> <span class="ct">· '+DIST[units[g.u].di].name+' · '+g.list.length+' acciones: '+cnt('Bajar')+' bajar, '+cnt('Subir')+' subir, '+cnt('Estancia')+' estancia mín.</span></button></td></tr>';
+      if(o)g.list.slice(0,40).forEach(it=>{rLast.push(it);t+=rowF(it,rLast.length-1)})});
+    if(!bs.length)t+='<tr><td colspan="'+ncol+'">No hay acciones con estas reglas y filtros.</td></tr>';
+  }else{items.slice(0,60).forEach(it=>{rLast.push(it);t+=rowF(it,rLast.length-1)});if(!rLast.length)t+='<tr><td colspan="'+ncol+'">No hay acciones con estas reglas y filtros.</td></tr>'}
   $('#ractions').innerHTML=t+'</tbody>';
   const upd=()=>{const n=S.rsel.size;$('#ra-count').textContent=n+' seleccionada'+(n===1?'':'s');$('#ra-add').disabled=!n};
   $('#ractions').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.onchange=()=>{const kk=rLast[+cb.dataset.ri].key;cb.checked?S.rsel.add(kk):S.rsel.delete(kk);upd()});
