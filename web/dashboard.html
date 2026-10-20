@@ -155,6 +155,28 @@ td.gp{box-shadow:inset 0 -3px 0 var(--s3)}
 .comm{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
 .comm label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);font-family:var(--display);font-weight:600}
 .comm input{width:76px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:1000px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.acts{grid-template-columns:minmax(0,1fr)}}
+.actc{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--muted);padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.actc:hover{border-color:var(--ink-2)}.actc:focus-visible{outline:2px solid var(--s1)}
+.actc.bad{border-left-color:var(--bad)}.actc.good{border-left-color:var(--good)}.actc.warn{border-left-color:#d99a1a}
+.actc .t{font-family:var(--display);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.actc .v{font-family:var(--display);font-size:17px;font-weight:800;line-height:1.2}
+.actc .d{font-size:12.5px;color:var(--ink-2)}
+.actc .go{font-size:12px;color:var(--s1);font-weight:600;margin-top:2px}
+.hk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.hk{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:620px){.hk{grid-template-columns:minmax(0,1fr)}}
+.hk .kpi .rows{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin-top:6px;font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.hk .kpi .rows b{color:var(--ink);font-weight:600;text-align:right}
+.minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.minis{grid-template-columns:minmax(0,1fr)}}
+.mini{background:var(--surface);border:1px solid var(--line);padding:12px 14px;min-width:0}
+.mini h4{margin:0 0 4px;font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.mini .sub{font-size:12px;color:var(--ink-2);margin-bottom:6px}
+.mini svg{display:block;width:100%;height:auto}
+.mini svg text{font-family:var(--body);font-size:10.5px;fill:var(--ink-2)}
+.hgrid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:1000px){.hgrid2{grid-template-columns:minmax(0,1fr)}}
 .hrow{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
 .expl{font-size:12.5px;color:var(--ink-2);margin:0;max-width:95ch}
 .sq{display:inline-block;width:14px;height:12px;vertical-align:middle;margin-right:5px;border:1px solid var(--line)}
@@ -337,7 +359,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
     <div class="cv-meta"><span class="pill">Datos de ejemplo</span><span id="cv-cut"></span></div>
     <nav class="cv-index" aria-label="Índice">
       <h2>Índice</h2>
-      <button class="cv-item" data-go="home"><span class="n">01</span><span class="t">Home</span><span class="st">En prueba</span><span class="d">Resumen del portafolio y accesos rápidos a cada sección.</span></button>
+      <button class="cv-item" data-go="home"><span class="n">01</span><span class="t">Home</span><span class="st">En prueba</span><span class="d">Resumen de la cartera del mes vs año pasado y vs cierre del año pasado, con tarjetas de acción.</span></button>
       <button class="cv-item" data-go="gbv"><span class="n">02</span><span class="t">GBV Tracker</span><span class="st on">Disponible</span><span class="d">Curva de pick-up, pick-up por mes de estancia y ocupación semanal a 40 semanas.</span></button>
       <button class="cv-item" data-go="channels"><span class="n">03</span><span class="t">Channel Distribution</span><span class="st">Modelo</span><span class="d">Mix de GBV por canal, ADR bruto y neto de comisión, antelación, cancelación y pick-up por canal, más la calculadora de paridad de tarifas.</span></button>
       <button class="cv-item" data-go="alerts"><span class="n">04</span><span class="t">Action Alerts</span><span class="st on">Disponible</span><span class="d">Ocupación vs meta por semana y Rate Monitoring: tarifas de noches libres vs año pasado, con acciones de subida o bajada.</span></button>
@@ -366,15 +388,31 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
 
   <!-- HOME -->
   <section class="panel" id="pg-home" hidden>
-    <p class="lead">Vista rápida de lo que hay en cartera para los próximos 90 días de todo el portafolio. </p>
-    <div class="status"><b>Página en prueba</b><p>Home todavía está en prueba: los indicadores pueden cambiar y faltan secciones por construir.</p></div>
-    <div class="kpis" id="hkpis"></div>
-    <div class="shortcuts">
-      <button class="sc" data-go="gbv"><b>GBV Tracker</b><span>Curva de pick-up por mes de estancia y ocupación semanal.</span></button>
-      <button class="sc" data-go="alerts"><b>Action Alerts</b><span>Semanas sobre o bajo la meta y qué acción tomar.</span></button>
-      <button class="sc" data-go="channels"><b>Channel Distribution</b><span>Mix y rentabilidad neta por canal de venta.</span></button>
+    <div class="atabs" id="htabs" role="tablist" style="margin-top:0"><button class="atab" role="tab" data-htab="sum">Resumen de cartera</button><button class="atab" role="tab" data-htab="pres">Presentación de resultados</button></div>
+    <div class="panel" id="h-sum" style="padding-top:0">
+      <div class="status"><b>Página en prueba</b><p>Home todavía está en prueba: los indicadores pueden cambiar.</p></div>
+      <div class="row-ctl"><div class="fg" id="h-per"><span class="fl">Mes de estancia</span></div><span class="note" id="h-perlab"></span></div>
+      <div class="acts" id="hacts"></div>
+      <div class="hk" id="hkpis"></div>
+      <div class="card" id="c-hcharts">
+        <div class="band"><span id="hch-title">Cartera por noche</span><small>Hoy vs año pasado al mismo día vs cierre del año pasado</small></div>
+        <div class="body" style="display:flex;flex-direction:column;gap:10px">
+          <div class="legend"><span><span class="sw" style="background:var(--s1)"></span>Cartera hoy</span><span><span class="sw" style="background:var(--s2)"></span>Año pasado, mismo día</span><span><span class="sw dash"></span>Cierre año pasado</span></div>
+          <div class="minis" id="hminis"></div>
+        </div>
+      </div>
+      <div class="card" id="c-hmkt">
+        <div class="band"><span>Resumen por mercado</span><small>Mes elegido · cartera hoy vs año pasado</small></div>
+        <div class="tscroll"><table class="grid" id="hmkt"></table></div>
+      </div>
+      <div class="hgrid2">
+        <div class="card" id="c-hcrit"><div class="band alert"><span>Semanas críticas</span><small>Próximas 8 semanas</small></div><div class="tscroll"><table class="list prio" id="hcrit"></table></div></div>
+        <div class="card" id="c-hmov"><div class="band"><span id="hmov-title">Mayores movimientos</span><small>Edificios con más pick-up neto</small></div><div class="tscroll"><table class="list" id="hmov"></table></div></div>
+      </div>
     </div>
-    <div class="wip"><h3>Por construir en Home</h3><p>Resumen por mercado, semanas críticas de las próximas 8 semanas y cambios más grandes del pick-up.</p></div>
+    <div id="h-pres" hidden>
+      <div class="wip"><h3>Presentación de resultados</h3><p>Esta subsección se armará con el formato de la foto de referencia que me vas a enviar.</p></div>
+    </div>
   </section>
 
   <!-- GBV TRACKER -->
@@ -688,6 +726,13 @@ units.forEach((u,ui)=>{
   }
   uE[ui]=B.u.length;
 });
+// bloqueos simulados (estancias de propietario, mantenimiento) sobre noches que no se vendieron
+const NB=units.length,BLKF=new Uint8Array(NB*SIM_END);
+{const bk=new Uint8Array(NB*SIM_END);for(let i=0;i<B.ci.length;i++)if(B.ca[i]>1e8)for(let k=0;k<B.n[i];k++)bk[B.u[i]*SIM_END+B.ci[i]+k]=1;
+ let sd=7771;const r=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff};
+ for(let u=0;u<NB;u++){let d=0;while(d<SIM_END){if(r()<.014){const len=2+Math.floor(r()*8);for(let k=0;k<len&&d+k<SIM_END;k++)if(!bk[u*SIM_END+d+k])BLKF[u*SIM_END+d+k]=1;d+=len+5}else d++}}}
+const BLC=new Int32Array(NB*(SIM_END+1));for(let u=0;u<NB;u++){let a=0;for(let d=0;d<SIM_END;d++){a+=BLKF[u*SIM_END+d];BLC[u*(SIM_END+1)+d+1]=a}}
+const blkRange=(us,a,b)=>{let t=0;for(const u of us)t+=BLC[u*(SIM_END+1)+b]-BLC[u*(SIM_END+1)+a];return t};
 const bCi=Int32Array.from(B.ci), bN=Int32Array.from(B.n), bCr=Int32Array.from(B.cr), bCa=Float64Array.from(B.ca), bAdr=Float64Array.from(B.adr), bU=Int32Array.from(B.u);
 
 // ---------- agregados semanales (corte de hoy y hace 7 días) ----------
@@ -845,7 +890,7 @@ document.querySelectorAll('#f-metric button').forEach(b=>b.onclick=()=>{S.metric
 function setTab(t,quiet){S.tab=t;store.set('tab',t);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['pickup','ocupacion'].forEach(p=>$('#p-'+p).hidden=p!==t);if(!quiet)render()}
 const TITLES={home:'Home',gbv:'GBV Tracker',channels:'Channel Distribution',alerts:'Action Alerts'};
 S.atab=store.get('atab','occ');if(!['occ','rates'].includes(S.atab))S.atab='occ';
-function syncAtabs(){const on=S.page==='alerts',fb=$('#fbar');fb.hidden=false;if(on&&S.atab==='occ')$('#pg-alerts').prepend(fb);else if(S.page==='channels')$('#pg-channels').prepend(fb);else $('#pg-gbv').prepend(fb);$('#atabs').hidden=!on;$('#pg-alerts').hidden=!(on&&S.atab==='occ');$('#pg-rates').hidden=!(on&&S.atab==='rates');document.querySelectorAll('.atab').forEach(b=>b.setAttribute('aria-selected',b.dataset.atab===S.atab))}
+function syncAtabs(){const on=S.page==='alerts',fb=$('#fbar');fb.hidden=false;if(on&&S.atab==='occ')$('#pg-alerts').prepend(fb);else if(S.page==='channels')$('#pg-channels').prepend(fb);else if(S.page==='home')$('#pg-home').prepend(fb);else $('#pg-gbv').prepend(fb);$('#atabs').hidden=!on;$('#pg-alerts').hidden=!(on&&S.atab==='occ');$('#pg-rates').hidden=!(on&&S.atab==='rates');document.querySelectorAll('.atab').forEach(b=>b.setAttribute('aria-selected',b.dataset.atab===S.atab))}
 document.querySelectorAll('.atab').forEach(b=>b.onclick=()=>{S.atab=b.dataset.atab;store.set('atab',S.atab);syncAtabs();render()});
 function go(page){if(!(page in TITLES))page='cover';S.page=page;
   $('#cover').hidden=page!=='cover';$('#app').hidden=page==='cover';
@@ -1591,18 +1636,92 @@ function renderChannels(){
     $('#cm-reset').onclick=()=>{S.comm=Object.assign({},COMM_DEF);store.set('comm',S.comm);cc.querySelectorAll('input').forEach(i=>i.value=S.comm[i.dataset.ch]);render()}}
 }
 
+S.htab=store.get('htab','sum');if(!['sum','pres'].includes(S.htab))S.htab='sum';S.hper=store.get('hper','0');
+document.querySelectorAll('[data-htab]').forEach(b=>b.onclick=()=>{S.htab=b.dataset.htab;store.set('htab',S.htab);render();window.scrollTo(0,0)});
+function hPeriod(){const A=MONTHS[0],Bm=MONTHS[1];if(S.hper==='1')return{a:Bm.a,b:Bm.b,la:Bm.la,lb:Bm.lb,lab:MESL[Bm.m]+' '+Bm.y};
+  if(S.hper==='01')return{a:A.a,b:Bm.b,la:A.la,lb:Bm.lb,lab:MESL[A.m]+' y '+MESL[Bm.m].toLowerCase()+' '+Bm.y};return{a:A.a,b:A.b,la:A.la,lb:A.lb,lab:MESL[A.m]+' '+A.y}}
+// métricas de cartera para un rango de estancia: hoy, año pasado al mismo día y cierre del año pasado
+function hStats(us,P){
+  const t=otbMulti(us,P.a,P.b,[CUT,CUT-S.win],'g'), tn=otbMulti(us,P.a,P.b,[CUT,CUT-S.win],'n');
+  const l=otbMulti(us,P.la,P.lb,[CUT-LYS,CUT-LYS-S.win,P.lb-1],'g'), ln=otbMulti(us,P.la,P.lb,[CUT-LYS,CUT-LYS-S.win,P.lb-1],'n');
+  const cap=us.length*(P.b-P.a), capL=us.length*(P.lb-P.la), bl=blkRange(us,P.a,P.b), blL=blkRange(us,P.la,P.lb), av=Math.max(1,cap-bl), avL=Math.max(1,capL-blL);
+  const m=(g,n,a)=>({g,n,occ:n/a*100,adr:n?g/n:0,rev:g/a});
+  return{now:Object.assign(m(t[0],tn[0],av),{bl,blp:cap?bl/cap*100:0}),ly:Object.assign(m(l[0],ln[0],avL),{bl:blL,blp:capL?blL/capL*100:0}),lf:Object.assign(m(l[2],ln[2],avL),{bl:blL,blp:capL?blL/capL*100:0}),
+    pu:t[0]-t[1],puL:l[0]-l[1],puN:tn[0]-tn[1]}
+}
+function miniChart(title,sub,days,tv,lv,fv,fmt,fy){
+  const W=520,H=170,mg={l:44,r:10,t:10,b:22},n=days.length,vals=tv.concat(lv,fv).filter(v=>v!=null&&isFinite(v));if(!vals.length)return'';
+  const lo=Math.min(0,...vals),R=niceRange(lo,Math.max(...vals)),X=i=>mg.l+i/Math.max(1,n-1)*(W-mg.l-mg.r),Y=v=>mg.t+(1-(v-R.lo)/(R.top-R.lo))*(H-mg.t-mg.b);
+  let g='';for(let v=R.lo;v<=R.top+1e-9;v+=R.step)g+='<line x1="'+mg.l+'" x2="'+(W-mg.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(mg.l-5)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+fy(v)+'</text>';
+  days.forEach((d,i)=>{if(DD[d]===1||DD[d]%7===1&&n<=31)g+='<text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle">'+DD[d]+' '+MES[DM[d]].toLowerCase()+'</text>'});
+  const path=a=>{let d='',pen=false;a.forEach((v,i)=>{if(v==null||!isFinite(v)){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});return d};
+  g+='<path d="'+path(fv)+'" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="'+path(lv)+'" fill="none" stroke="var(--s2)" stroke-width="1.8"/><path d="'+path(tv)+'" fill="none" stroke="var(--s1)" stroke-width="2.4"/>';
+  const cw=(W-mg.l-mg.r)/Math.max(1,n);
+  days.forEach((d,i)=>{g+='<rect x="'+(X(i)-cw/2)+'" y="'+mg.t+'" width="'+cw+'" height="'+(H-mg.t-mg.b)+'" fill="transparent" data-tip="<b>'+title+' · '+DOWL[DW[d]]+' '+dd(d).toLowerCase()+'</b><br><span style=&quot;color:var(--s1)&quot;>●</span> Hoy: '+fmt(tv[i])+'<br><span style=&quot;color:var(--s2)&quot;>●</span> Año pasado, mismo día: '+fmt(lv[i])+'<br>Cierre año pasado: '+fmt(fv[i])+'"/>'});
+  return '<div class="mini"><h4>'+title+'</h4><div class="sub">'+sub+'</div><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+title+'">'+g+'</svg></div>';
+}
 function renderHome(){
-  const us=selUnits(), a=CUT, b=CUT+90, cap=us.length*90;
-  const [g0,gw]=otbMulti(us,a,b,[CUT,CUT-S.win],'g'), [gl]=otbMulti(us,a-LYS,b-LYS,[CUT-LYS],'g');
-  const [n0,nw]=otbMulti(us,a,b,[CUT,CUT-S.win],'n'), [nl]=otbMulti(us,a-LYS,b-LYS,[CUT-LYS],'n');
-  const o0=cap?n0/cap*100:0, ol=cap?nl/cap*100:0, adr=n0?g0/n0:0, adrl=nl?gl/nl:0;
-  const cl=v=>v>=0?'up':'dn';
-  const k=(t,v,d)=>'<div class="kpi"><div class="k">'+t+'</div><div class="v">'+v+'</div><div class="d">'+d+'</div></div>';
+  document.querySelectorAll('[data-htab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.htab===S.htab));
+  const pres=S.htab==='pres';$('#h-sum').hidden=pres;$('#h-pres').hidden=!pres;$('#fbar').hidden=pres;if(pres)return;
+  // periodo
+  const pe=$('#h-per');pe.querySelectorAll('.chip').forEach(n=>n.remove());
+  [['0',MESL[MONTHS[0].m]+' '+MONTHS[0].y],['1',MESL[MONTHS[1].m]+' '+MONTHS[1].y],['01','Ambos meses']].forEach(([k,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',S.hper===k);b.onclick=()=>{S.hper=k;store.set('hper',k);render()};pe.appendChild(b)});
+  const us=selUnits(), P=hPeriod(), st=hStats(us,P), N=st.now, L=st.ly, F=st.lf;
+  $('#h-perlab').textContent=us.length+' unidades · corte '+ddy(CUT);
+  const vp=(a,b)=>b?(a/b-1)*100:0, sp=(v,t)=>'<span class="'+(v>=0?'up':'dn')+'">'+t+'</span>';
+  // tarjetas KPI: hoy / año pasado mismo día / cierre año pasado
+  const tile=(t,v,rows)=>'<div class="kpi"><div class="k">'+t+'</div><div class="v">'+v+'</div><div class="rows">'+rows.map(r=>'<span>'+r[0]+'</span><b>'+r[1]+'</b>').join('')+'</div></div>';
   $('#hkpis').innerHTML=
-    k('GBV en cartera · 90 días',kmoney(g0),'<span class="'+cl(g0-gl)+'">'+pct(gl?(g0/gl-1)*100:0)+'</span> vs año pasado')+
-    k('Ocupación · 90 días',nf1.format(o0)+'%','<span class="'+cl(o0-ol)+'">'+(o0-ol>=0?'+':'−')+nf1.format(Math.abs(o0-ol))+' pts</span> vs año pasado')+
-    k('ADR en cartera · 90 días',money(adr),'<span class="'+cl(adr-adrl)+'">'+pct(adrl?(adr/adrl-1)*100:0)+'</span> vs año pasado')+
-    k('Pick-up '+WL(),ck(g0-gw)+' €',sgn(n0-nw)+' noches para los próximos 90 días');
+    tile('GBV en cartera',kmoney(N.g),[['vs AP mismo día',sp(N.g-L.g,pct(vp(N.g,L.g)))],['Cierre AP',kmoney(F.g)],['Avance vs cierre',nf0.format(F.g?N.g/F.g*100:0)+'%']])+
+    tile('Ocupación',nf1.format(N.occ)+'%',[['vs AP mismo día',sp(N.occ-L.occ,(N.occ-L.occ>=0?'+':'−')+nf1.format(Math.abs(N.occ-L.occ))+' pts')],['Cierre AP',nf1.format(F.occ)+'%'],['Falta vs cierre',nf1.format(Math.max(0,F.occ-N.occ))+' pts']])+
+    tile('ADR',nf0.format(N.adr)+' €',[['vs AP mismo día',sp(N.adr-L.adr,pct(vp(N.adr,L.adr)))],['Cierre AP',nf0.format(F.adr)+' €'],['vs cierre AP',sp(N.adr-F.adr,pct(vp(N.adr,F.adr)))]])+
+    tile('RevPAR',nf0.format(N.rev)+' €',[['vs AP mismo día',sp(N.rev-L.rev,pct(vp(N.rev,L.rev)))],['Cierre AP',nf0.format(F.rev)+' €'],['Avance vs cierre',nf0.format(F.rev?N.rev/F.rev*100:0)+'%']])+
+    tile('Bloqueos',nf0.format(N.bl)+' n',[['% de las noches',nf1.format(N.blp)+'%'],['Año pasado',nf0.format(L.bl)+' n · '+nf1.format(L.blp)+'%'],['Variación',sp(L.bl-N.bl,(N.bl-L.bl>=0?'+':'−')+nf0.format(Math.abs(N.bl-L.bl))+' n')]]);
+  // datos por noche
+  const days=[];for(let d=P.a;d<P.b;d++)days.push(d);const nD=days.length;
+  const A=()=>new Float64Array(nD),tn=A(),tg=A(),ln=A(),lg=A(),fn=A(),fg=A(),tb=A(),lb=A();
+  for(const u of us){for(let i=uS[u];i<uE[u];i++){
+      for(let k=0;k<bN[i];k++){const d=bCi[i]+k,q=d-P.a,ql=d-P.la;
+        if(q>=0&&q<nD&&act(i,CUT)){tn[q]++;tg[q]+=bAdr[i]}
+        if(ql>=0&&ql<nD){if(act(i,CUT-LYS)){ln[ql]++;lg[ql]+=bAdr[i]}if(bCa[i]>1e8){fn[ql]++;fg[ql]+=bAdr[i]}}}}
+    for(let q=0;q<nD;q++){tb[q]+=BLKF[u*SIM_END+P.a+q];lb[q]+=BLKF[u*SIM_END+P.la+q]||0}}
+  const avl=(b,q)=>Math.max(1,us.length-b[q]), arr=f=>Array.from({length:nD},(_,q)=>f(q));
+  const fe=v=>v==null||!isFinite(v)?'—':nf0.format(v)+' €', fp=v=>v==null||!isFinite(v)?'—':nf1.format(v)+'%', fk=v=>v==null||!isFinite(v)?'—':kmoney(v), fn0=v=>nf0.format(v)+' n';
+  $('#hch-title').textContent='Cartera por noche · '+P.lab;
+  $('#hminis').innerHTML=
+    miniChart('Ocupación','Noches vendidas / noches disponibles (sin bloqueos)',days,arr(q=>tn[q]/avl(tb,q)*100),arr(q=>ln[q]/avl(lb,q)*100),arr(q=>fn[q]/avl(lb,q)*100),fp,v=>nf0.format(v)+'%')+
+    miniChart('ADR','GBV / noches vendidas',days,arr(q=>tn[q]?tg[q]/tn[q]:null),arr(q=>ln[q]?lg[q]/ln[q]:null),arr(q=>fn[q]?fg[q]/fn[q]:null),fe,v=>nf0.format(v)+' €')+
+    miniChart('RevPAR','GBV / noches disponibles',days,arr(q=>tg[q]/avl(tb,q)),arr(q=>lg[q]/avl(lb,q)),arr(q=>fg[q]/avl(lb,q)),fe,v=>nf0.format(v)+' €')+
+    miniChart('GBV','GBV de cada noche',days,arr(q=>tg[q]),arr(q=>lg[q]),arr(q=>fg[q]),fk,v=>v>=1e3?nf0.format(v/1e3)+'k':nf0.format(v))+
+    miniChart('Bloqueos','Noches bloqueadas (propietario, mantenimiento)',days,arr(q=>tb[q]),arr(q=>lb[q]),arr(q=>lb[q]),fn0,v=>nf0.format(v));
+  // resumen por mercado
+  const ds=DIST.filter(d=>us.some(u=>units[u].di===DIST.indexOf(d)));
+  const mrow=(lab,uu,bold)=>{const x=hStats(uu,P),n=x.now,l=x.ly,f=x.lf;return '<tr'+(bold?' class="sel"':'')+'><td>'+(bold?'<b>'+lab+'</b>':lab)+'</td><td>'+money(n.g)+'</td><td class="vc '+pn(n.g-l.g)+'">'+pct(vp(n.g,l.g))+'</td><td>'+money(f.g)+'</td><td>'+nf0.format(f.g?n.g/f.g*100:0)+'%</td><td>'+nf1.format(n.occ)+'%</td><td class="vc '+pn(n.occ-l.occ)+'">'+(n.occ-l.occ>=0?'+':'−')+nf1.format(Math.abs(n.occ-l.occ))+' pts</td><td>'+nf0.format(n.adr)+' €</td><td class="vc '+pn(n.adr-l.adr)+'">'+pct(vp(n.adr,l.adr))+'</td><td>'+nf0.format(n.rev)+' €</td><td class="vc '+pn(x.pu-x.puL)+'">'+ck(x.pu)+' €</td><td>'+nf1.format(n.blp)+'%</td></tr>'};
+  $('#hmkt').innerHTML='<thead><tr><th>Mercado</th><th>GBV hoy</th><th>vs AP</th><th>Cierre AP</th><th>% del cierre</th><th>Ocupación</th><th>vs AP</th><th>ADR</th><th>vs AP</th><th>RevPAR</th><th>Pick-up '+WS()+'</th><th>Bloqueos</th></tr></thead><tbody>'+
+    ds.map(d=>mrow(d.name,us.filter(u=>units[u].di===DIST.indexOf(d)))).join('')+(ds.length>1?mrow('Total',us,true):'')+'</tbody>';
+  // semanas críticas: próximas 8 semanas, por ciudad × tipología
+  const crit=[];DIST.forEach((d,di)=>TYP.forEach((t,ti)=>{const gu=us.filter(u=>units[u].di===di&&units[u].ti===ti);if(!gu.length)return;
+    for(let w=0;w<8;w++){const [o,p]=aOcc(gu,w),{c,weak,gap}=codeOf(o,p,w,gu);if(c&&!weak)crit.push({di,ti,gu,w,c,gap,score:Math.abs(gap)*Math.sqrt(gu.length)*(w<4?2:1)})}}));
+  crit.sort((a,b)=>b.score-a.score);const ct=crit.slice(0,8);
+  $('#hcrit').innerHTML='<thead><tr><th>Grupo</th><th>Semana</th><th class="n">vs meta</th><th>Señal</th><th></th></tr></thead><tbody>'+(ct.length?ct.map((x,i)=>'<tr><td><b>'+DIST[x.di].name+' · '+TYP[x.ti]+'</b></td><td>S'+(x.w+1)+' · '+dd(W0+x.w*7).toLowerCase()+'</td><td class="n '+(x.gap>=0?'up':'dn')+'">'+(x.gap>=0?'+':'−')+nf1.format(Math.abs(x.gap))+' pts</td><td><span class="sig '+SIG[x.c][1]+'">'+SIG[x.c][0]+'</span></td><td><button class="btn ghost" type="button" data-hc="'+i+'">Ver tarifas</button></td></tr>').join(''):'<tr><td colspan="5">Ninguna semana fuera de meta en las próximas 8 semanas.</td></tr>')+'</tbody>';
+  $('#hcrit').querySelectorAll('button[data-hc]').forEach(b=>b.onclick=()=>{const x=ct[+b.dataset.hc];S.page='alerts';jumpToRates(x.gu,x.w,x.w,DIST[x.di].name+' · '+TYP[x.ti],false);go('alerts')});
+  // mayores movimientos: pick-up neto por edificio en la ventana, para el periodo
+  const mv={};for(const u of us){const b=uBld[u];for(let i=uS[u];i<uE[u];i++){const s0=Math.max(bCi[i],P.a),e0=Math.min(bCi[i]+bN[i],P.b);if(e0<=s0)continue;const v=(e0-s0)*bAdr[i],an=act(i,CUT),ap=act(i,CUT-S.win);if(an===ap)continue;(mv[b]=mv[b]||{b,v:0,nw:0,cn:0});if(an){mv[b].v+=v;mv[b].nw++}else{mv[b].v-=v;mv[b].cn++}}}
+  const mvs=Object.values(mv).sort((a,b)=>b.v-a.v), up=mvs.filter(x=>x.v>0).slice(0,5), dn=mvs.filter(x=>x.v<0).slice(-5).reverse();
+  $('#hmov-title').textContent='Mayores movimientos · '+WL();
+  const mr=x=>'<tr><td>'+esc(x.b)+'</td><td class="n '+(x.v>=0?'up':'dn')+'">'+ck(x.v)+' €</td><td class="n">+'+x.nw+' / −'+x.cn+'</td></tr>';
+  $('#hmov').innerHTML='<thead><tr><th>Edificio</th><th class="n">Pick-up neto</th><th class="n">Reservas nuevas / canceladas</th></tr></thead><tbody>'+
+    (up.length?'<tr class="ahead"><td colspan="3">Suben</td></tr>'+up.map(mr).join(''):'')+(dn.length?'<tr class="ahead"><td colspan="3">Bajan (más cancelaciones que reservas nuevas)</td></tr>'+dn.map(mr).join(''):'')+(!up.length&&!dn.length?'<tr><td colspan="3">Sin movimientos en la ventana.</td></tr>':'')+'</tbody>';
+  // tarjetas de acción
+  const nUp=crit.filter(x=>x.c>0).length,nDn=crit.filter(x=>x.c<0).length, puGap=st.pu-st.puL, gbvGap=vp(N.g,L.g);
+  if(!RB)buildRB();let gaps=0;for(const u of us)for(let q=0;q<Math.min(RB.H,P.b-CUT);q++){if(CUT+q>=P.a&&RB.gap[u*RB.H+q])gaps++}
+  const card=(cls,t,v,d,go,lab)=>'<button class="actc '+cls+'" data-go="'+go+'"><span class="t">'+t+'</span><span class="v">'+v+'</span><span class="d">'+d+'</span><span class="go">'+lab+' →</span></button>';
+  $('#hacts').innerHTML=
+    card(gbvGap>=0?'good':'bad','Cartera vs año pasado',(gbvGap>=0?'Por delante ':'Por detrás ')+pct(gbvGap),'GBV '+kmoney(N.g)+' vs '+kmoney(L.g)+' al mismo día','gbv','Ver GBV Tracker')+
+    card(puGap>=0?'good':'warn','Ritmo de venta · '+WL(),(puGap>=0?'Más rápido ':'Más lento ')+'que el año pasado','Pick-up '+ck(st.pu)+' € vs '+ck(st.puL)+' € el año pasado','gbv','Ver curva de pick-up')+
+    card(nDn?'bad':nUp?'good':'','Semanas críticas · 8 semanas',nDn+' para bajar · '+nUp+' para subir','Grupos (ciudad × tipología) fuera de meta','alerts','Ver Action Alerts')+
+    card(gaps?'warn':'','Huecos de estancia mínima',nf0.format(gaps)+' noches','Noches libres entre reservas más cortas que la estancia mínima','alerts','Ver Rate Monitoring');
+  $('#hacts').querySelectorAll('.actc').forEach(b=>{if(b.textContent.includes('Rate Monitoring'))b.addEventListener('click',()=>{S.atab='rates';store.set('atab','rates')},true);else if(b.dataset.go==='alerts')b.addEventListener('click',()=>{S.atab='occ';store.set('atab','occ')},true)});
 }
 // Los filtros del GBV Tracker aplican también a Ocupación vs meta; Home ve todo el portafolio con pick-up de 7 días
 const NOF={pais:[],reg:[],dist:[],bar:[],typ:[0,1,2,3,4],win:7,hview:'bar'};
@@ -1610,6 +1729,7 @@ function render(){
   if(S.page==='gbv'){if(S.tab==='pickup')renderPickup();else renderOcc();return}
   if(S.page==='alerts'&&S.atab==='occ'){renderAlerts();return}
   if(S.page==='channels'){renderChannels();return}
+  if(S.page==='home'){renderHome();return}
   const keep={};for(const k in NOF){keep[k]=S[k];S[k]=NOF[k]}
   try{if(S.page==='home')renderHome();else if(S.page==='alerts'){if(S.atab==='rates')renderRates();else renderAlerts()}}
   finally{Object.assign(S,keep)}
