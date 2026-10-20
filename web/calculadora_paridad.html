@@ -242,7 +242,7 @@
     <div class="kross-bar">
       <div class="field-group">
         <label for="kross">Tarifa Kross <span class="hint">— tu costo base, compartido por los 3 canales</span></label>
-        <div class="field-with-suffix" style="max-width:180px"><input type="number" id="kross" value="50" min="0" step="1"><span>USD</span></div>
+        <div class="field-with-suffix" style="max-width:180px"><input type="number" id="kross" value="50" min="0" step="1"><span>€</span></div>
       </div>
     </div>
 
@@ -390,8 +390,8 @@
     tabs: Array.prototype.slice.call(document.querySelectorAll(".tab"))
   };
 
-  var fmtUSD = new Intl.NumberFormat("es-PE", {style:"currency", currency:"USD", minimumFractionDigits:2, maximumFractionDigits:2});
-  var fmtPct = function(v){ return (v>0?"+":"") + v.toFixed(1) + "%"; };
+  var fmtEUR = new Intl.NumberFormat("es-ES", {style:"currency", currency:"EUR", minimumFractionDigits:2, maximumFractionDigits:2});
+  var fmtPct = function(v){ return (v>0?"+":"") + v.toFixed(1).replace(".", ",") + "%"; };
 
   function loadSaved(){
     try{
@@ -563,9 +563,9 @@
     els.kpiGrid.innerHTML = "";
     var varVsRef = refChain && refChain.adr2 > 0 ? (chain.adr2/refChain.adr2 - 1) * 100 : 0;
     var items = [
-      { label:"Tarifa bruta (con markup)", value: fmtUSD.format(chain.tarifaBruta) },
-      { label:"Neto tras promos (ADR)", value: fmtUSD.format(chain.adr1) },
-      { label:"Neto final (tras comisión)", value: fmtUSD.format(chain.adr2), hero:true,
+      { label:"Tarifa bruta (con markup)", value: fmtEUR.format(chain.tarifaBruta) },
+      { label:"Neto tras promos (ADR)", value: fmtEUR.format(chain.adr1) },
+      { label:"Neto final (tras comisión)", value: fmtEUR.format(chain.adr2), hero:true,
         pill: refChain && refChain !== chain ? {v:varVsRef, sub:"vs. " + CHANNEL_META[state.ref].name} : null }
     ];
     items.forEach(function(it){
@@ -601,7 +601,7 @@
       var fill = document.createElement("div"); fill.className="c-bar-fill";
       fill.style.width = Math.max(2, (s.value/maxVal)*100) + "%";
       track.appendChild(fill);
-      var value = document.createElement("div"); value.className="c-value num"; value.textContent = fmtUSD.format(s.value);
+      var value = document.createElement("div"); value.className="c-value num"; value.textContent = fmtEUR.format(s.value);
       row.appendChild(label); row.appendChild(track); row.appendChild(value);
       els.cascade.appendChild(row);
     });
@@ -639,8 +639,8 @@
       nameWrap.appendChild(document.createTextNode(meta.name));
       tdName.appendChild(nameWrap);
 
-      var tdBruta = document.createElement("td"); tdBruta.className="num"; tdBruta.textContent = fmtUSD.format(chain.tarifaBruta);
-      var tdNeto = document.createElement("td"); tdNeto.className="num"; tdNeto.textContent = fmtUSD.format(chain.adr2);
+      var tdBruta = document.createElement("td"); tdBruta.className="num"; tdBruta.textContent = fmtEUR.format(chain.tarifaBruta);
+      var tdNeto = document.createElement("td"); tdNeto.className="num"; tdNeto.textContent = fmtEUR.format(chain.adr2);
 
       var tdDelta = document.createElement("td"); tdDelta.className="num";
       var pill = document.createElement("span");
@@ -684,7 +684,7 @@
       txt.setAttribute("text-anchor","end"); txt.setAttribute("font-size","10");
       txt.setAttribute("font-family","IBM Plex Mono, monospace");
       txt.setAttribute("fill", colSoft);
-      txt.textContent = "$" + Math.round(val);
+      txt.textContent = Math.round(val) + " €";
       svg.appendChild(txt);
     }
 
@@ -715,7 +715,7 @@
       lbl.setAttribute("text-anchor","middle"); lbl.setAttribute("font-size","12");
       lbl.setAttribute("font-family","IBM Plex Mono, monospace"); lbl.setAttribute("font-weight","600");
       lbl.setAttribute("fill", colText);
-      lbl.textContent = "$" + chain.adr2.toFixed(2);
+      lbl.textContent = fmtEUR.format(chain.adr2);
       svg.appendChild(lbl);
 
       var glabel = document.createElementNS(svgNS,"text");
