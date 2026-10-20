@@ -572,6 +572,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
     </div>
       <div class="card">
         <div class="band"><span id="far-title">Reservas nuevas lejanas</span></div>
+        <div class="body" style="display:flex;flex-direction:column;gap:10px"><div class="fg" id="far-m"><span class="fl">Check-in en</span></div><div class="fg"><span class="fl">Ordenar por</span><div class="seg" id="far-sort"><button data-s="ci">Check-in más cercano</button><button data-s="cr">Creada más reciente</button><button data-s="gbv">Mayor GBV</button><button data-s="lead">Mayor antelación</button></div></div></div>
         <div class="tscroll"><table class="list" id="far"></table></div>
       </div>
   </section>
@@ -1145,14 +1146,22 @@ function renderAlerts(){
     (top.length?top.map((x,i)=>{const q0=W0+x.w0*7-CUT,inR=q0<90;return '<tr><td><b>'+DIST[x.di].name+' · '+TYP[x.ti]+'</b> <span class="note">('+x.gu.length+' u.)</span></td><td>S'+(x.w0+1)+(x.w1>x.w0?'–S'+(x.w1+1):'')+' · '+dd(W0+x.w0*7).toLowerCase()+' – '+dd(W0+x.w1*7+6).toLowerCase()+'</td><td class="n '+(x.gap>=0?'up':'dn')+'">'+(x.gap>=0?'+':'−')+nf1.format(Math.abs(x.gap))+' pts</td><td class="n">'+(x.pu>=0?'+':'−')+nf1.format(Math.abs(x.pu))+' pts</td><td><span class="sig '+SIG[x.worst][1]+'">'+SIG[x.worst][0]+'</span></td><td>'+SIG_ACT[x.worst]+'</td><td>'+(inR?'<button class="btn ghost" type="button" data-pj="'+i+'">Ver tarifas</button>':'<span class="note">Fuera de los 90 días de Rate Monitoring</span>')+'</td></tr>'}).join(''):'<tr><td colspan="7">Todo dentro de meta con estos filtros. </td></tr>')+'</tbody>';
   $('#prio').querySelectorAll('button[data-pj]').forEach(bt=>bt.onclick=()=>{const x=top[+bt.dataset.pj];jumpToRates(x.gu,x.w0,x.w1,DIST[x.di].name+' · '+TYP[x.ti],false)});
   $('#alheat').querySelectorAll('td[data-jr]').forEach(td=>td.onclick=()=>{const r=rws[+td.dataset.jr],w=+td.dataset.jw;if(W0+w*7-CUT>=90)return;jumpToRates(r.us,w,w,r.label,r.cls==='lb')});
-  // reservas lejanas
-  const ws=W0+from*7, list=[];
-  for(const u of us)for(let i=uS[u];i<uE[u];i++){if(bCr[i]>CUT-S.win&&bCr[i]<=CUT&&bCa[i]>CUT&&bCi[i]>=ws&&bCi[i]<W0+NW*7)list.push(i)}
-  list.sort((a,b)=>bCr[b]-bCr[a]||bCi[a]-bCi[b]);
-  $('#far-title').textContent='Reservas nuevas lejanas · creadas '+(S.win===1?'ayer':'en los '+WL())+' · semana '+S.th.w+'+ ('+list.length+')';
-  $('#far').innerHTML='<thead><tr><th>Creada</th><th>Depa</th><th>Tipo</th><th>Check-in</th><th class="n">Noches</th><th class="n">Sem.</th><th class="n">ADR</th><th class="n">GBV</th></tr></thead><tbody>'+
-    (list.length?list.slice(0,40).map(i=>{const u=units[bU[i]];return '<tr><td>'+dd(bCr[i])+'</td><td>'+esc(u.name)+'</td><td>'+TYP[u.ti]+'</td><td>'+dd(bCi[i])+'</td><td class="n">'+bN[i]+'</td><td class="n">S'+(Math.floor((bCi[i]-W0)/7)+1)+'</td><td class="n">'+money(bAdr[i])+'</td><td class="n">'+money(bAdr[i]*bN[i])+'</td></tr>'}).join(''):'<tr><td colspan="8">No hay reservas nuevas lejanas con estos filtros.</td></tr>')+
-    (list.length>40?'<tr><td colspan="8">… y '+(list.length-40)+' más</td></tr>':'')+'</tbody>';
+  // reservas lejanas: filtro por mes de check-in y orden
+  const ws=W0+from*7, all=[];
+  for(const u of us)for(let i=uS[u];i<uE[u];i++){if(bCr[i]>CUT-S.win&&bCr[i]<=CUT&&bCa[i]>CUT&&bCi[i]>=ws&&bCi[i]<W0+NW*7)all.push(i)}
+  const mk=i=>{const t=dt(bCi[i]);return t.getUTCFullYear()*12+t.getUTCMonth()}, mcnt={};all.forEach(i=>{const k=mk(i);mcnt[k]=(mcnt[k]||0)+1});
+  if(S.farM==null)S.farM=store.get('farM','all');if(S.farM!=='all'&&!mcnt[S.farM])S.farM='all';
+  if(!S.farSort)S.farSort=store.get('farSort','ci');
+  const fm=$('#far-m');fm.querySelectorAll('.chip').forEach(n=>n.remove());
+  [['all','Todas ('+all.length+')']].concat(Object.keys(mcnt).map(Number).sort((a,b)=>a-b).map(k=>[k,MES[k%12].charAt(0)+MES[k%12].slice(1).toLowerCase()+' '+String(Math.floor(k/12)).slice(2)+' ('+mcnt[k]+')'])).forEach(([k,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',String(S.farM)===String(k));b.onclick=()=>{S.farM=k;store.set('farM',k);render()};fm.appendChild(b)});
+  document.querySelectorAll('#far-sort button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.s===S.farSort);b.onclick=()=>{S.farSort=b.dataset.s;store.set('farSort',S.farSort);render()}});
+  const list=S.farM==='all'?all:all.filter(i=>mk(i)===+S.farM);
+  const srt={ci:(a,b)=>bCi[a]-bCi[b]||bCr[b]-bCr[a],cr:(a,b)=>bCr[b]-bCr[a]||bCi[a]-bCi[b],gbv:(a,b)=>bAdr[b]*bN[b]-bAdr[a]*bN[a],lead:(a,b)=>(bCi[b]-bCr[b])-(bCi[a]-bCr[a])};
+  list.sort(srt[S.farSort]||srt.ci);
+  $('#far-title').textContent='Reservas nuevas lejanas · creadas '+(S.win===1?'ayer':'en los '+WL())+' · semana '+S.th.w+'+ ('+list.length+(list.length!==all.length?' de '+all.length:'')+')';
+  $('#far').innerHTML='<thead><tr><th>Creada</th><th>Unidad</th><th>Edificio</th><th>Tipo</th><th>Check-in</th><th class="n">Noches</th><th class="n">Antelación</th><th class="n">Sem.</th><th class="n">ADR</th><th class="n">GBV</th></tr></thead><tbody>'+
+    (list.length?list.slice(0,60).map(i=>{const u=units[bU[i]];return '<tr><td>'+dd(bCr[i])+'</td><td>'+esc(u.name)+'</td><td>'+esc(uBld[bU[i]])+'</td><td>'+TYP[u.ti]+'</td><td>'+DOWL[DW[bCi[i]]]+' '+dd(bCi[i])+'</td><td class="n">'+bN[i]+'</td><td class="n">'+(bCi[i]-bCr[i])+' d</td><td class="n">S'+(Math.floor((bCi[i]-W0)/7)+1)+'</td><td class="n">'+money(bAdr[i])+'</td><td class="n">'+money(bAdr[i]*bN[i])+'</td></tr>'}).join(''):'<tr><td colspan="10">No hay reservas nuevas lejanas con estos filtros.</td></tr>')+
+    (list.length>60?'<tr><td colspan="10">… y '+(list.length-60)+' más</td></tr>':'')+'</tbody>';
 }
 
 // salto desde Ocupación vs meta: filtra Rate Monitoring al grupo y enfoca esas semanas
@@ -1160,7 +1169,9 @@ function jumpToRates(us,w0,w1,label,isBld){
   const ds=[...new Set(us.map(u=>DIST[units[u].di].id))], ts=[...new Set(us.map(u=>units[u].ti))].sort(), bs=[...new Set(us.map(u=>uBld[u]))];
   const q0=Math.max(0,W0+w0*7-CUT), q1=Math.min(89,W0+w1*7+6-CUT);
   S.rf.dist=ds;S.rf.bar=[];S.rf.typ=ts;S.rf.bld=isBld&&bs.length===1?bs:[];S.rf.h=q1<30?30:q1<60?60:90;
-  S.rfocus={q0,q1,label:label+' · '+dlab(CUT+q0)+' – '+dlab(CUT+q1)};store.set('rf',S.rf);S.rsel.clear();
+  // señal de ocupación por semana del grupo (para que la tarifa sugerida siga a la señal)
+  const sig={};for(let w=w0;w<=w1;w++){const [o,p]=aOcc(us,w),{c,weak,gap}=codeOf(o,p,w,us);if(c&&!weak)sig[w]={c,gap}}
+  S.rfocus={q0,q1,sig,label:label+' · '+dlab(CUT+q0)+' – '+dlab(CUT+q1)};store.set('rf',S.rf);S.rsel.clear();
   S.atab='rates';store.set('atab','rates');syncAtabs();render();window.scrollTo(0,0);
 }
 // ================= RATE MONITORING =================
@@ -1277,6 +1288,10 @@ function rActions(us){
       for(const u of gu){if(!inSel.has(u))continue;const j=u*RB.H+q;if(RB.nowBk[j]>=0)continue;
         const rn=RB.rNow[j], rl=RM.rLY[j], mk=RM.mk[units[u].di+'|'+units[u].ti][q], hasRef=!isNaN(rl), dr=hasRef?(rn/rl-1)*100:null, dm=(rn/mk-1)*100;
         const base={u,q,d:CUT+q,rn,rl,mk,dr,dm,gap,go,grp:grpKey(u),glabel:grpLabel(u)};
+        if(S.rfocus&&S.rfocus.sig&&!RB.gap[j]){const w=Math.floor((CUT+q-W0)/7),sg=S.rfocus.sig[w];
+          if(!sg)continue;
+          const pc=sg.c===-2?-12:sg.c===-1?-5:sg.c===1?5:12, sug=Math.round(rn*(1+pc/100)), a=sg.c<0?'Bajar':'Subir';
+          out.push(Object.assign(base,{a,sug,why:'Señal de ocupación '+SIG[sg.c][0]+': la semana va '+(sg.gap>=0?'+':'−')+nf1.format(Math.abs(sg.gap))+' pts '+(sg.gap>=0?'sobre':'bajo')+' la meta. '+(pc>0?'Subir ':'Bajar ')+Math.abs(pc)+'%'+(hasRef?' (año pasado: '+nf0.format(rl)+' €)':''),score:100+Math.abs(sg.gap)*Math.abs(sg.c)+(hasRef?Math.abs(dr)/5:0)}));continue}
         if(RB.gap[j]){out.push(Object.assign({},base,{a:'Estancia',why:'Hueco de '+RB.gap[j]+' noche'+(RB.gap[j]>1?'s':'')+' entre reservas; la estancia mínima es '+uMS[u]+'. Bajarla a '+RB.gap[j]+' permite venderlo.',ms:RB.gap[j],sug:rn,score:40+(R.lead-Math.min(q,R.lead))}));continue}
         if(!hasRef)continue; // sin referencia del año pasado no se sugiere tarifa (el mercado está en prueba)
         let a=null,why='';const cmp=dr, ref='el año pasado';
@@ -1306,7 +1321,7 @@ function renderRates(){
   buildRFilters();
   if(!RM||RM.key!==S.rf.ref+'|'+S.rfix.join(','))buildRM();
   const us=rUnits(), H=S.rf.h, snap=S.rf.ref==='snap';
-  const fo=$('#rfocus');fo.hidden=!S.rfocus;if(S.rfocus){fo.innerHTML='<b>Enfocado en '+esc(S.rfocus.label)+'</b><p>Vienes de Ocupación vs meta. Las acciones sugeridas muestran solo esas fechas, marcadas en el calendario. <button class="fclear" id="rfocus-x" type="button">Quitar foco</button></p>';$('#rfocus-x').onclick=()=>{S.rfocus=null;render()}}
+  const fo=$('#rfocus');fo.hidden=!S.rfocus;if(S.rfocus){fo.innerHTML='<b>Enfocado en '+esc(S.rfocus.label)+'</b><p>Vienes de Ocupación vs meta. Las acciones sugeridas muestran solo esas fechas (marcadas en el calendario) y la tarifa sigue la señal de ocupación de cada semana: ▼ −5%, ▼▼ −12%, ▲ +5%, ▲▲ +12%. <button class="fclear" id="rfocus-x" type="button">Quitar foco</button></p>';$('#rfocus-x').onclick=()=>{S.rfocus=null;render()}}
   $('#rstatus').innerHTML=snap
     ?'<b>Vista con histórico de tarifas (simulado)</b><p>Así se verá cuando guardemos cada día las tarifas publicadas por unidad y noche. Ese histórico todavía no existe: hay que empezar a guardarlo ya (por ejemplo, un export diario de PriceLabs a BigQuery) para tener la comparación completa dentro de un año.</p>'
     :'<b>Vista solo con reservas (lo disponible hoy)</b><p>Sin histórico, la tarifa del año pasado solo se conoce en las noches que se vendieron (tarifa por noche de la reserva). Las noches no vendidas aparecen como "s/r" y no reciben sugerencia de tarifa.</p>';
