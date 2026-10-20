@@ -177,6 +177,24 @@ td.gp{box-shadow:inset 0 -3px 0 var(--s3)}
 .mini svg text{font-family:var(--body);font-size:10.5px;fill:var(--ink-2)}
 .hgrid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
 @media (max-width:1000px){.hgrid2{grid-template-columns:minmax(0,1fr)}}
+table.pres{font-size:12px;border-collapse:separate;border-spacing:0}
+table.pres th,table.pres td{padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+table.pres thead th{background:var(--navy);color:var(--navy-ink);font-family:var(--display);font-size:11px;letter-spacing:.04em;font-weight:700}
+table.pres thead tr.mh th{font-size:13px;letter-spacing:.08em;text-transform:uppercase;text-align:center;border-left:3px solid var(--bg)}
+table.pres th.rh,table.pres td.rh{position:sticky;left:0;z-index:2;text-align:left}
+table.pres td.rh{background:var(--surface);min-width:230px;border-right:1px solid var(--line)}
+table.pres tr.l0 td{background:var(--surface-2);font-weight:700}
+table.pres tr.l0 td.rh{background:var(--navy);color:var(--navy-ink);font-family:var(--display);letter-spacing:.06em;text-transform:uppercase}
+table.pres tr.lb td.rh{font-weight:700}
+table.pres tr.l2 td{color:var(--ink-2)}
+table.pres td.ms{border-left:3px solid var(--bg)}
+table.pres td.lw,table.pres td.ly{color:var(--ink-2);font-size:11.5px}
+table.pres td.lw.pos,table.pres td.ly.pos{background:var(--good-bg);color:var(--good)}
+table.pres td.lw.neg,table.pres td.ly.neg{background:var(--bad-bg);color:var(--bad)}
+table.pres td.gl{background:var(--surface-2)}
+table.pres td input{width:84px;font:inherit;font-size:12px;padding:3px 5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:right}
+table.pres td input.s{width:56px}
+.goalbox textarea{width:100%;min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-sizing:border-box}
 .hrow{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
 .expl{font-size:12.5px;color:var(--ink-2);margin:0;max-width:95ch}
 .sq{display:inline-block;width:14px;height:12px;vertical-align:middle;margin-right:5px;border:1px solid var(--line)}
@@ -359,7 +377,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
     <div class="cv-meta"><span class="pill">Datos de ejemplo</span><span id="cv-cut"></span></div>
     <nav class="cv-index" aria-label="Índice">
       <h2>Índice</h2>
-      <button class="cv-item" data-go="home"><span class="n">01</span><span class="t">Home</span><span class="st">En prueba</span><span class="d">Resumen de la cartera del mes vs año pasado y vs cierre del año pasado, con tarjetas de acción.</span></button>
+      <button class="cv-item" data-go="home"><span class="n">01</span><span class="t">Home</span><span class="st">En prueba</span><span class="d">Resumen de la cartera del mes vs año pasado y vs cierre del año pasado, con tarjetas de acción, y presentación de resultados por mercado, edificio, tipología y unidad.</span></button>
       <button class="cv-item" data-go="gbv"><span class="n">02</span><span class="t">GBV Tracker</span><span class="st on">Disponible</span><span class="d">Curva de pick-up, pick-up por mes de estancia y ocupación semanal a 40 semanas.</span></button>
       <button class="cv-item" data-go="channels"><span class="n">03</span><span class="t">Channel Distribution</span><span class="st">Modelo</span><span class="d">Mix de GBV por canal, ADR bruto y neto de comisión, antelación, cancelación y pick-up por canal, más la calculadora de paridad de tarifas.</span></button>
       <button class="cv-item" data-go="alerts"><span class="n">04</span><span class="t">Action Alerts</span><span class="st on">Disponible</span><span class="d">Ocupación vs meta por semana y Rate Monitoring: tarifas de noches libres vs año pasado, con acciones de subida o bajada.</span></button>
@@ -410,8 +428,23 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
         <div class="card" id="c-hmov"><div class="band"><span id="hmov-title">Mayores movimientos</span><small>Edificios con más pick-up neto</small></div><div class="tscroll"><table class="list" id="hmov"></table></div></div>
       </div>
     </div>
-    <div id="h-pres" hidden>
-      <div class="wip"><h3>Presentación de resultados</h3><p>Esta subsección se armará con el formato de la foto de referencia que me vas a enviar.</p></div>
+    <div class="panel" id="h-pres" hidden style="padding-top:0">
+      <div class="row-ctl">
+        <div class="fg" id="pr-m"><span class="fl">Meses</span></div>
+        <div class="fg ovl"><span class="fl">Mostrar</span><label for="pr-goal"><input type="checkbox" id="pr-goal"> Metas</label><label for="pr-ly"><input type="checkbox" id="pr-ly"> Año pasado</label></div>
+      </div>
+      <div class="card" id="c-pres">
+        <div class="band"><span id="pr-title">Presentación de resultados</span><small>Cartera hoy vs semana pasada (LW) · clic en un mercado o edificio para abrirlo</small></div>
+        <div class="tscroll"><table class="pres" id="prtab"></table></div>
+        <div class="body"><p class="note">LW = cartera al corte de hace 7 días. Verde: mejor que la semana pasada (o que el año pasado), rojo: peor. Ocupación y RevPAR sobre noches disponibles (sin bloqueos). Meta de RevPAR = meta de ocupación × meta de ADR. Las metas se escriben en las filas de mercado y edificio.</p></div>
+      </div>
+      <div class="card goalbox" id="c-goals">
+        <div class="band"><span>Cargar metas</span><small>Pega filas copiadas de la hoja: mercado o edificio, mes, meta revenue, meta ocupación %, meta ADR</small></div>
+        <div class="body" style="display:flex;flex-direction:column;gap:10px">
+          <textarea id="goal-in" placeholder="Barcelona&#9;oct&#9;2.400.000&#9;88&#9;245&#10;Balmes166&#9;oct&#9;150.000&#9;85&#9;210"></textarea>
+          <div class="actbar"><button class="btn" id="goal-load" type="button">Cargar metas</button><button class="btn ghost" id="goal-clear" type="button">Borrar todas las metas</button><span class="note" id="goal-msg"></span></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1660,9 +1693,69 @@ function miniChart(title,sub,days,tv,lv,fv,fmt,fy){
   days.forEach((d,i)=>{g+='<rect x="'+(X(i)-cw/2)+'" y="'+mg.t+'" width="'+cw+'" height="'+(H-mg.t-mg.b)+'" fill="transparent" data-tip="<b>'+title+' · '+DOWL[DW[d]]+' '+dd(d).toLowerCase()+'</b><br><span style=&quot;color:var(--s1)&quot;>●</span> Hoy: '+fmt(tv[i])+'<br><span style=&quot;color:var(--s2)&quot;>●</span> Año pasado, mismo día: '+fmt(lv[i])+'<br>Cierre año pasado: '+fmt(fv[i])+'"/>'});
   return '<div class="mini"><h4>'+title+'</h4><div class="sub">'+sub+'</div><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+title+'">'+g+'</svg></div>';
 }
+// ================= PRESENTACIÓN DE RESULTADOS =================
+const PR_M=[{lab:'Sep',a:idx(2026,8,1),b:idx(2026,9,1),la:idx(2025,8,1),lb:idx(2025,9,1)}].concat(MONTHS.slice(0,2).map(M=>({lab:MES[M.m].charAt(0)+MES[M.m].slice(1).toLowerCase(),a:M.a,b:M.b,la:M.la,lb:M.lb})));
+S.prM=store.get('prM',[0,1,2]);S.prGoal=store.get('prGoal',true);S.prLy=store.get('prLy',false);S.goals=store.get('goals',{});
+let PRD=null;
+function buildPRD(){const K=PR_M.length,z=()=>new Float64Array(NU*K),D={nG:z(),nN:z(),wG:z(),wN:z(),yG:z(),yN:z(),cap:z(),bl:z(),capL:z(),blL:z()};
+  for(let i=0;i<bCi.length;i++){const u=bU[i],an=act(i,CUT),aw=act(i,CUT-7),ay=act(i,CUT-LYS);if(!an&&!aw&&!ay)continue;
+    for(let k=0;k<bN[i];k++){const d=bCi[i]+k;PR_M.forEach((M,m)=>{const j=u*K+m;if(d>=M.a&&d<M.b){if(an){D.nG[j]+=bAdr[i];D.nN[j]++}if(aw){D.wG[j]+=bAdr[i];D.wN[j]++}}if(ay&&d>=M.la&&d<M.lb){D.yG[j]+=bAdr[i];D.yN[j]++}})}}
+  for(let u=0;u<NU;u++)PR_M.forEach((M,m)=>{const j=u*K+m;D.cap[j]=M.b-M.a;D.bl[j]=blkRange([u],M.a,M.b);D.capL[j]=M.lb-M.la;D.blL[j]=blkRange([u],M.la,M.lb)});
+  PRD=D}
+function prAgg(us,m){const K=PR_M.length,D=PRD;let o={nG:0,nN:0,wG:0,wN:0,yG:0,yN:0,av:0,avL:0};for(const u of us){const j=u*K+m;o.nG+=D.nG[j];o.nN+=D.nN[j];o.wG+=D.wG[j];o.wN+=D.wN[j];o.yG+=D.yG[j];o.yN+=D.yN[j];o.av+=D.cap[j]-D.bl[j];o.avL+=D.capL[j]-D.blL[j]}
+  const av=Math.max(1,o.av),avL=Math.max(1,o.avL);
+  return{rev:o.nG,occ:o.nN/av*100,adr:o.nN?o.nG/o.nN:0,rp:o.nG/av,revW:o.wG,occW:o.wN/av*100,adrW:o.wN?o.wG/o.wN:0,rpW:o.wG/av,revY:o.yG,occY:o.yN/avL*100,adrY:o.yN?o.yG/o.yN:0,rpY:o.yG/avL}}
+const prNum=t=>{t=String(t||'').replace(/[€%\s]/g,'');if(!t)return null;if(t.includes(',')&&t.includes('.'))t=t.replace(/\./g,'').replace(',','.');else if(t.includes(','))t=t.replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');const v=parseFloat(t);return isNaN(v)?null:v};
+function renderPres(){
+  if(!PRD)buildPRD();
+  const pm=$('#pr-m');pm.querySelectorAll('.chip').forEach(n=>n.remove());
+  PR_M.forEach((M,m)=>{const b=document.createElement('button');b.className='chip';b.textContent=M.lab+' '+String(dt(M.a).getUTCFullYear()).slice(2);const on=S.prM.includes(m);b.setAttribute('aria-pressed',on);b.onclick=()=>{if(on&&S.prM.length===1)return;S.prM=on?S.prM.filter(x=>x!==m):S.prM.concat(m).sort();store.set('prM',S.prM);render()};pm.appendChild(b)});
+  $('#pr-goal').checked=S.prGoal;$('#pr-ly').checked=S.prLy;
+  $('#pr-goal').onchange=e=>{S.prGoal=e.target.checked;store.set('prGoal',S.prGoal);render()};$('#pr-ly').onchange=e=>{S.prLy=e.target.checked;store.set('prLy',S.prLy);render()};
+  const us=selUnits(), ms=S.prM.filter(m=>m<PR_M.length);
+  $('#pr-title').textContent='Presentación de resultados · corte '+ddy(CUT)+' vs semana pasada'+(S.prLy?' y año pasado':'');
+  // filas: mercado › edificio › tipología › unidad
+  const rows=[];
+  DIST.forEach((d,di)=>{const du=us.filter(u=>units[u].di===di);if(!du.length)return;const ck='PC|'+d.id;rows.push({cls:'l0',depth:0,label:d.name,us:du,key:ck,count:du.length,gk:'C|'+d.id});
+    if(!isOpen(ck))return;
+    const gm={};du.forEach(u=>{(gm[uBld[u]]=gm[uBld[u]]||[]).push(u)});
+    Object.keys(gm).sort((a,b)=>a.localeCompare(b)).forEach(bn=>{const bu=gm[bn],bk='PB|'+d.id+'|'+bn;rows.push({cls:'lb',depth:1,label:bn,us:bu,key:bk,count:bu.length,gk:'B|'+d.id+'|'+bn});
+      if(!isOpen(bk))return;
+      TYP.forEach((t,ti)=>{const tu=bu.filter(u=>units[u].ti===ti);if(!tu.length)return;const tk=bk+'|'+ti;rows.push({cls:'l1',depth:2,label:t,us:tu,key:tk,count:tu.length});
+        if(isOpen(tk))tu.forEach(u=>rows.push({cls:'l2',depth:3,label:units[u].name,us:[u]}))})})});
+  if(ds_multi(us))rows.push({cls:'l0',depth:0,label:'Total',us,gk:null,total:true});
+  // columnas
+  const met=[['rev','Revenue',v=>money(v)],['occ','Ocupación',v=>nf1.format(v)+'%'],['adr','ADR',v=>nf0.format(v)+' €'],['rp','RevPAR',v=>nf0.format(v)+' €']];
+  const perM=met.length*(2+(S.prLy?1:0))+(S.prGoal?8:0);
+  let h='<thead><tr class="mh"><th class="rh" rowspan="2">Mercado / edificio / tipología / unidad</th>'+ms.map(m=>'<th colspan="'+perM+'">'+PR_M[m].lab+' '+dt(PR_M[m].a).getUTCFullYear()+'</th>').join('')+'</tr><tr>';
+  ms.forEach(()=>{met.forEach(([k,l],mi)=>{h+='<th'+(mi===0?' style="border-left:3px solid var(--bg)"':'')+'>'+l+'</th><th>'+l+' LW</th>'+(S.prLy?'<th>'+l+' AP</th>':'')});
+    if(S.prGoal)h+='<th>Meta revenue</th><th>vs meta</th><th>Meta ocupación</th><th>vs meta</th><th>Meta ADR</th><th>vs meta</th><th>Meta RevPAR</th><th>vs meta</th>'});
+  h+='</tr></thead><tbody>';
+  const cmp=(a,b)=>a>b+1e-9?'pos':a<b-1e-9?'neg':'';
+  rows.forEach(r=>{h+='<tr class="'+r.cls+'">'+(r.key?rowHead(r):'<td class="rh" style="padding-left:'+(10+r.depth*20)+'px">'+esc(r.label)+'</td>');
+    ms.forEach(m=>{const x=prAgg(r.us,m);
+      met.forEach(([k,l,f],mi)=>{h+='<td'+(mi===0?' class="ms"':'')+'>'+f(x[k])+'</td><td class="lw '+cmp(x[k],x[k+'W'])+'">'+f(x[k+'W'])+'</td>'+(S.prLy?'<td class="ly '+cmp(x[k],x[k+'Y'])+'">'+f(x[k+'Y'])+'</td>':'')});
+      if(S.prGoal){const g=r.gk?(S.goals[m+'|'+r.gk]||{}):null;
+        if(!g){h+='<td class="gl" colspan="8"></td>'}
+        else{const gr=g.rev,go=g.occ,ga=g.adr,gp=go!=null&&ga!=null?go/100*ga:null,inp=(fld,v,cls)=>'<input class="'+(cls||'')+'" type="text" inputmode="decimal" data-gk="'+esc(m+'|'+r.gk)+'" data-f="'+fld+'" value="'+(v==null?'':v)+'" aria-label="Meta '+fld+'">';
+          const vs=(a,b,pts)=>b==null||!b?'<td>—</td>':'<td class="vc '+(a>=b?'pos':'neg')+'">'+(pts?(a-b>=0?'+':'−')+nf1.format(Math.abs(a-b))+' pts':pct((a/b-1)*100))+'</td>';
+          h+='<td>'+inp('rev',gr)+'</td>'+vs(x.rev,gr)+'<td>'+inp('occ',go,'s')+'</td>'+vs(x.occ,go,true)+'<td>'+inp('adr',ga,'s')+'</td>'+vs(x.adr,ga)+'<td>'+(gp==null?'—':nf0.format(gp)+' €')+'</td>'+vs(x.rp,gp)}}});
+    h+='</tr>'});
+  $('#prtab').innerHTML=h+'</tbody>';
+  $('#prtab').querySelectorAll('input[data-gk]').forEach(inp=>inp.onchange=()=>{const k=inp.dataset.gk,v=prNum(inp.value);S.goals[k]=Object.assign({},S.goals[k]||{});if(v==null)delete S.goals[k][inp.dataset.f];else S.goals[k][inp.dataset.f]=v;store.set('goals',S.goals);render()});
+}
+function ds_multi(us){return new Set(us.map(u=>units[u].di)).size>1}
+$('#goal-load').onclick=()=>{const lines=$('#goal-in').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);let ok=0,bad=[];
+  const mIdx=t=>{t=String(t||'').toLowerCase().trim();const map={sep:0,sept:0,septiembre:0,'2026-09':0,oct:1,octubre:1,'2026-10':1,nov:2,noviembre:2,'2026-11':2};return t in map?map[t]:(t.slice(0,3) in map?map[t.slice(0,3)]:null)};
+  lines.forEach(l=>{const c=l.split(/\t|;|\|/).map(x=>x.trim());if(c.length<3){bad.push(l);return}const name=c[0].toLowerCase(),m=mIdx(c[1]);if(m==null){bad.push(l);return}
+    let gk=null;const city=DIST.find(d=>d.name.toLowerCase()===name);if(city)gk='C|'+city.id;else{const u=units.findIndex((x,i)=>uBld[i].toLowerCase()===name);if(u>=0)gk='B|'+DIST[units[u].di].id+'|'+uBld[u]}
+    if(!gk){bad.push(l);return}const g=Object.assign({},S.goals[m+'|'+gk]||{});const r=prNum(c[2]),o=prNum(c[3]),a=prNum(c[4]);if(r!=null)g.rev=r;if(o!=null)g.occ=o;if(a!=null)g.adr=a;S.goals[m+'|'+gk]=g;ok++});
+  store.set('goals',S.goals);$('#goal-msg').textContent=ok+' meta'+(ok===1?'':'s')+' cargada'+(ok===1?'':'s')+(bad.length?' · '+bad.length+' fila'+(bad.length===1?'':'s')+' sin reconocer: '+bad.slice(0,3).join(' | '):'');if(ok){S.prGoal=true;store.set('prGoal',true)}render()};
+$('#goal-clear').onclick=()=>{S.goals={};store.set('goals',S.goals);$('#goal-msg').textContent='Metas borradas.';render()};
+
 function renderHome(){
   document.querySelectorAll('[data-htab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.htab===S.htab));
-  const pres=S.htab==='pres';$('#h-sum').hidden=pres;$('#h-pres').hidden=!pres;$('#fbar').hidden=pres;if(pres)return;
+  const pres=S.htab==='pres';$('#h-sum').hidden=pres;$('#h-pres').hidden=!pres;if(pres){renderPres();return}
   // periodo
   const pe=$('#h-per');pe.querySelectorAll('.chip').forEach(n=>n.remove());
   [['0',MESL[MONTHS[0].m]+' '+MONTHS[0].y],['1',MESL[MONTHS[1].m]+' '+MONTHS[1].y],['01','Ambos meses']].forEach(([k,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',S.hper===k);b.onclick=()=>{S.hper=k;store.set('hper',k);render()};pe.appendChild(b)});
