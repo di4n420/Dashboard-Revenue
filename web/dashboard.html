@@ -479,10 +479,12 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
   <section class="panel" id="pg-rates" hidden>
     <div class="fbar" id="rbar">
       <span class="fbar-l">Filtros</span>
+      <details class="dd"><summary>País <span class="sv" id="rsv-pais"></span></summary><div class="ddp"><div class="fg" id="rf-pais"></div></div></details>
       <details class="dd"><summary>Ciudad <span class="sv" id="rsv-dist"></span></summary><div class="ddp"><div class="fg" id="rf-dist"></div></div></details>
       <details class="dd" id="rg-bar" hidden><summary>Barrio <span class="sv" id="rsv-bar"></span></summary><div class="ddp"><div class="fg" id="rf-bar"></div></div></details>
       <details class="dd"><summary>Tipología <span class="sv" id="rsv-typ"></span></summary><div class="ddp"><div class="fg" id="rf-typ"></div></div></details>
       <details class="dd"><summary>Edificio <span class="sv" id="rsv-bld"></span></summary><div class="ddp wide"><input type="search" class="uq" id="rf-bld-q" placeholder="Buscar edificio…" aria-label="Buscar edificio"><div class="fg" id="rf-bld"></div></div></details>
+      <details class="dd"><summary>Unidad <span class="sv" id="rsv-unit"></span></summary><div class="ddp wide"><input type="search" class="uq" id="rf-unit-q" placeholder="Buscar unidad…" aria-label="Buscar unidad"><div class="fg" id="rf-unit"></div></div></details>
       <details class="dd"><summary>Horizonte <span class="sv" id="rsv-h"></span></summary><div class="ddp"><div class="seg" id="rf-h"><button data-h="30">30 días</button><button data-h="60">60 días</button><button data-h="90">90 días</button></div></div></details>
       <details class="dd"><summary>Referencia año pasado <span class="sv" id="rsv-ref"></span></summary><div class="ddp"><div class="seg" id="rf-ref"><button data-r="snap">Histórico de tarifas</button><button data-r="bk">Solo reservas</button></div></div></details>
     </div>
@@ -1168,7 +1170,7 @@ function renderAlerts(){
 function jumpToRates(us,w0,w1,label,isBld){
   const ds=[...new Set(us.map(u=>DIST[units[u].di].id))], ts=[...new Set(us.map(u=>units[u].ti))].sort(), bs=[...new Set(us.map(u=>uBld[u]))];
   const q0=Math.max(0,W0+w0*7-CUT), q1=Math.min(89,W0+w1*7+6-CUT);
-  S.rf.dist=ds;S.rf.bar=[];S.rf.typ=ts;S.rf.bld=isBld&&bs.length===1?bs:[];S.rf.h=q1<30?30:q1<60?60:90;
+  S.rf.pais=[];S.rf.unit=[];S.rf.dist=ds;S.rf.bar=[];S.rf.typ=ts;S.rf.bld=isBld&&bs.length===1?bs:[];S.rf.h=q1<30?30:q1<60?60:90;
   // señal de ocupación por semana del grupo (para que la tarifa sugerida siga a la señal)
   const sig={};for(let w=w0;w<=w1;w++){const [o,p]=aOcc(us,w),{c,weak,gap}=codeOf(o,p,w,us);if(c&&!weak)sig[w]={c,gap}}
   S.rfocus={q0,q1,sig,label:label+' · '+dlab(CUT+q0)+' – '+dlab(CUT+q1)};store.set('rf',S.rf);S.rsel.clear();
@@ -1226,10 +1228,10 @@ function buildRM(){
 }
 const RR_DEF={rate:10,occ:10,down:10,up:8,lead:21};
 const FIX_DEF=['2026-10-12','2026-11-01','2026-12-06','2026-12-08','2026-12-24','2026-12-25','2026-12-31','2027-01-01','2027-01-06'];
-Object.assign(S,{rf:Object.assign({dist:['BCN'],bar:[],bld:[],typ:[0,1,2,3,4],h:60,ref:'snap',cmp:'ly',lvl:'unit',gcal:'ct',gact:'ct'},store.get('rf',{})),rr:Object.assign({},RR_DEF,store.get('rr',{})),rq:store.get('rq',[]),rfix:store.get('rfix',FIX_DEF),rsel:new Set()});
+Object.assign(S,{rf:Object.assign({pais:[],dist:['BCN'],bar:[],bld:[],unit:[],typ:[0,1,2,3,4],h:60,ref:'snap',cmp:'ly',lvl:'unit',gcal:'ct',gact:'ct'},store.get('rf',{})),rr:Object.assign({},RR_DEF,store.get('rr',{})),rq:store.get('rq',[]),rfix:store.get('rfix',FIX_DEF),rsel:new Set()});
 if(![30,60,90].includes(S.rf.h))S.rf.h=60;if(!['snap','bk'].includes(S.rf.ref))S.rf.ref='snap';if(!['unit','grp'].includes(S.rf.lvl))S.rf.lvl='unit';if(!['ct','bld'].includes(S.rf.gcal))S.rf.gcal='ct';if(!['ct','bld'].includes(S.rf.gact))S.rf.gact='ct';if(!['ly','max','mk'].includes(S.rf.cmp))S.rf.cmp='ly';
 if(!Array.isArray(S.rq))S.rq=[];if(!Array.isArray(S.rfix))S.rfix=FIX_DEF.slice();
-const rBase=()=>{const out=[];units.forEach((u,i)=>{const d=DIST[u.di];if((!S.rf.dist.length||S.rf.dist.includes(d.id))&&S.rf.typ.includes(u.ti)){const bs=S.rf.bar.filter(x=>x.startsWith(d.id+'|')).map(x=>x.slice(d.id.length+1));if(!bs.length||bs.includes(u.bar))out.push(i)}});return out};
+const rBase=()=>{const out=[];units.forEach((u,i)=>{const d=DIST[u.di];if((!S.rf.pais.length||S.rf.pais.includes(d.pais))&&(!S.rf.dist.length||S.rf.dist.includes(d.id))&&S.rf.typ.includes(u.ti)){const bs=S.rf.bar.filter(x=>x.startsWith(d.id+'|')).map(x=>x.slice(d.id.length+1));if(!bs.length||bs.includes(u.bar))out.push(i)}});return out};
 // filtro de edificio en Rate Monitoring: buscador + casillas, solo edificios dentro de ciudad, barrio y tipología
 function buildRBldList(){
   if(!Array.isArray(S.rf.bld))S.rf.bld=[];
@@ -1239,31 +1241,53 @@ function buildRBldList(){
   const all=Object.keys(cnt).sort((a,b)=>a.localeCompare(b)), match=all.filter(n=>!q||n.toLowerCase().includes(q)), list=match.filter(n=>sel.has(n)).concat(match.filter(n=>!sel.has(n))).slice(0,150);
   g.innerHTML='';
   const mk=(txt,on,fn)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=txt;b.setAttribute('aria-pressed',on);b.onclick=fn;g.appendChild(b)};
-  const done=()=>{store.set('rf',S.rf);S.rsel.clear();render()};
+  const done=()=>{rPrune();store.set('rf',S.rf);S.rsel.clear();render()};
   mk('Todos ('+all.length+')',S.rf.bld.length===0,()=>{S.rf.bld=[];done()});
   list.forEach(n=>mk(n+' ('+cnt[n]+')',sel.has(n),()=>{S.rf.bld=sel.has(n)?S.rf.bld.filter(x=>x!==n):S.rf.bld.concat(n);done()}));
   if(match.length>list.length){const m=document.createElement('div');m.className='more';m.textContent='y '+(match.length-list.length)+' más: escribe para buscar';g.appendChild(m)}
   if(!match.length){const m=document.createElement('div');m.className='more';m.textContent='No hay edificios con ese nombre en los filtros actuales';g.appendChild(m)}
 }
 $('#rf-bld-q').addEventListener('input',buildRBldList);
-const rUnits=()=>{const b=rBase();if(!Array.isArray(S.rf.bld)||!S.rf.bld.length)return b;const set=new Set(S.rf.bld);return b.filter(i=>set.has(uBld[i]))};
-const rPrune=()=>{if(Array.isArray(S.rf.bld)&&S.rf.bld.length){const bs=new Set(rBase().map(i=>uBld[i]));S.rf.bld=S.rf.bld.filter(n=>bs.has(n))}};
+// filtro de unidad en Rate Monitoring: buscador + casillas, dentro de los demás filtros
+function buildRUnitList(){
+  if(!Array.isArray(S.rf.unit))S.rf.unit=[];
+  const q=($('#rf-unit-q').value||'').trim().toLowerCase(), sel=new Set(S.rf.unit), g=$('#rf-unit');
+  $('#rsv-unit').textContent=S.rf.unit.length===0?'Todas':S.rf.unit.length===1?S.rf.unit[0]:S.rf.unit.length+' unidades';
+  const sc=rBldScope().map(i=>units[i].name).sort((a,b)=>a.localeCompare(b));
+  const match=sc.filter(n=>!q||n.toLowerCase().includes(q)), list=match.filter(n=>sel.has(n)).concat(match.filter(n=>!sel.has(n))).slice(0,150);
+  g.innerHTML='';
+  const mk=(txt,on,fn)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=txt;b.setAttribute('aria-pressed',on);b.onclick=fn;g.appendChild(b)};
+  const done=()=>{store.set('rf',S.rf);S.rsel.clear();render()};
+  mk('Todas ('+sc.length+')',S.rf.unit.length===0,()=>{S.rf.unit=[];done()});
+  list.forEach(n=>mk(n,sel.has(n),()=>{S.rf.unit=sel.has(n)?S.rf.unit.filter(x=>x!==n):S.rf.unit.concat(n);done()}));
+  if(match.length>list.length){const m=document.createElement('div');m.className='more';m.textContent='y '+(match.length-list.length)+' más: escribe para buscar';g.appendChild(m)}
+  if(!match.length){const m=document.createElement('div');m.className='more';m.textContent='No hay unidades con ese nombre en los filtros actuales';g.appendChild(m)}
+}
+$('#rf-unit-q').addEventListener('input',buildRUnitList);
+const rBldScope=()=>{const b=rBase();if(!Array.isArray(S.rf.bld)||!S.rf.bld.length)return b;const set=new Set(S.rf.bld);return b.filter(i=>set.has(uBld[i]))};
+const rUnits=()=>{const b=rBldScope();if(!Array.isArray(S.rf.unit)||!S.rf.unit.length)return b;const set=new Set(S.rf.unit);return b.filter(i=>set.has(units[i].name))};
+const rPrune=()=>{if(!Array.isArray(S.rf.pais))S.rf.pais=[];if(!Array.isArray(S.rf.unit))S.rf.unit=[];S.rf.dist=S.rf.dist.filter(id=>{const d=cityById(id);return d&&(!S.rf.pais.length||S.rf.pais.includes(d.pais))});
+  if(Array.isArray(S.rf.bld)&&S.rf.bld.length){const bs=new Set(rBase().map(i=>uBld[i]));S.rf.bld=S.rf.bld.filter(n=>bs.has(n))}
+  if(S.rf.unit.length){const us=new Set(rBldScope().map(i=>units[i].name));S.rf.unit=S.rf.unit.filter(n=>us.has(n))}};
 const segBind=(sel,attr,key,cast)=>document.querySelectorAll(sel+' button').forEach(b=>{b.setAttribute('aria-pressed',cast(b.dataset[attr])===S.rf[key]);b.onclick=()=>{S.rf[key]=cast(b.dataset[attr]);store.set('rf',S.rf);S.rsel.clear();render()}});
 function buildRFilters(){
   const save=()=>{S.rfocus=null;S.rf.bar=S.rf.bar.filter(x=>S.rf.dist.includes(x.split('|')[0]));rPrune();store.set('rf',S.rf);S.rsel.clear();render()};
   const multi=(sel,opts,key,allLabel)=>{const g=$(sel);g.innerHTML='';
     const all=document.createElement('button');all.className='chip';all.textContent=allLabel;all.setAttribute('aria-pressed',S.rf[key].length===0);all.onclick=()=>{S.rf[key]=[];save()};g.appendChild(all);
     opts.forEach(o=>{const b=document.createElement('button');b.className='chip';b.textContent=o.name;const on=S.rf[key].includes(o.id);b.setAttribute('aria-pressed',on);b.onclick=()=>{S.rf[key]=on?S.rf[key].filter(x=>x!==o.id):S.rf[key].concat(o.id);save()};g.appendChild(b)})};
-  multi('#rf-dist',DIST.map(d=>({id:d.id,name:d.name})),'dist','Todas');
+  if(!Array.isArray(S.rf.pais))S.rf.pais=[];
+  multi('#rf-pais',PAISES.map(x=>({id:x.id,name:x.name})),'pais','Todos');
+  multi('#rf-dist',DIST.filter(d=>!S.rf.pais.length||S.rf.pais.includes(d.pais)).map(d=>({id:d.id,name:d.name})),'dist','Todas');
   const bcs=S.rf.dist.map(cityById).filter(d=>d.barrios);$('#rg-bar').hidden=!bcs.length;
   multi('#rf-bar',bcs.flatMap(d=>d.barrios.filter(b=>units.some(u=>u.di===DIST.indexOf(d)&&u.bar===b)).map(b=>({id:d.id+'|'+b,name:(bcs.length>1?d.name+' · ':'')+b}))),'bar','Todos');
   const ft=$('#rf-typ');ft.innerHTML='';TYP.forEach((t,ti)=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',S.rf.typ.includes(ti));
     b.onclick=()=>{if(S.rf.typ.includes(ti)){if(S.rf.typ.length===1)return;S.rf.typ=S.rf.typ.filter(x=>x!==ti)}else S.rf.typ=S.rf.typ.concat(ti);rPrune();store.set('rf',S.rf);S.rsel.clear();render()};ft.appendChild(b)});
   segBind('#rf-h','h','h',Number);segBind('#rf-ref','r','ref',String);segBind('#rf-cmp','c','cmp',String);segBind('#rf-lvl','l','lvl',String);segBind('#rf-gcal','g','gcal',String);segBind('#rf-gact','g','gact',String);
+  $('#rsv-pais').textContent=S.rf.pais.length?S.rf.pais.map(x=>PAISES.find(p=>p.id===x).name).join(', '):'Todos';
   $('#rsv-dist').textContent=S.rf.dist.length?S.rf.dist.map(x=>cityById(x).name).join(', '):'Todas';
   $('#rsv-bar').textContent=S.rf.bar.length?S.rf.bar.map(x=>x.split('|')[1]).join(', '):'Todos';
   $('#rsv-typ').textContent=S.rf.typ.length===TYP.length?'Todas':S.rf.typ.slice().sort().map(t=>TYP[t]).join(', ');
-  buildRBldList();
+  buildRBldList();buildRUnitList();
   $('#rsv-h').textContent=S.rf.h+' días';$('#rsv-ref').textContent=S.rf.ref==='snap'?'Histórico':'Solo reservas';
   // fechas fijas
   $('#rfix').innerHTML=S.rfix.slice().sort().map(x=>{const d=fromIso(x);return '<span class="fx">'+DOWL[DW[d]]+' '+dd(d).toLowerCase()+' '+String(dt(d).getUTCFullYear()).slice(2)+'<button type="button" data-fx="'+x+'" aria-label="Quitar fecha">×</button></span>'}).join('')+
