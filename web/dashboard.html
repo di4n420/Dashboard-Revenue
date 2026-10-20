@@ -339,7 +339,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
       <h2>Índice</h2>
       <button class="cv-item" data-go="home"><span class="n">01</span><span class="t">Home</span><span class="st">Borrador</span><span class="d">Resumen del portafolio y accesos rápidos a cada sección.</span></button>
       <button class="cv-item" data-go="gbv"><span class="n">02</span><span class="t">GBV Tracker</span><span class="st on">Disponible</span><span class="d">Curva de pick-up, pick-up por mes de estancia y ocupación semanal a 40 semanas.</span></button>
-      <button class="cv-item" data-go="channels"><span class="n">03</span><span class="t">Channel Distribution</span><span class="st">Modelo</span><span class="d">Mix de GBV por canal, ADR bruto y neto de comisión, antelación, cancelación y pick-up por canal.</span></button>
+      <button class="cv-item" data-go="channels"><span class="n">03</span><span class="t">Channel Distribution</span><span class="st">Modelo</span><span class="d">Mix de GBV por canal, ADR bruto y neto de comisión, antelación, cancelación y pick-up por canal, más la calculadora de paridad de tarifas.</span></button>
       <button class="cv-item" data-go="alerts"><span class="n">04</span><span class="t">Action Alerts</span><span class="st on">Disponible</span><span class="d">Ocupación vs meta por semana y Rate Monitoring: tarifas de noches libres vs año pasado, con acciones de subida o bajada.</span></button>
     </nav>
   </div>
@@ -443,6 +443,8 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
 
   <!-- CHANNEL DISTRIBUTION -->
   <section class="panel" id="pg-channels" hidden>
+    <div class="atabs" id="chtabs" role="tablist" style="margin-top:0"><button class="atab" role="tab" data-chtab="dist">Distribución por canal</button><button class="atab" role="tab" data-chtab="calc">Calculadora de paridad</button></div>
+    <div class="panel" id="ch-dist" style="padding-top:0">
     <div class="row-ctl"><div class="fg" id="ch-per"><span class="fl">Periodo de estancia</span></div></div>
     <div class="kpis" id="chkpis"></div>
     <div class="card" id="c-chmix">
@@ -473,6 +475,14 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
       <div class="band"><span>Comisiones por canal (%)</span><small>Supuestos editables; con datos reales vendrán de la PMS</small></div>
       <div class="body"><div class="comm" id="chcomm"></div></div>
     </div>
+    </div>
+    <div id="ch-calc" hidden>
+      <div class="card" id="c-calc">
+        <div class="band"><span>Calculadora de paridad de tarifas</span><small>Comisión, markup y promociones por OTA (Booking.com, Expedia, Airbnb)</small></div>
+        <div id="calc-box"></div>
+      </div>
+    </div>
+    <script id="calc-src" type="application/json">/*CALC_JSON*/null</script>
   </section>
 
   <!-- RATE MONITORING -->
@@ -834,7 +844,7 @@ document.querySelectorAll('#f-metric button').forEach(b=>b.onclick=()=>{S.metric
 function setTab(t,quiet){S.tab=t;store.set('tab',t);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['pickup','ocupacion'].forEach(p=>$('#p-'+p).hidden=p!==t);if(!quiet)render()}
 const TITLES={home:'Home',gbv:'GBV Tracker',channels:'Channel Distribution',alerts:'Action Alerts'};
 S.atab=store.get('atab','occ');if(!['occ','rates'].includes(S.atab))S.atab='occ';
-function syncAtabs(){const on=S.page==='alerts',fb=$('#fbar');if(on&&S.atab==='occ')$('#pg-alerts').prepend(fb);else if(S.page==='channels')$('#pg-channels').prepend(fb);else $('#pg-gbv').prepend(fb);$('#atabs').hidden=!on;$('#pg-alerts').hidden=!(on&&S.atab==='occ');$('#pg-rates').hidden=!(on&&S.atab==='rates');document.querySelectorAll('.atab').forEach(b=>b.setAttribute('aria-selected',b.dataset.atab===S.atab))}
+function syncAtabs(){const on=S.page==='alerts',fb=$('#fbar');fb.hidden=false;if(on&&S.atab==='occ')$('#pg-alerts').prepend(fb);else if(S.page==='channels')$('#pg-channels').prepend(fb);else $('#pg-gbv').prepend(fb);$('#atabs').hidden=!on;$('#pg-alerts').hidden=!(on&&S.atab==='occ');$('#pg-rates').hidden=!(on&&S.atab==='rates');document.querySelectorAll('.atab').forEach(b=>b.setAttribute('aria-selected',b.dataset.atab===S.atab))}
 document.querySelectorAll('.atab').forEach(b=>b.onclick=()=>{S.atab=b.dataset.atab;store.set('atab',S.atab);syncAtabs();render()});
 function go(page){if(!(page in TITLES))page='cover';S.page=page;
   $('#cover').hidden=page!=='cover';$('#app').hidden=page==='cover';
@@ -1495,7 +1505,19 @@ function chAgg(us,a,b,c){const o={};CH_NAMES.forEach(n=>o[n]={n:0,g:0,bk:0,lead:
   for(const u of us)for(let i=uS[u];i<uE[u];i++){const s0=Math.max(bCi[i],a),e0=Math.min(bCi[i]+bN[i],b);if(e0<=s0||bCr[i]>c)continue;const x=o[bChan[i]];
     x.mk++;if(bCa[i]<=c){x.can++;continue}const k=e0-s0;x.n+=k;x.g+=k*bAdr[i];x.bk++;x.lead+=bCi[i]-bCr[i];x.los+=bN[i]}
   return o}
+S.chtab=store.get('chtab','dist');if(!['dist','calc'].includes(S.chtab))S.chtab='dist';
+document.querySelectorAll('[data-chtab]').forEach(b=>b.onclick=()=>{S.chtab=b.dataset.chtab;store.set('chtab',S.chtab);render();window.scrollTo(0,0)});
+// calculadora de paridad: se carga en un marco propio para que sus estilos no se mezclen con el dashboard
+function buildCalc(){const box=$('#calc-box');if(box.dataset.done)return;let html=null;try{html=JSON.parse($('#calc-src').textContent)}catch(e){}
+  if(!html){box.innerHTML='<div class="body"><p class="note">La calculadora no está incluida en esta versión de la página.</p></div>';return}
+  const f=document.createElement('iframe');f.title='Calculadora de Paridad de Tarifas';f.style.cssText='width:100%;border:0;display:block;min-height:900px';f.srcdoc=html;box.appendChild(f);box.dataset.done='1';
+  const fit=()=>{try{f.style.height=f.contentDocument.documentElement.scrollHeight+'px'}catch(e){}};
+  f.addEventListener('load',()=>{fit();try{new ResizeObserver(fit).observe(f.contentDocument.body);f.contentDocument.addEventListener('click',()=>setTimeout(fit,60))}catch(e){}});
+}
 function renderChannels(){
+  document.querySelectorAll('[data-chtab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.chtab===S.chtab));
+  const calc=S.chtab==='calc';$('#ch-dist').hidden=calc;$('#ch-calc').hidden=!calc;$('#fbar').hidden=calc;
+  if(calc){buildCalc();return}
   // periodo
   const pe=$('#ch-per');pe.querySelectorAll('.chip').forEach(n=>n.remove());
   [['n30','Próximos 30 días'],['n90','Próximos 90 días']].concat(MONTHS.map((m,k)=>[String(k),MES[m.m].charAt(0)+MES[m.m].slice(1).toLowerCase()+' '+String(m.y).slice(2)])).forEach(([k,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',S.chper===k);b.onclick=()=>{S.chper=k;store.set('chper',k);render()};pe.appendChild(b)});

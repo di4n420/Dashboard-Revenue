@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import streamlit as st
@@ -28,6 +29,10 @@ st.markdown(
 
 carpeta = Path(__file__).parent
 cuerpo = (carpeta / "web" / "dashboard.html").read_text(encoding="utf-8")
+
+# La calculadora de paridad se guarda aparte y se inserta en Channel Distribution
+calculadora = (carpeta / "web" / "calculadora_paridad.html").read_text(encoding="utf-8")
+cuerpo = cuerpo.replace("/*CALC_JSON*/null", json.dumps(calculadora).replace("</", "<\\/"))
 
 # El HTML del dashboard no trae <head> propio: se envuelve aquí con la misma base mínima
 pagina = f"""<!doctype html>
