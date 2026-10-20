@@ -155,6 +155,7 @@ td.gp{box-shadow:inset 0 -3px 0 var(--s3)}
 .comm{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
 .comm label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);font-family:var(--display);font-weight:600}
 .comm input{width:76px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.hsel{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:4px}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media (max-width:1000px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.acts{grid-template-columns:minmax(0,1fr)}}
 .actc{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--muted);padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -409,12 +410,13 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
     <div class="atabs" id="htabs" role="tablist" style="margin-top:0"><button class="atab" role="tab" data-htab="sum">Resumen de cartera</button><button class="atab" role="tab" data-htab="pres">Presentación de resultados</button></div>
     <div class="panel" id="h-sum" style="padding-top:0">
       <div class="status"><b>Página en prueba</b><p>Home todavía está en prueba: los indicadores pueden cambiar.</p></div>
-      <div class="row-ctl"><div class="fg" id="h-per"><span class="fl">Mes de estancia</span></div><span class="note" id="h-perlab"></span></div>
+      <div class="row-ctl"><div class="fg" id="h-per"><span class="fl">Mes de estancia</span></div><div class="fg"><label class="fl" for="h-from">Desde</label><select class="hsel" id="h-from"></select><label class="fl" for="h-to">Hasta</label><select class="hsel" id="h-to"></select></div><span class="note" id="h-perlab"></span></div>
       <div class="acts" id="hacts"></div>
       <div class="hk" id="hkpis"></div>
       <div class="card" id="c-hcharts">
         <div class="band"><span id="hch-title">Cartera por noche</span><small>Hoy vs año pasado al mismo día vs cierre del año pasado</small></div>
         <div class="body" style="display:flex;flex-direction:column;gap:10px">
+          <div class="fg"><span class="fl">Ver por</span><div class="seg" id="h-gran"><button data-g="d">Día</button><button data-g="w">Semana</button><button data-g="m">Mes</button></div></div>
           <div class="legend"><span><span class="sw" style="background:var(--s1)"></span>Cartera hoy</span><span><span class="sw" style="background:var(--s2)"></span>Año pasado, mismo día</span><span><span class="sw dash"></span>Cierre año pasado</span></div>
           <div class="minis" id="hminis"></div>
         </div>
@@ -1669,10 +1671,17 @@ function renderChannels(){
     $('#cm-reset').onclick=()=>{S.comm=Object.assign({},COMM_DEF);store.set('comm',S.comm);cc.querySelectorAll('input').forEach(i=>i.value=S.comm[i.dataset.ch]);render()}}
 }
 
-S.htab=store.get('htab','sum');if(!['sum','pres'].includes(S.htab))S.htab='sum';S.hper=store.get('hper','0');
+S.htab=store.get('htab','sum');if(!['sum','pres'].includes(S.htab))S.htab='sum';S.hsel=store.get('hsel',{p:'curnext'});S.hgran=store.get('hgran','d');if(!['d','w','m'].includes(S.hgran))S.hgran='d';
 document.querySelectorAll('[data-htab]').forEach(b=>b.onclick=()=>{S.htab=b.dataset.htab;store.set('htab',S.htab);render();window.scrollTo(0,0)});
-function hPeriod(){const A=MONTHS[0],Bm=MONTHS[1];if(S.hper==='1')return{a:Bm.a,b:Bm.b,la:Bm.la,lb:Bm.lb,lab:MESL[Bm.m]+' '+Bm.y};
-  if(S.hper==='01')return{a:A.a,b:Bm.b,la:A.la,lb:Bm.lb,lab:MESL[A.m]+' y '+MESL[Bm.m].toLowerCase()+' '+Bm.y};return{a:A.a,b:A.b,la:A.la,lb:A.lb,lab:MESL[A.m]+' '+A.y}}
+// meses disponibles: desde enero 2026 (hay año pasado para comparar) hasta 11 meses después del mes actual; se recalcula con la fecha de corte
+const HM=(()=>{const out=[],c=dt(CUT);let y=2026,m=0;const ly=c.getUTCFullYear(),lm=c.getUTCMonth()+11;
+  while(y*12+m<=ly*12+lm){const nx=m===11?[y+1,0]:[y,m+1],a=idx(y,m,1),b=idx(nx[0],nx[1],1);if(b>SIM_END)break;
+    out.push({y,m,key:y+'-'+String(m+1).padStart(2,'0'),a,b,la:idx(y-1,m,1),lb:idx(nx[0]-1,nx[1],1),lab:MESL[m]+' '+y,short:MES[m].charAt(0)+MES[m].slice(1).toLowerCase()+' '+String(y).slice(2)});m=nx[1];y=nx[0]}return out})();
+const HM_CUR=HM.findIndex(x=>CUT>=x.a&&CUT<x.b);
+const H_PRE=[['cur','Mes actual',()=>[HM_CUR,HM_CUR]],['next','Próximo mes',()=>[HM_CUR+1,HM_CUR+1]],['curnext','Actual + siguiente',()=>[HM_CUR,HM_CUR+1]],['last3','Últimos 3 meses',()=>[Math.max(0,HM_CUR-2),HM_CUR]]];
+function hRange(){const sel=S.hsel||{};if(sel.p){const f=H_PRE.find(x=>x[0]===sel.p);if(f)return f[2]()}
+  const i0=HM.findIndex(x=>x.key===sel.from),i1=HM.findIndex(x=>x.key===sel.to);if(i0>=0&&i1>=0)return[Math.min(i0,i1),Math.max(i0,i1)];return[HM_CUR,HM_CUR+1]}
+function hPeriod(){const [i0,i1]=hRange(),A=HM[i0],Z=HM[i1];return{a:A.a,b:Z.b,la:A.la,lb:Z.lb,i0,i1,lab:i0===i1?A.lab:(A.y===Z.y?MESL[A.m]+' – '+MESL[Z.m].toLowerCase()+' '+Z.y:A.lab+' – '+Z.lab)}}
 // métricas de cartera para un rango de estancia: hoy, año pasado al mismo día y cierre del año pasado
 function hStats(us,P){
   const t=otbMulti(us,P.a,P.b,[CUT,CUT-S.win],'g'), tn=otbMulti(us,P.a,P.b,[CUT,CUT-S.win],'n');
@@ -1682,15 +1691,16 @@ function hStats(us,P){
   return{now:Object.assign(m(t[0],tn[0],av),{bl,blp:cap?bl/cap*100:0}),ly:Object.assign(m(l[0],ln[0],avL),{bl:blL,blp:capL?blL/capL*100:0}),lf:Object.assign(m(l[2],ln[2],avL),{bl:blL,blp:capL?blL/capL*100:0}),
     pu:t[0]-t[1],puL:l[0]-l[1],puN:tn[0]-tn[1]}
 }
-function miniChart(title,sub,days,tv,lv,fv,fmt,fy){
-  const W=520,H=170,mg={l:44,r:10,t:10,b:22},n=days.length,vals=tv.concat(lv,fv).filter(v=>v!=null&&isFinite(v));if(!vals.length)return'';
-  const lo=Math.min(0,...vals),R=niceRange(lo,Math.max(...vals)),X=i=>mg.l+i/Math.max(1,n-1)*(W-mg.l-mg.r),Y=v=>mg.t+(1-(v-R.lo)/(R.top-R.lo))*(H-mg.t-mg.b);
+function miniChart(title,sub,xs,tv,lv,fv,fmt,fy){
+  const W=520,H=170,mg={l:44,r:12,t:10,b:22},n=xs.length,vals=tv.concat(lv,fv).filter(v=>v!=null&&isFinite(v));if(!vals.length)return'';
+  const lo=Math.min(0,...vals),R=niceRange(lo,Math.max(...vals)),X=i=>n===1?(mg.l+W-mg.r)/2:mg.l+i/(n-1)*(W-mg.l-mg.r),Y=v=>mg.t+(1-(v-R.lo)/(R.top-R.lo))*(H-mg.t-mg.b);
   let g='';for(let v=R.lo;v<=R.top+1e-9;v+=R.step)g+='<line x1="'+mg.l+'" x2="'+(W-mg.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(mg.l-5)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+fy(v)+'</text>';
-  days.forEach((d,i)=>{if(DD[d]===1||DD[d]%7===1&&n<=31)g+='<text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle">'+DD[d]+' '+MES[DM[d]].toLowerCase()+'</text>'});
+  xs.forEach((x,i)=>{if(x.tick)g+='<text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle">'+x.tick+'</text>'});
   const path=a=>{let d='',pen=false;a.forEach((v,i)=>{if(v==null||!isFinite(v)){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});return d};
-  g+='<path d="'+path(fv)+'" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="'+path(lv)+'" fill="none" stroke="var(--s2)" stroke-width="1.8"/><path d="'+path(tv)+'" fill="none" stroke="var(--s1)" stroke-width="2.4"/>';
+  const dots=(a,c)=>n>16?'':a.map((v,i)=>v==null||!isFinite(v)?'':'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.5" fill="'+c+'" stroke="var(--surface)" stroke-width="1.5"/>').join('');
+  g+='<path d="'+path(fv)+'" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="'+path(lv)+'" fill="none" stroke="var(--s2)" stroke-width="1.8"/><path d="'+path(tv)+'" fill="none" stroke="var(--s1)" stroke-width="2.4"/>'+dots(fv,'var(--muted)')+dots(lv,'var(--s2)')+dots(tv,'var(--s1)');
   const cw=(W-mg.l-mg.r)/Math.max(1,n);
-  days.forEach((d,i)=>{g+='<rect x="'+(X(i)-cw/2)+'" y="'+mg.t+'" width="'+cw+'" height="'+(H-mg.t-mg.b)+'" fill="transparent" data-tip="<b>'+title+' · '+DOWL[DW[d]]+' '+dd(d).toLowerCase()+'</b><br><span style=&quot;color:var(--s1)&quot;>●</span> Hoy: '+fmt(tv[i])+'<br><span style=&quot;color:var(--s2)&quot;>●</span> Año pasado, mismo día: '+fmt(lv[i])+'<br>Cierre año pasado: '+fmt(fv[i])+'"/>'});
+  xs.forEach((x,i)=>{g+='<rect x="'+(X(i)-cw/2)+'" y="'+mg.t+'" width="'+cw+'" height="'+(H-mg.t-mg.b)+'" fill="transparent" data-tip="<b>'+title+' · '+x.lab+'</b><br><span style=&quot;color:var(--s1)&quot;>●</span> Hoy: '+fmt(tv[i])+'<br><span style=&quot;color:var(--s2)&quot;>●</span> Año pasado, mismo día: '+fmt(lv[i])+'<br>Cierre año pasado: '+fmt(fv[i])+'"/>'});
   return '<div class="mini"><h4>'+title+'</h4><div class="sub">'+sub+'</div><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+title+'">'+g+'</svg></div>';
 }
 // ================= PRESENTACIÓN DE RESULTADOS =================
@@ -1756,9 +1766,13 @@ $('#goal-clear').onclick=()=>{S.goals={};store.set('goals',S.goals);$('#goal-msg
 function renderHome(){
   document.querySelectorAll('[data-htab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.htab===S.htab));
   const pres=S.htab==='pres';$('#h-sum').hidden=pres;$('#h-pres').hidden=!pres;if(pres){renderPres();return}
-  // periodo
+  // periodo: atajos que se renuevan con la fecha + desde/hasta con historial
   const pe=$('#h-per');pe.querySelectorAll('.chip').forEach(n=>n.remove());
-  [['0',MESL[MONTHS[0].m]+' '+MONTHS[0].y],['1',MESL[MONTHS[1].m]+' '+MONTHS[1].y],['01','Ambos meses']].forEach(([k,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',S.hper===k);b.onclick=()=>{S.hper=k;store.set('hper',k);render()};pe.appendChild(b)});
+  H_PRE.forEach(([k,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',S.hsel&&S.hsel.p===k);b.onclick=()=>{S.hsel={p:k};store.set('hsel',S.hsel);render()};pe.appendChild(b)});
+  const [r0,r1]=hRange(),opts=HM.map((x,k)=>'<option value="'+x.key+'">'+x.short+(k===HM_CUR?' (actual)':k<HM_CUR?' · pasado':'')+'</option>').join('');
+  const sf=$('#h-from'),stt=$('#h-to');sf.innerHTML=opts;stt.innerHTML=opts;sf.value=HM[r0].key;stt.value=HM[r1].key;
+  const onSel=()=>{let a=sf.value,b=stt.value;if(a>b)[a,b]=[b,a];S.hsel={from:a,to:b};store.set('hsel',S.hsel);render()};sf.onchange=onSel;stt.onchange=onSel;
+  document.querySelectorAll('#h-gran button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.g===S.hgran);b.onclick=()=>{S.hgran=b.dataset.g;store.set('hgran',S.hgran);render()}});
   const us=selUnits(), P=hPeriod(), st=hStats(us,P), N=st.now, L=st.ly, F=st.lf;
   $('#h-perlab').textContent=us.length+' unidades · corte '+ddy(CUT);
   const vp=(a,b)=>b?(a/b-1)*100:0, sp=(v,t)=>'<span class="'+(v>=0?'up':'dn')+'">'+t+'</span>';
@@ -1770,23 +1784,32 @@ function renderHome(){
     tile('ADR',nf0.format(N.adr)+' €',[['vs AP mismo día',sp(N.adr-L.adr,pct(vp(N.adr,L.adr)))],['Cierre AP',nf0.format(F.adr)+' €'],['vs cierre AP',sp(N.adr-F.adr,pct(vp(N.adr,F.adr)))]])+
     tile('RevPAR',nf0.format(N.rev)+' €',[['vs AP mismo día',sp(N.rev-L.rev,pct(vp(N.rev,L.rev)))],['Cierre AP',nf0.format(F.rev)+' €'],['Avance vs cierre',nf0.format(F.rev?N.rev/F.rev*100:0)+'%']])+
     tile('Bloqueos',nf0.format(N.bl)+' n',[['% de las noches',nf1.format(N.blp)+'%'],['Año pasado',nf0.format(L.bl)+' n · '+nf1.format(L.blp)+'%'],['Variación',sp(L.bl-N.bl,(N.bl-L.bl>=0?'+':'−')+nf0.format(Math.abs(N.bl-L.bl))+' n')]]);
-  // datos por noche
-  const days=[];for(let d=P.a;d<P.b;d++)days.push(d);const nD=days.length;
-  const A=()=>new Float64Array(nD),tn=A(),tg=A(),ln=A(),lg=A(),fn=A(),fg=A(),tb=A(),lb=A();
+  // datos por noche (el año pasado se alinea a −364 días: mismo día de la semana)
+  const nD=P.b-P.a, A=()=>new Float64Array(nD),tn=A(),tg=A(),ln=A(),lg=A(),fn=A(),fg=A(),tb=A(),lb=A();
   for(const u of us){for(let i=uS[u];i<uE[u];i++){
-      for(let k=0;k<bN[i];k++){const d=bCi[i]+k,q=d-P.a,ql=d-P.la;
+      for(let k=0;k<bN[i];k++){const d=bCi[i]+k,q=d-P.a,ql=d+LYS-P.a;
         if(q>=0&&q<nD&&act(i,CUT)){tn[q]++;tg[q]+=bAdr[i]}
         if(ql>=0&&ql<nD){if(act(i,CUT-LYS)){ln[ql]++;lg[ql]+=bAdr[i]}if(bCa[i]>1e8){fn[ql]++;fg[ql]+=bAdr[i]}}}}
-    for(let q=0;q<nD;q++){tb[q]+=BLKF[u*SIM_END+P.a+q];lb[q]+=BLKF[u*SIM_END+P.la+q]||0}}
-  const avl=(b,q)=>Math.max(1,us.length-b[q]), arr=f=>Array.from({length:nD},(_,q)=>f(q));
-  const fe=v=>v==null||!isFinite(v)?'—':nf0.format(v)+' €', fp=v=>v==null||!isFinite(v)?'—':nf1.format(v)+'%', fk=v=>v==null||!isFinite(v)?'—':kmoney(v), fn0=v=>nf0.format(v)+' n';
-  $('#hch-title').textContent='Cartera por noche · '+P.lab;
+    for(let q=0;q<nD;q++){tb[q]+=BLKF[u*SIM_END+P.a+q];lb[q]+=BLKF[u*SIM_END+P.a+q-LYS]||0}}
+  // agrupar por día, semana (domingo a sábado) o mes
+  const G=S.hgran, bk=[];let cur=null;
+  for(let q=0;q<nD;q++){const d=P.a+q,key=G==='d'?q:G==='w'?d-DW[d]:dt(d).getUTCFullYear()*12+DM[d];
+    if(!cur||cur.key!==key){cur={key,qs:[],d0:d};bk.push(cur)}cur.qs.push(q)}
+  const step=Math.max(1,Math.ceil(bk.length/(G==='d'?9:10)));
+  const xs=bk.map((b,i)=>{const d=b.d0;if(G==='d')return{lab:DOWL[DW[d]]+' '+dd(d).toLowerCase(),tick:(DD[d]===1||(nD<=62&&DD[d]%7===1))?DD[d]+' '+MES[DM[d]].toLowerCase():''};
+    if(G==='w')return{lab:'Semana del '+dd(d).toLowerCase()+(b.qs.length<7?' (parcial)':''),tick:i%step===0?dd(d).toLowerCase():''};
+    return{lab:MESL[DM[d]]+' '+dt(d).getUTCFullYear(),tick:MES[DM[d]].toLowerCase()+' '+String(dt(d).getUTCFullYear()).slice(2)}});
+  const sum=(a,b)=>b.qs.reduce((t,q)=>t+a[q],0), av=(b,bl)=>Math.max(1,b.qs.length*us.length-sum(bl,b));
+  const ser=f=>bk.map(f);
+  const fe=v=>v==null||!isFinite(v)?'—':nf0.format(v)+' €', fp=v=>v==null||!isFinite(v)?'—':nf1.format(v)+'%', fk=v=>v==null||!isFinite(v)?'—':kmoney(v), fn0=v=>v==null?'—':nf0.format(v)+' n';
+  const gl=G==='d'?'noche':G==='w'?'semana':'mes';
+  $('#hch-title').textContent='Cartera por '+gl+' · '+P.lab;
   $('#hminis').innerHTML=
-    miniChart('Ocupación','Noches vendidas / noches disponibles (sin bloqueos)',days,arr(q=>tn[q]/avl(tb,q)*100),arr(q=>ln[q]/avl(lb,q)*100),arr(q=>fn[q]/avl(lb,q)*100),fp,v=>nf0.format(v)+'%')+
-    miniChart('ADR','GBV / noches vendidas',days,arr(q=>tn[q]?tg[q]/tn[q]:null),arr(q=>ln[q]?lg[q]/ln[q]:null),arr(q=>fn[q]?fg[q]/fn[q]:null),fe,v=>nf0.format(v)+' €')+
-    miniChart('RevPAR','GBV / noches disponibles',days,arr(q=>tg[q]/avl(tb,q)),arr(q=>lg[q]/avl(lb,q)),arr(q=>fg[q]/avl(lb,q)),fe,v=>nf0.format(v)+' €')+
-    miniChart('GBV','GBV de cada noche',days,arr(q=>tg[q]),arr(q=>lg[q]),arr(q=>fg[q]),fk,v=>v>=1e3?nf0.format(v/1e3)+'k':nf0.format(v))+
-    miniChart('Bloqueos','Noches bloqueadas (propietario, mantenimiento)',days,arr(q=>tb[q]),arr(q=>lb[q]),arr(q=>lb[q]),fn0,v=>nf0.format(v));
+    miniChart('Ocupación','Noches vendidas / noches disponibles (sin bloqueos)',xs,ser(b=>sum(tn,b)/av(b,tb)*100),ser(b=>sum(ln,b)/av(b,lb)*100),ser(b=>sum(fn,b)/av(b,lb)*100),fp,v=>nf0.format(v)+'%')+
+    miniChart('ADR','GBV / noches vendidas',xs,ser(b=>{const n=sum(tn,b);return n?sum(tg,b)/n:null}),ser(b=>{const n=sum(ln,b);return n?sum(lg,b)/n:null}),ser(b=>{const n=sum(fn,b);return n?sum(fg,b)/n:null}),fe,v=>nf0.format(v)+' €')+
+    miniChart('RevPAR','GBV / noches disponibles',xs,ser(b=>sum(tg,b)/av(b,tb)),ser(b=>sum(lg,b)/av(b,lb)),ser(b=>sum(fg,b)/av(b,lb)),fe,v=>nf0.format(v)+' €')+
+    miniChart('GBV','GBV por '+gl,xs,ser(b=>sum(tg,b)),ser(b=>sum(lg,b)),ser(b=>sum(fg,b)),fk,v=>v>=1e6?nf1.format(v/1e6)+'M':v>=1e3?nf0.format(v/1e3)+'k':nf0.format(v))+
+    miniChart('Bloqueos','Noches bloqueadas (propietario, mantenimiento)',xs,ser(b=>sum(tb,b)),ser(b=>sum(lb,b)),ser(b=>sum(lb,b)),fn0,v=>nf0.format(v));
   // resumen por mercado
   const ds=DIST.filter(d=>us.some(u=>units[u].di===DIST.indexOf(d)));
   const mrow=(lab,uu,bold)=>{const x=hStats(uu,P),n=x.now,l=x.ly,f=x.lf;return '<tr'+(bold?' class="sel"':'')+'><td>'+(bold?'<b>'+lab+'</b>':lab)+'</td><td>'+money(n.g)+'</td><td class="vc '+pn(n.g-l.g)+'">'+pct(vp(n.g,l.g))+'</td><td>'+money(f.g)+'</td><td>'+nf0.format(f.g?n.g/f.g*100:0)+'%</td><td>'+nf1.format(n.occ)+'%</td><td class="vc '+pn(n.occ-l.occ)+'">'+(n.occ-l.occ>=0?'+':'−')+nf1.format(Math.abs(n.occ-l.occ))+' pts</td><td>'+nf0.format(n.adr)+' €</td><td class="vc '+pn(n.adr-l.adr)+'">'+pct(vp(n.adr,l.adr))+'</td><td>'+nf0.format(n.rev)+' €</td><td class="vc '+pn(x.pu-x.puL)+'">'+ck(x.pu)+' €</td><td>'+nf1.format(n.blp)+'%</td></tr>'};
