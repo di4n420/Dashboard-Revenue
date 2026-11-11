@@ -495,7 +495,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
     <div class="card">
       <div class="band"><span>Pick-up por mes de estancia</span><small>Clic en un mes para verlo en el gráfico</small></div>
       <div class="tscroll"><table class="grid" id="mtable"></table></div>
-      <div class="body"><p class="note">Columnas pintadas: verde va mejor, rojo va peor. El pick-up se compara con el del año pasado en la misma ventana y la variación, con el año pasado al mismo día. Ocupación sobre noches disponibles: capacidad menos bloqueos (propietario, mantenimiento y otros). Noches libres = disponibles − vendidas. Bloqueos vs año pasado en verde si hay menos bloqueos que el año pasado.</p></div>
+      <div class="body"><p class="note">Columnas pintadas: verde va mejor, rojo va peor. El pick-up se compara con el del año pasado en la misma ventana y la variación, con el año pasado al mismo día. Ocupación sobre noches disponibles: capacidad menos bloqueos (propietario, mantenimiento y otros). Noches libres = disponibles − vendidas. Pasa el mouse sobre las noches bloqueadas para ver el desglose por tipo y la comparación con el año pasado.</p></div>
     </div>
     <div class="card">
       <div class="band"><span id="pu-title">Pick-up GBV · últimos 7 días · 40 semanas</span><small>Clic en una tipología para ver sus unidades</small></div>
@@ -1031,7 +1031,8 @@ function renderPickup(){
     K+=k('Pick-up '+WL(),fD(m,P),'Año pasado: '+fD(m,PL)+' · <span class="'+cl(P-PL)+'">'+fD(m,P-PL)+'</span>');
     K+=k('Proyección de cierre',fL(m,PR),'Meta '+fL(m,MT)+' · <span class="'+cl(PR-MT)+'">'+vsMeta+' vs meta</span>');
     const bt=blkTypes(us,M.a,M.b), sold=st.tn[0], free=Math.max(0,st.cap-sold);
-    K+=k('Disponibilidad real · '+mes,nf0.format(free)+' noches libres','Capacidad '+nf0.format(st.raw)+' − bloqueadas '+nf0.format(bt[0])+' ('+nf1.format(st.raw?bt[0]/st.raw*100:0)+'%) − vendidas '+nf0.format(sold)+'<br>Propietario '+bt[1]+' · Mantenimiento '+bt[2]+' · Otros '+bt[3]+' · año pasado '+nf0.format(st.blL)+' bloqueadas');
+    const pc=v=>nf1.format(st.raw?v/st.raw*100:0)+'%';
+    K+=k('Disponibilidad real · '+mes,pc(free)+' libre',nf0.format(free)+' de '+nf0.format(st.raw)+' noches · vendidas '+pc(sold)+' · bloqueadas '+pc(bt[0])+'<br>Bloqueos: propietario '+pc(bt[1])+' · mantenimiento '+pc(bt[2])+' · otros '+pc(bt[3])+' · año pasado '+pc(st.blL));
   }
   $('#kpis').innerHTML=K;
   $('#chart-title').textContent='Curva de pick-up · '+MESL[M.m]+' '+M.y+' · '+MET[m];
@@ -1041,7 +1042,7 @@ function renderPickup(){
   drawChart(us,M,m);
   // ---- tabla por mes ----
   const hd=t=>m==='a'?'ADR '+t.charAt(0).toLowerCase()+t.slice(1):t;
-  let s='<thead><tr><th>Mes de estancia</th><th>'+hd('En cartera hoy')+'</th><th>'+hd('Pick-up '+WS())+'</th><th>'+hd('Pick-up '+WS()+' año pasado')+'</th><th>'+hd('Año pasado, mismo día')+'</th><th>Var. vs año pasado</th><th>'+hd('Cierre año pasado')+'</th><th>Proyección</th><th>Bloqueadas</th><th>Propietario</th><th>Mantenimiento</th><th>Otros</th><th>Bloqueos vs año pasado</th><th>Noches libres</th></tr></thead><tbody>';
+  let s='<thead><tr><th>Mes de estancia</th><th>'+hd('En cartera hoy')+'</th><th>'+hd('Pick-up '+WS())+'</th><th>'+hd('Pick-up '+WS()+' año pasado')+'</th><th>'+hd('Año pasado, mismo día')+'</th><th>Var. vs año pasado</th><th>'+hd('Cierre año pasado')+'</th><th>Proyección</th><th>Noches bloqueadas</th><th>Noches libres</th></tr></thead><tbody>';
   MONTHS.forEach((X,i)=>{
     const q=monthStats(us,X,w), t0=q.T0(m), l0=q.L0(m), lf=q.LF(m), p=q.P(m), pl=q.PL(m), pr=q.PR(m), mt=q.MT(m);
     const pTxt=m==='a'?fL(m,p):fD(m,p), plTxt=m==='a'?fL(m,pl):fD(m,pl);
@@ -1049,7 +1050,8 @@ function renderPickup(){
     s+='<tr data-mi="'+i+'" class="'+(i===S.month?'sel':'')+'"><td>'+MESL[X.m]+' '+X.y+'</td><td>'+fLF(m,t0)+'</td>'+
       '<td class="vc '+pn(bad(p)||bad(pl)?null:p-pl)+'">'+pTxt+'</td><td class="sm">'+plTxt+'</td><td>'+fLF(m,l0)+'</td>'+
       '<td class="vc '+pn(bad(t0)||bad(l0)?null:t0-l0)+'">'+fV(m,t0,l0)+'</td><td>'+fLF(m,lf)+'</td><td>'+fLF(m,pr)+'</td>'+
-      (()=>{const bt=blkTypes(us,X.a,X.b),free=Math.max(0,q.cap-q.tn[0]);return '<td>'+nf0.format(bt[0])+' · '+nf1.format(q.raw?bt[0]/q.raw*100:0)+'%</td><td class="sm">'+bt[1]+'</td><td class="sm">'+bt[2]+'</td><td class="sm">'+bt[3]+'</td><td class="vc '+pn(q.blL-bt[0])+'">'+sgn(bt[0]-q.blL)+' n</td><td>'+nf0.format(free)+'</td></tr>'})();
+      (()=>{const bt=blkTypes(us,X.a,X.b),free=Math.max(0,q.cap-q.tn[0]);const pc=v=>nf1.format(q.raw?v/q.raw*100:0)+'%',tip='<b>Noches bloqueadas · '+MESL[X.m]+' '+X.y+'</b><br>Total: '+nf0.format(bt[0])+' ('+pc(bt[0])+' de la capacidad)<br>Propietario: '+bt[1]+' ('+pc(bt[1])+')<br>Mantenimiento: '+bt[2]+' ('+pc(bt[2])+')<br>Otros: '+bt[3]+' ('+pc(bt[3])+')<br>Año pasado: '+nf0.format(q.blL)+' · '+sgn(bt[0]-q.blL)+' noches';
+        return '<td data-tip="'+tip+'" style="cursor:help">'+nf0.format(bt[0])+' · '+pc(bt[0])+'</td><td>'+nf0.format(free)+'</td></tr>'})();
   });
   $('#mtable').innerHTML=s+'</tbody>';
   $('#mtable').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{S.month=+tr.dataset.mi;store.set('month',S.month);buildFilters();renderPickup()});
