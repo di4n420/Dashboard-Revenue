@@ -495,7 +495,7 @@ body.side-collapsed .menu-btn{display:block;position:fixed;top:18px;left:16px;z-
     <div class="card">
       <div class="band"><span>Pick-up por mes de estancia</span><small>Clic en un mes para verlo en el gráfico</small></div>
       <div class="tscroll"><table class="grid" id="mtable"></table></div>
-      <div class="body"><p class="note">Columnas pintadas: verde va mejor, rojo va peor. El pick-up se compara con el del año pasado en la misma ventana; la variación, con el año pasado al mismo día; la proyección, con la meta.</p></div>
+      <div class="body"><p class="note">Columnas pintadas: verde va mejor, rojo va peor. El pick-up se compara con el del año pasado en la misma ventana y la variación, con el año pasado al mismo día. Ocupación sobre noches disponibles: capacidad menos bloqueos (propietario, mantenimiento y otros). Noches libres = disponibles − vendidas. Bloqueos vs año pasado en verde si hay menos bloqueos que el año pasado.</p></div>
     </div>
     <div class="card">
       <div class="band"><span id="pu-title">Pick-up GBV · últimos 7 días · 40 semanas</span><small>Clic en una tipología para ver sus unidades</small></div>
@@ -764,12 +764,15 @@ units.forEach((u,ui)=>{
   uE[ui]=B.u.length;
 });
 // bloqueos simulados (estancias de propietario, mantenimiento) sobre noches que no se vendieron
-const NB=units.length,BLKF=new Uint8Array(NB*SIM_END);
+const NB=units.length,BLKF=new Uint8Array(NB*SIM_END),BLKT=new Uint8Array(NB*SIM_END);
 {const bk=new Uint8Array(NB*SIM_END);for(let i=0;i<B.ci.length;i++)if(B.ca[i]>1e8)for(let k=0;k<B.n[i];k++)bk[B.u[i]*SIM_END+B.ci[i]+k]=1;
  let sd=7771;const r=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff};
- for(let u=0;u<NB;u++){let d=0;while(d<SIM_END){if(r()<.014){const len=2+Math.floor(r()*8);for(let k=0;k<len&&d+k<SIM_END;k++)if(!bk[u*SIM_END+d+k])BLKF[u*SIM_END+d+k]=1;d+=len+5}else d++}}}
+ for(let u=0;u<NB;u++){let d=0;while(d<SIM_END){if(r()<.014){const len=2+Math.floor(r()*8),x=r(),tp=x<.55?1:x<.85?2:3;for(let k=0;k<len&&d+k<SIM_END;k++)if(!bk[u*SIM_END+d+k]){BLKF[u*SIM_END+d+k]=1;BLKT[u*SIM_END+d+k]=tp}d+=len+5}else d++}}}
 const BLC=new Int32Array(NB*(SIM_END+1));for(let u=0;u<NB;u++){let a=0;for(let d=0;d<SIM_END;d++){a+=BLKF[u*SIM_END+d];BLC[u*(SIM_END+1)+d+1]=a}}
 const blkRange=(us,a,b)=>{let t=0;for(const u of us)t+=BLC[u*(SIM_END+1)+b]-BLC[u*(SIM_END+1)+a];return t};
+// bloqueos por tipo en un rango: [total, propietario, mantenimiento, otros]
+const blkTypes=(us,a,b)=>{const o=[0,0,0,0];for(const u of us)for(let d=Math.max(0,a);d<Math.min(SIM_END,b);d++){const t=BLKT[u*SIM_END+d];if(t){o[0]++;o[t]++}}return o};
+const BLK_NAMES=['','Propietario','Mantenimiento','Otros'];
 const bCi=Int32Array.from(B.ci), bN=Int32Array.from(B.n), bCr=Int32Array.from(B.cr), bCa=Float64Array.from(B.ca), bAdr=Float64Array.from(B.adr), bU=Int32Array.from(B.u);
 
 // ---------- agregados semanales (corte de hoy y hace 7 días) ----------
@@ -779,6 +782,7 @@ const act=(i,c)=>bCr[i]<=c&&bCa[i]>c;
 const WP={1:{N:new Float64Array(NU*NW),G:new Float64Array(NU*NW)},3:{N:new Float64Array(NU*NW),G:new Float64Array(NU*NW)},7:{N:wPrevN,G:wPrevG}};
 const mk=()=>({nN:new Float64Array(NU*NW),nG:new Float64Array(NU*NW),cN:new Float64Array(NU*NW),cG:new Float64Array(NU*NW)});
 const WD={1:mk(),3:mk(),7:mk()};
+const WBL=new Float64Array(NU*NW),WBLwe=new Float64Array(NU*NW);for(let u=0;u<NU;u++)for(let w=0;w<NW;w++)for(let k=0;k<7;k++){const d=W0+w*7+k;if(BLKF[u*SIM_END+d]){WBL[u*NW+w]++;if(DW[d]>=5)WBLwe[u*NW+w]++}}
 const WEn=new Float64Array(NU*NW), WEp={1:new Float64Array(NU*NW),3:new Float64Array(NU*NW),7:new Float64Array(NU*NW)};
 for(let i=0;i<bCi.length;i++){
   const an=act(i,CUT), a1=act(i,CUT-1), a3=act(i,CUT-3), ap=act(i,CUT-7); if(!an&&!a1&&!a3&&!ap) continue;
@@ -1000,11 +1004,12 @@ const cl=v=>bad(v)?'':v>=0?'up':'dn';
 function projOf(m,t,l,cap){const pg=l.g>0?t.g*l.fg/l.g:t.g, pnn=l.n>0?t.n*l.fn/l.n:t.n;const v=lvl(m,pg,pnn,cap);return m==='o'&&!bad(v)?Math.min(100,v):v}
 function metaOf(m,l){return m==='g'?l.fg*(1+S.metaPct/100):m==='o'?S.metaOcc:(l.fn>0?l.fg/l.fn*(1+S.metaAdr/100):null)}
 function monthStats(us,X,w){
-  const cap=us.length*(X.b-X.a), capL=us.length*(X.lb-X.la);
+  // capacidad disponible = unidades × días − noches bloqueadas
+  const raw=us.length*(X.b-X.a), bl=blkRange(us,X.a,X.b), blL=blkRange(us,X.la,X.lb), cap=raw-bl, capL=us.length*(X.lb-X.la)-blL;
   const tg=otbMulti(us,X.a,X.b,[CUT,CUT-w],'g'), tn=otbMulti(us,X.a,X.b,[CUT,CUT-w],'n');
   const lc=[CUT-LYS,CUT-LYS-w,X.lb-1], lg=otbMulti(us,X.la,X.lb,lc,'g'), ln=otbMulti(us,X.la,X.lb,lc,'n');
   const l={g:lg[0],n:ln[0],fg:lg[2],fn:ln[2]};
-  return {cap,capL,tg,tn,lg,ln,l,
+  return {cap,capL,raw,bl,blL,tg,tn,lg,ln,l,
     T0:m=>lvl(m,tg[0],tn[0],cap), L0:m=>lvl(m,lg[0],ln[0],capL), LF:m=>lvl(m,lg[2],ln[2],capL),
     P:m=>puv(m,tg[0],tn[0],tg[1],tn[1],cap), PL:m=>puv(m,lg[0],ln[0],lg[1],ln[1],capL),
     PR:m=>projOf(m,{g:tg[0],n:tn[0]},l,cap), MT:m=>metaOf(m,l)};
@@ -1025,8 +1030,8 @@ function renderPickup(){
     K+=k('En cartera hoy · '+mes,fL(m,T0),'<span class="'+cl(T0-L0)+'">'+fV(m,T0,L0)+'</span> vs año pasado ('+fL(m,L0)+')');
     K+=k('Pick-up '+WL(),fD(m,P),'Año pasado: '+fD(m,PL)+' · <span class="'+cl(P-PL)+'">'+fD(m,P-PL)+'</span>');
     K+=k('Proyección de cierre',fL(m,PR),'Meta '+fL(m,MT)+' · <span class="'+cl(PR-MT)+'">'+vsMeta+' vs meta</span>');
-    const gap=Math.max(0,MT-T0);
-    K+=k('Falta para la meta',m==='o'?nf1.format(gap)+' pts':kmoney(gap),'El año pasado entraron '+fD(m,LF-L0)+' desde este punto hasta el cierre');
+    const bt=blkTypes(us,M.a,M.b), sold=st.tn[0], free=Math.max(0,st.cap-sold);
+    K+=k('Disponibilidad real · '+mes,nf0.format(free)+' noches libres','Capacidad '+nf0.format(st.raw)+' − bloqueadas '+nf0.format(bt[0])+' ('+nf1.format(st.raw?bt[0]/st.raw*100:0)+'%) − vendidas '+nf0.format(sold)+'<br>Propietario '+bt[1]+' · Mantenimiento '+bt[2]+' · Otros '+bt[3]+' · año pasado '+nf0.format(st.blL)+' bloqueadas');
   }
   $('#kpis').innerHTML=K;
   $('#chart-title').textContent='Curva de pick-up · '+MESL[M.m]+' '+M.y+' · '+MET[m];
@@ -1036,7 +1041,7 @@ function renderPickup(){
   drawChart(us,M,m);
   // ---- tabla por mes ----
   const hd=t=>m==='a'?'ADR '+t.charAt(0).toLowerCase()+t.slice(1):t;
-  let s='<thead><tr><th>Mes de estancia</th><th>'+hd('En cartera hoy')+'</th><th>'+hd('Pick-up '+WS())+'</th><th>'+hd('Pick-up '+WS()+' año pasado')+'</th><th>'+hd('Año pasado, mismo día')+'</th><th>Var. vs año pasado</th><th>'+hd('Cierre año pasado')+'</th><th>Proyección</th><th>Proy. vs meta</th></tr></thead><tbody>';
+  let s='<thead><tr><th>Mes de estancia</th><th>'+hd('En cartera hoy')+'</th><th>'+hd('Pick-up '+WS())+'</th><th>'+hd('Pick-up '+WS()+' año pasado')+'</th><th>'+hd('Año pasado, mismo día')+'</th><th>Var. vs año pasado</th><th>'+hd('Cierre año pasado')+'</th><th>Proyección</th><th>Bloqueadas</th><th>Propietario</th><th>Mantenimiento</th><th>Otros</th><th>Bloqueos vs año pasado</th><th>Noches libres</th></tr></thead><tbody>';
   MONTHS.forEach((X,i)=>{
     const q=monthStats(us,X,w), t0=q.T0(m), l0=q.L0(m), lf=q.LF(m), p=q.P(m), pl=q.PL(m), pr=q.PR(m), mt=q.MT(m);
     const pTxt=m==='a'?fL(m,p):fD(m,p), plTxt=m==='a'?fL(m,pl):fD(m,pl);
@@ -1044,7 +1049,7 @@ function renderPickup(){
     s+='<tr data-mi="'+i+'" class="'+(i===S.month?'sel':'')+'"><td>'+MESL[X.m]+' '+X.y+'</td><td>'+fLF(m,t0)+'</td>'+
       '<td class="vc '+pn(bad(p)||bad(pl)?null:p-pl)+'">'+pTxt+'</td><td class="sm">'+plTxt+'</td><td>'+fLF(m,l0)+'</td>'+
       '<td class="vc '+pn(bad(t0)||bad(l0)?null:t0-l0)+'">'+fV(m,t0,l0)+'</td><td>'+fLF(m,lf)+'</td><td>'+fLF(m,pr)+'</td>'+
-      '<td class="vc '+pn(bad(pr)||bad(mt)?null:pr-mt)+'">'+vm+'</td></tr>';
+      (()=>{const bt=blkTypes(us,X.a,X.b),free=Math.max(0,q.cap-q.tn[0]);return '<td>'+nf0.format(bt[0])+' · '+nf1.format(q.raw?bt[0]/q.raw*100:0)+'%</td><td class="sm">'+bt[1]+'</td><td class="sm">'+bt[2]+'</td><td class="sm">'+bt[3]+'</td><td class="vc '+pn(q.blL-bt[0])+'">'+sgn(bt[0]-q.blL)+' n</td><td>'+nf0.format(free)+'</td></tr>'})();
   });
   $('#mtable').innerHTML=s+'</tbody>';
   $('#mtable').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{S.month=+tr.dataset.mi;store.set('month',S.month);buildFilters();renderPickup()});
@@ -1067,7 +1072,7 @@ function renderPuHeat(m){
   let H=weekHead(0,rowsHead())+'<tbody>';
   rowsTree().forEach(r=>{H+='<tr class="'+r.cls+'">'+rowHead(r);
     for(let w=0;w<NW;w++){
-      const gn=sumW(wNowG,r.us,w),gp=sumW(P.G,r.us,w),nn=sumW(wNowN,r.us,w),np=sumW(P.N,r.us,w),cap=r.us.length*7;
+      const gn=sumW(wNowG,r.us,w),gp=sumW(P.G,r.us,w),nn=sumW(wNowN,r.us,w),np=sumW(P.N,r.us,w),cap=Math.max(1,r.us.length*7-sumW(WBL,r.us,w));
       const ng=sumW(D.nG,r.us,w),nnw=sumW(D.nN,r.us,w),cg=sumW(D.cG,r.us,w),cn=sumW(D.cN,r.us,w);
       const head='<b>'+esc(r.label)+' · S'+(w+1)+'</b><br>'+dd(W0+w*7)+' – '+dd(W0+w*7+6);
       let v,txt,tip;
@@ -1093,7 +1098,7 @@ function drawChart(us,M,m){
   const box=$('#chart'), W=Math.max(320,box.clientWidth||800), narrow=W<560, H=narrow?280:340;
   const mg={l:narrow?52:68,r:narrow?14:175,t:14,b:30};
   const c0=M.a-150, c1=M.b-1, cT=Math.min(CUT,c1), w=S.win;
-  const cap=us.length*(M.b-M.a), capL=us.length*(M.lb-M.la);
+  const cap=us.length*(M.b-M.a)-blkRange(us,M.a,M.b), capL=us.length*(M.lb-M.la)-blkRange(us,M.la,M.lb);
   const tyG=curve(us,M.a,M.b,c0,cT,'g'), tyN=curve(us,M.a,M.b,c0,cT,'n'), lyG=curve(us,M.la,M.lb,c0-LYS,c1-LYS,'g'), lyN=curve(us,M.la,M.lb,c0-LYS,c1-LYS,'n');
   const ty=Array.from(tyG,(g,k)=>lvl(m,g,tyN[k],cap)), ly=Array.from(lyG,(g,k)=>lvl(m,g,lyN[k],capL));
   const iT=cT-c0, Lx=lyG.length-1, lfG=lyG[Lx], lfN=lyN[Lx], lf=lvl(m,lfG,lfN,capL);
@@ -1156,14 +1161,14 @@ const ob=v=>{if(v<=0)return'b0';let c='b1';for(const x of OB)if(v>=x[0]&&x[0]>0)
 function renderOcc(){
   syncHview();
   const us=selUnits();
-  const occ=(a,b,arr)=>{let n=0;for(let w=a;w<=b;w++)n+=sumW(arr,us,w);return n/(us.length*7*(b-a+1))*100};
+  const occ=(a,b,arr)=>{let n=0,bl=0;for(let w=a;w<=b;w++){n+=sumW(arr,us,w);bl+=sumW(WBL,us,w)}return n/Math.max(1,us.length*7*(b-a+1)-bl)*100};
   const k=(t,a,b)=>{const o=occ(a,b,wNowN),p=o-occ(a,b,PN());return '<div class="kpi"><div class="k">'+t+'</div><div class="v">'+nf0.format(o)+'%</div><div class="d">Pick-up '+WL()+': <span class="'+(p>=0?'up':'dn')+'">'+(p>=0?'+':'−')+nf1.format(Math.abs(p))+' pts</span></div></div>'};
   $('#okpis').innerHTML=k('Semanas 1–4',0,3)+k('Semanas 5–12',4,11)+k('Semanas 13–24',12,23)+k('Semanas 25–40',24,39);
   $('#occ-legend').innerHTML=OB.map(x=>'<span><span class="sq '+x[1]+'"></span>'+x[2]+'</span>').join('');
   let H=weekHead(0,rowsHead())+'<tbody>';
   rowsTree().forEach(r=>{H+='<tr class="'+r.cls+'">'+rowHead(r);
-    for(let w=0;w<NW;w++){const n=sumW(wNowN,r.us,w),np=sumW(PN(),r.us,w),cap=r.us.length*7,o=n/cap*100,op=np/cap*100;
-      H+='<td class="c '+ob(o)+'" data-tip="<b>'+esc(r.label)+' · S'+(w+1)+'</b><br>'+dd(W0+w*7)+' – '+dd(W0+w*7+6)+'<br>Ocupación: '+nf1.format(o)+'% ('+n+' de '+cap+' noches)<br>'+HACE()+': '+nf1.format(op)+'%<br>Pick-up: '+(o-op>=0?'+':'−')+nf1.format(Math.abs(o-op))+' pts<br>GBV en cartera: '+money(sumW(wNowG,r.us,w))+'">'+Math.round(o)+'%</td>'}
+    for(let w=0;w<NW;w++){const n=sumW(wNowN,r.us,w),np=sumW(PN(),r.us,w),blw=sumW(WBL,r.us,w),cap=Math.max(1,r.us.length*7-blw),o=n/cap*100,op=np/cap*100;
+      H+='<td class="c '+ob(o)+'" data-tip="<b>'+esc(r.label)+' · S'+(w+1)+'</b><br>'+dd(W0+w*7)+' – '+dd(W0+w*7+6)+'<br>Ocupación: '+nf1.format(o)+'% ('+n+' de '+cap+' noches disponibles'+(blw?', '+blw+' bloqueadas':'')+')<br>'+HACE()+': '+nf1.format(op)+'%<br>Pick-up: '+(o-op>=0?'+':'−')+nf1.format(Math.abs(o-op))+' pts<br>GBV en cartera: '+money(sumW(wNowG,r.us,w))+'">'+Math.round(o)+'%</td>'}
     H+='</tr>'});
   $('#occheat').innerHTML=H+'</tbody>';
 }
@@ -1203,7 +1208,8 @@ document.querySelectorAll('#f-aday button').forEach(b=>b.onclick=()=>{S.aday=b.d
 // ocupación y pick-up de la semana según el tipo de noche (todas, entre semana dom–jue, fin de semana vie–sáb)
 function aOcc(us,w){const n=sumW(wNowN,us,w),pv=sumW(PN(),us,w),we=sumW(WEn,us,w),wep=sumW(WEp[S.win],us,w);
   let a,b,c;if(S.aday==='we'){a=we;b=wep;c=2}else if(S.aday==='wd'){a=n-we;b=pv-wep;c=5}else{a=n;b=pv;c=7}
-  const cap=us.length*c;return cap?[a/cap*100,(a-b)/cap*100]:[0,0]}
+  const blw=S.aday==='we'?sumW(WBLwe,us,w):S.aday==='wd'?sumW(WBL,us,w)-sumW(WBLwe,us,w):sumW(WBL,us,w);
+  const cap=us.length*c-blw;return cap>0?[a/cap*100,(a-b)/cap*100]:[0,0]}
 function renderAlerts(){
   syncHview();document.querySelectorAll('#f-aday button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===S.aday));
   const dayLab=S.aday==='we'?'fin de semana (vie–sáb)':S.aday==='wd'?'entre semana (dom–jue)':'todas las noches';
